@@ -70,15 +70,25 @@
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) li::before { content: none !important; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ul > li { list-style-type: disc; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li { list-style-type: decimal; }
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li::marker { content: counter(list-0, decimal) "."; }
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-1::marker { content: counter(list-1, lower-alpha) "."; }
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-2::marker { content: counter(list-2, lower-roman) "."; }
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-3::marker { content: counter(list-3, decimal) "."; }
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-4::marker { content: counter(list-4, lower-alpha) "."; }
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-5::marker { content: counter(list-5, lower-roman) "."; }
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-6::marker { content: counter(list-6, decimal) "."; }
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-7::marker { content: counter(list-7, lower-alpha) "."; }
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-8::marker { content: counter(list-8, lower-roman) "."; }
+@counter-style article-hebrew-letters {
+  system: alphabetic;
+  symbols: א ב ג ד ה ו ז ח ט י כ ל מ נ ס ע פ צ ק ר ש ת;
+}
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ul > li.ql-marker-circle { list-style-type: circle; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ul > li.ql-marker-square { list-style-type: square; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ul > li.ql-marker-dash::marker { content: "–"; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-marker-decimal { --article-number-style: decimal; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-marker-hebrew { --article-number-style: article-hebrew-letters; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-marker-latin { --article-number-style: lower-alpha; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li::marker { content: counter(list-0, var(--article-number-style, decimal)) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-1::marker { content: counter(list-1, var(--article-number-style, lower-alpha)) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-2::marker { content: counter(list-2, var(--article-number-style, lower-roman)) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-3::marker { content: counter(list-3, var(--article-number-style, decimal)) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-4::marker { content: counter(list-4, var(--article-number-style, lower-alpha)) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-5::marker { content: counter(list-5, var(--article-number-style, lower-roman)) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-6::marker { content: counter(list-6, var(--article-number-style, decimal)) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-7::marker { content: counter(list-7, var(--article-number-style, lower-alpha)) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-8::marker { content: counter(list-8, var(--article-number-style, lower-roman)) "."; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-1 { --article-indent: 1; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-2 { --article-indent: 2; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-3 { --article-indent: 3; }
