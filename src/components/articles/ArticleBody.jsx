@@ -1,6 +1,9 @@
 import React from 'react';
+import ArticleRichBody from './ArticleRichBody';
+import { isRich } from './richArticle';
 
 export default function ArticleBody({ content }) {
+  if (isRich(content)) return <ArticleRichBody content={content} />;
   const blocks = String(content || '')
     .split(/\n{2,}/)
     .map((b) => b.trim())
