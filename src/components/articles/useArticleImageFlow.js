@@ -31,7 +31,7 @@ export default function useArticleImageFlow(getBody) {
         const side = image.dataset.imageAlign || (image.closest('.ql-align-center') ? 'center' : image.closest('.ql-align-left') ? 'left' : 'right');
         const wrap = width > 0 && space - width >= 216 && (side === 'left' || side === 'right');
         const path = [];
-        for (let node = image; node !== body; node = node.parentElement) {
+        for (let node = image.closest('.article-pdf') || image; node !== body; node = node.parentElement) {
           path.unshift(':nth-child(' + (Array.prototype.indexOf.call(node.parentElement.children, node) + 1) + ')');
         }
         const left = wrap ? (side === 'right' ? '16px' : '0') : (side === 'left' ? '0' : 'auto');
