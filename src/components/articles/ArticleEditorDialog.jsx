@@ -14,6 +14,9 @@ import ArticleContentEditor from './editor/ArticleContentEditor';
 import ArticleCardPreview from './editor/ArticleCardPreview';
 import ArticlePreviewOverlay from './editor/ArticlePreviewOverlay';
 
+const businessCategory = (business) =>
+  business?.main_category || (Array.isArray(business?.categories) ? business.categories[0] : '') || 'כללי';
+
 const EMPTY = {
   business_id: '',
   content_type: 'article',
@@ -47,7 +50,8 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
         gallery_uris: article.gallery_uris || [],
       });
     } else {
-      setForm({ ...EMPTY, business_id: businesses[0]?.id || '' });
+      const first = businesses[0];
+      setForm({ ...EMPTY, business_id: first?.id || '', category: businessCategory(first) });
     }
   }, [open, article, businesses]);
 
@@ -72,7 +76,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
       return;
     }
     if (!business) {
-      setError('יש לבחור את העסק שאליו משויך התוכן.');
+      setError('העסק המשויך לתוכן אינו פעיל, ולכן לא ניתן לשמור אותו כרגע.');
       return;
     }
     const status = nextStatus === 'draft' && article?.status === 'published' ? 'pending' : nextStatus;
@@ -201,32 +205,12 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
 
             <aside className="space-y-4">
               <EditorSection title="סיווג התוכן">
-                <label className="block font-bold text-slate-700 text-sm mb-1.5">העסק המפרסם</label>
-                <Select value={form.business_id} onValueChange={(v) => set('business_id', v)}>
-                  <SelectTrigger aria-label="בחירת העסק המפרסם" className="rounded-xl"><SelectValue placeholder="בחירת עסק" /></SelectTrigger>
-                  <SelectContent>
-                    {businesses.map((b) => (
-                      <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <label className="block font-bold text-slate-700 text-sm mb-1.5 mt-3">סוג התוכן</label>
+                <label className="block font-bold text-slate-700 text-sm mb-1.5">סוג התוכן</label>
                 <Select value={form.content_type} onValueChange={(v) => set('content_type', v)}>
                   <SelectTrigger aria-label="בחירת סוג התוכן" className="rounded-xl"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {ARTICLE_TYPES.map((t) => (
                       <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <label className="block font-bold text-slate-700 text-sm mb-1.5 mt-3">קטגוריה</label>
-                <Select value={form.category} onValueChange={(v) => set('category', v)}>
-                  <SelectTrigger aria-label="בחירת קטגוריה" className="rounded-xl"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {ARTICLE_CATEGORIES.map((c) => (
-                      <SelectItem key={c} value={c}>{c}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -239,9 +223,12 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-slate-900 text-sm truncate">{business?.name || 'לא נבחר עסק'}</p>
-                    <p className="text-[11px] text-slate-500">קישור לדף העסק יופיע בכל מאמר</p>
+                    <p className="text-[11px] text-slate-500">קטגוריה: {form.category || businessCategory(business)}</p>
                   </div>
                 </div>
+                <p className="text-[11px] text-slate-400 mt-2">
+                  העסק והקטגוריה נבחרים אוטומטית לפי העסק שאליו נכנסתם, וקישור לדף העסק יופיע בכל מאמר.
+                </p>
               </EditorSection>
 
               <EditorSection title="כך ייראה הכרטיס">

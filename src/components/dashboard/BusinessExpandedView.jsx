@@ -211,7 +211,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                     </div>
                 </Button>
 
-                <Link to="/MyArticles" className="col-span-1 md:col-span-2">
+                <Link to={`/MyArticles?businessId=${businessId}`} className="col-span-1 md:col-span-2">
                     <Button
               className="w-full h-auto py-6 px-6 bg-sky-600 hover:bg-sky-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
               

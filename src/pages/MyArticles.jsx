@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PenLine, Loader2, Pencil, Trash2, Send, Eye, Plus } from 'lucide-react';
+import { PenLine, Loader2, Pencil, Trash2, Send, Eye, Plus, ShieldAlert } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import ArticleStatusBadge from '@/components/articles/ArticleStatusBadge';
 import ArticleEditorDialog from '@/components/articles/ArticleEditorDialog';
 import ArticleImage from '@/components/articles/ArticleImage';
@@ -15,6 +16,7 @@ export default function MyArticles() {
   const [isLoading, setIsLoading] = useState(true);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [loginPromptOpen, setLoginPromptOpen] = useState(false);
 
   const load = async (currentUser) => {
     const page = await base44.entities.BusinessArticle.filter(
@@ -30,10 +32,13 @@ export default function MyArticles() {
       try {
         me = await base44.auth.me();
       } catch (_) {
-        base44.auth.redirectToLogin(window.location.href);
-        return;
+        me = null;
       }
       setUser(me);
+      if (!me) {
+        setIsLoading(false);
+        return;
+      }
       let owned = [];
       try {
         const page = await base44.entities.Business.filter({ owner_email: me.email }, { limit: 50 });
@@ -45,7 +50,10 @@ export default function MyArticles() {
         const created = await base44.entities.Business.filter({ created_by: me.email }, { limit: 50 }).catch(() => ({ items: [] }));
         owned = created.items || [];
       }
-      setBusinesses(owned);
+      const active = owned.filter((b) => b.is_active === true);
+      const requested = new URLSearchParams(window.location.search).get('businessId');
+      active.sort((a, b) => (a.id === requested ? -1 : b.id === requested ? 1 : 0));
+      setBusinesses(active);
       await load(me);
       setIsLoading(false);
     })();
@@ -67,6 +75,11 @@ export default function MyArticles() {
   };
 
   const openNew = () => {
+    if (!user) {
+      setLoginPromptOpen(true);
+      return;
+    }
+    if (businesses.length === 0) return;
     setEditing(null);
     setEditorOpen(true);
   };
@@ -111,7 +124,7 @@ export default function MyArticles() {
             </div>
             <Button
               onClick={openNew}
-              disabled={businesses.length === 0}
+              disabled={!!user && businesses.length === 0}
               className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl"
             >
               <Plus className="w-4 h-4 ml-2" />
@@ -119,24 +132,30 @@ export default function MyArticles() {
             </Button>
           </div>
 
-          <div className="flex flex-wrap gap-2 mt-5 text-xs">
-            <span className="bg-teal-50 text-teal-700 font-bold px-3 py-1 rounded-full">פורסמו: {counts.published}</span>
-            <span className="bg-amber-50 text-amber-700 font-bold px-3 py-1 rounded-full">ממתינים לאישור: {counts.pending}</span>
-            <span className="bg-slate-100 text-slate-600 font-bold px-3 py-1 rounded-full">טיוטות: {counts.draft}</span>
-            {counts.rejected > 0 && (
-              <span className="bg-red-50 text-red-700 font-bold px-3 py-1 rounded-full">נדחו: {counts.rejected}</span>
-            )}
-          </div>
+          {user && (
+            <div className="flex flex-wrap gap-2 mt-5 text-xs">
+              <span className="bg-teal-50 text-teal-700 font-bold px-3 py-1 rounded-full">פורסמו: {counts.published}</span>
+              <span className="bg-amber-50 text-amber-700 font-bold px-3 py-1 rounded-full">ממתינים לאישור: {counts.pending}</span>
+              <span className="bg-slate-100 text-slate-600 font-bold px-3 py-1 rounded-full">טיוטות: {counts.draft}</span>
+              {counts.rejected > 0 && (
+                <span className="bg-red-50 text-red-700 font-bold px-3 py-1 rounded-full">נדחו: {counts.rejected}</span>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-8">
-        {businesses.length === 0 ? (
+        {user && businesses.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center">
-            <p className="text-slate-600 font-medium">כדי לפרסם תוכן צריך עסק משויך לחשבון.</p>
-            <p className="text-sm text-slate-400 mt-1">הוסיפו עסק בלוח הבקרה, ואז חזרו לכאן כדי לכתוב את התוכן הראשון.</p>
+            <ShieldAlert className="w-10 h-10 text-amber-500 mx-auto" />
+            <p className="text-slate-700 font-bold mt-3">כתיבת מאמרים וטיפים מיועדת לבעלי עסקים פעילים בלבד</p>
+            <p className="text-sm text-slate-500 mt-1 max-w-xl mx-auto">
+              כדי לכתוב ולשתף תוכן במרכז הידע, יש לפרסם עסק פעיל באתר. באזור האישי תוכלו להשלים את פרטי העסק,
+              לחדש את תקופת הפרסום או לבדוק את סטטוס העסק.
+            </p>
             <Link to="/Dashboard" className="inline-block mt-5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl px-5 py-2.5">
-              ללוח הבקרה
+              לאזור האישי
             </Link>
           </div>
         ) : articles.length === 0 ? (
@@ -222,6 +241,28 @@ export default function MyArticles() {
           onSaved={() => load(user)}
         />
       )}
+
+      <Dialog open={loginPromptOpen} onOpenChange={setLoginPromptOpen}>
+        <DialogContent className="max-w-md" dir="rtl">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-black text-slate-900">כניסה נדרשת</DialogTitle>
+            <DialogDescription className="text-sm text-slate-500">
+              כדי לכתוב ולשתף מאמרים וטיפים יש להתחבר קודם לחשבון העסק שלכם.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-wrap justify-end gap-2 mt-2">
+            <Button variant="outline" onClick={() => setLoginPromptOpen(false)} className="rounded-xl">
+              ביטול
+            </Button>
+            <Button
+              onClick={() => base44.auth.redirectToLogin(window.location.href)}
+              className="rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold"
+            >
+              התחברות
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
