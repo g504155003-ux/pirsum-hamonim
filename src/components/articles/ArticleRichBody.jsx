@@ -8,6 +8,7 @@ function render(node, key) {
   if (node.nodeType !== 1) return null;
   const tag = node.tagName.toLowerCase();
   if (skip.has(tag)) return null;
+  if(tag==='div' && node.classList.contains('article-editor-table')) {try{const rows=JSON.parse(node.getAttribute('data-table'));if(!Array.isArray(rows))return null;return <div key={key} className="overflow-x-auto my-4"><table className="w-full border-collapse"><tbody>{rows.slice(0,20).map((row,i)=><tr key={i}>{Array.isArray(row)&&row.slice(0,8).map((cell,j)=><td key={j} className="border border-slate-300 px-3 py-2">{String(cell).slice(0,2000)}</td>)}</tr>)}</tbody></table></div>;}catch{return null;}}
   const children = Array.from(node.childNodes).map((n,i) => render(n,i));
   if (!allowed.has(tag)) return <React.Fragment key={key}>{children}</React.Fragment>;
   const props = { key };
@@ -24,7 +25,7 @@ function render(node, key) {
     const src = safeUrl(node.getAttribute('src'), true);
     if (!src) return null;
     const width = node.getAttribute('width');
-    return <img key={key} src={src} alt={node.getAttribute('alt') || ''} loading="lazy" className="max-w-full h-auto rounded-lg" style={{width: /^\d{1,4}$/.test(width || '') ? Math.min(Number(width),1200) + 'px' : undefined}} />;
+    return <img key={key} src={src} alt={node.getAttribute('alt') || ''} loading="lazy" className="inline-block max-w-full h-auto rounded-lg" style={{width: /^\d{1,4}$/.test(width || '') ? Math.min(Number(width),1200) + 'px' : undefined}} />;
   }
   return React.createElement(tag, props, ['br','hr'].includes(tag) ? undefined : children);
 }
