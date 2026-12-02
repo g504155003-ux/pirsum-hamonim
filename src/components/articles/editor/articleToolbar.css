@@ -4,7 +4,33 @@
 .article-quill .ql-editor img[data-image-align="left"] { margin-left: 0; margin-right: auto; }
 .article-quill .ql-editor img[data-image-align="center"] { margin-left: auto; margin-right: auto; }
 
+.article-action-bar {
+  position: sticky;
+  top: var(--article-header-height, 0px);
+  z-index: 22;
+  background: white;
+  padding-block: 4px;
+}
+.article-action-panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: 40vh;
+  overflow: auto;
+  background: white;
+  box-shadow: 0 4px 12px #0f172a24;
+}
+@media (max-width: 700px), (max-height: 550px) {
+  .article-actions { flex-wrap: nowrap; overflow-x: auto; }
+  .article-actions > button { flex: none; white-space: nowrap; }
+  .article-quill .ql-toolbar.ql-snow { gap: 3px; padding: 4px; }
+  .article-quill .ql-toolbar.ql-snow button,
+  .article-quill .ql-toolbar.ql-snow .ql-picker-label { min-height: 28px; padding: 2px 5px; }
+}
 .article-quill .ql-toolbar.ql-snow {
+  position: sticky;
+  top: calc(var(--article-header-height, 0px) + var(--article-actions-height, 0px));
+  z-index: 21;
+  box-shadow: 0 2px 4px #0f172a12;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
