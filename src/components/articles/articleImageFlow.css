@@ -1,0 +1,2 @@
+[data-article-flow].ql-editor, [data-article-flow] .ql-editor { display: flow-root; }
+[data-article-flow] .article-editor-table, [data-article-flow] hr { clear: both; }
