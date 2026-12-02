@@ -72,13 +72,13 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
   }, [open, article, businesses, draftKey]);
 
   useEffect(() => {
-    if (!open || !initial.current || !form.business_id || JSON.stringify(form) === initial.current) return;
+    if (!open || saving || !initial.current || !form.business_id || JSON.stringify(form) === initial.current) return;
     const timer = setTimeout(() => { try { localStorage.setItem(draftKey, JSON.stringify(form)); setLocalSaved(true); } catch { setLocalSaved(false); } }, 600);
     return () => clearTimeout(timer);
-  }, [form, open, draftKey]);
+  }, [form, open, draftKey, saving]);
   const close = (next) => {
     if (!next && (saving || uploading)) return;
-    if (!next && previewOpen) {setPreviewOpen(false);return;}
+    if (!next && previewOpen) return;
     if (!next && JSON.stringify(form) !== initial.current) {
       try { localStorage.setItem(draftKey, JSON.stringify(form)); } catch { if (!window.confirm('לא ניתן לשמור את הטיוטה במכשיר. לצאת ללא שמירה?')) return; }
     }
@@ -143,7 +143,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
   return (
     <>
       <Dialog open={open} onOpenChange={close}>
-        <DialogContent className="w-[98vw] max-w-[1480px] h-[96vh] max-h-[96vh] overflow-y-auto p-0 gap-0" dir="rtl">
+        <DialogContent className="w-[98vw] max-w-[1480px] h-[96vh] max-h-[96vh] overflow-y-auto p-0 gap-0" dir="rtl" onEscapeKeyDown={e=>{if(previewOpen||uploading||saving)e.preventDefault();}} onInteractOutside={e=>{if(previewOpen||uploading||saving)e.preventDefault();}}>
           <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-200 px-4 md:px-6 py-3.5">
             <div className="flex flex-wrap items-center gap-3">
               <div className="min-w-0 ps-6">

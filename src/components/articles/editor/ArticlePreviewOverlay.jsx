@@ -1,83 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
-import ArticleImage from '../ArticleImage';
-import ArticleBody from '../ArticleBody';
-
-export default function ArticlePreviewOverlay({
-  open,
-  onClose,
-  title,
-  summary,
-  content,
-  coverUri,
-  typeLabel,
-  category,
-  businessName,
-  readingMinutes,
-  galleryUris = [],
-  business,
-}) {
-  const [mobile,setMobile] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
-  return (
-    <div
-      className="fixed inset-0 z-[60] bg-slate-900/60 p-3 md:p-8 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-      aria-label="תצוגה מקדימה של התוכן"
-      onClick={onClose}
-    >
-      <div
-        className={"mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden " + (mobile ? "max-w-[390px]" : "max-w-5xl")}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 md:px-6 py-3">
-          <span className="font-bold text-slate-900 text-sm md:text-base">תצוגה מקדימה</span><div className="flex gap-2"><button type="button" className="border rounded-lg px-3 py-1 text-sm" onClick={()=>setMobile(false)}>מחשב</button><button type="button" className="border rounded-lg px-3 py-1 text-sm" onClick={()=>setMobile(true)}>נייד</button></div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-slate-900 rounded-lg px-2.5 py-1.5 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
-          >
-            <X className="w-4 h-4" />
-            סגירה
-          </button>
-        </div>
-
-        <article className="p-5 md:p-8">
-          <p className="text-[11px] text-slate-400">
-            מאמרים וטיפים{category ? ` / ${category}` : ''}
-          </p>
-          <h1 className="text-2xl md:text-3xl font-black text-slate-900 mt-1.5 leading-tight">
-            {title || 'כותרת המאמר שלכם'}
-          </h1>
-          <p className="text-xs text-slate-500 mt-2">
-            {typeLabel} · {businessName || 'העסק שלכם'} · כ־{readingMinutes} דקות קריאה
-          </p>
-          {summary && <p className="text-slate-600 text-base md:text-lg mt-3">{summary}</p>}
-          {coverUri && (
-            <ArticleImage uri={coverUri} alt="" className="w-full max-h-80 object-cover rounded-xl mt-4" />
-          )}
-          <div className="mt-5">
-            {content.trim() ? (
-              <ArticleBody content={content} />
-            ) : (
-              <p className="text-sm text-slate-400 italic">תוכן המאמר יופיע כאן.</p>
-            )}
-          </div>
-          {galleryUris.length > 0 && <div className="grid grid-cols-2 gap-3 mt-5">{galleryUris.map(uri=><ArticleImage key={uri} uri={uri} className="w-full h-32 rounded-xl object-cover"/>)}</div>}
-          <div className="mt-6 rounded-xl border p-4 bg-teal-50"><p className="text-xs text-teal-700">המומחה שמאחורי התוכן</p><b>{businessName || "העסק שלכם"}</b><p className="text-sm">{business?.description?.slice(0,160)}</p><div className="mt-3 text-teal-700 font-bold">לפרופיל העסק המלא ←</div></div>
-        </article>
-      </div>
-    </div>
-  );
+import React,{useState} from 'react';
+import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
+import ArticleReadingContent from '../ArticleReadingContent';
+export default function ArticlePreviewOverlay({open,onClose,title,summary,content,coverUri,typeLabel,category,businessName,readingMinutes,galleryUris=[],business,articleData={}}){
+ const [mobile,setMobile]=useState(false);
+ const article={...articleData,title,summary,content,cover_image_uri:coverUri,gallery_uris:galleryUris};
+ return <Dialog open={open} onOpenChange={v=>{if(!v)onClose();}}><DialogContent dir="rtl" className="w-[96vw] max-w-6xl max-h-[92vh] overflow-y-auto p-0 gap-0">
+ <header className="sticky top-0 z-10 bg-white border-b flex flex-wrap items-center gap-2 px-10 py-3"><div className="flex-1"><DialogTitle>תצוגה מקדימה</DialogTitle><DialogDescription>כך יוצג המאמר; קישורים עסקיים להמחשה.</DialogDescription></div><button type="button" aria-pressed={!mobile} className={'border rounded-lg px-3 py-2 text-sm '+(!mobile?'bg-teal-50 text-teal-800':'')} onClick={()=>setMobile(false)}>מחשב</button><button type="button" aria-pressed={mobile} className={'border rounded-lg px-3 py-2 text-sm '+(mobile?'bg-teal-50 text-teal-800':'')} onClick={()=>setMobile(true)}>נייד</button><button type="button" className="border rounded-lg px-3 py-2 text-sm" onClick={onClose}>סגירה</button></header>
+ <div className={'mx-auto w-full p-3 md:p-5 bg-slate-50 grid gap-4 items-start '+(mobile?'max-w-[390px] grid-cols-1':'lg:grid-cols-[minmax(0,2.2fr)_minmax(250px,1fr)]')}>
+ <article className={'bg-white rounded-3xl border border-slate-100 shadow-sm '+(mobile?'p-4':'p-6 md:p-9')}><p className="text-xs text-teal-700">{typeLabel} · {category} · {readingMinutes} דקות קריאה</p><h1 className={'font-black text-slate-900 mt-4 '+(mobile?'text-2xl':'text-3xl md:text-4xl')}>{title||'כותרת המאמר שלכם'}</h1><p className="text-lg text-slate-500 mt-3">{summary}</p><div className="mt-5 border-b pb-5"><b>{articleData.author_name||businessName||'העסק שלכם'}</b><p className="text-xs text-slate-400">טרם פורסם</p></div><ArticleReadingContent article={article}/></article>
+ <aside className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6"><p className="text-xs text-teal-700 font-bold">המומחה שמאחורי התוכן</p><h2 className="text-lg font-black mt-3">{businessName||'העסק שלכם'}</h2><p className="text-xs text-slate-500">{category}</p><p className="text-sm text-slate-500 mt-3 line-clamp-4">{business?.description}</p><div className="space-y-2 mt-4">{articleData.show_phone!==false&&business?.phone_numbers?.[0]?.number&&<div className="bg-teal-600 rounded-xl p-2 text-white text-center">{business.phone_numbers[0].number}</div>}{articleData.show_contact!==false&&<div className="border rounded-xl p-2 text-center text-teal-700">יצירת קשר</div>}<div className="border rounded-xl p-2 text-center font-bold">לפרופיל העסק המלא ←</div></div></aside>
+ </div></DialogContent></Dialog>;
 }

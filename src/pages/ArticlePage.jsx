@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Clock, ArrowRight, Phone, MessageCircle, Share2, Loader2, ExternalLink, Pencil } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import ArticleBody from '@/components/articles/ArticleBody';
+import ArticleReadingContent from '@/components/articles/ArticleReadingContent';
 import ArticleImage from '@/components/articles/ArticleImage';
 import ArticleCard from '@/components/articles/ArticleCard';
 import { getTypeMeta } from '@/components/articles/articleTypes';
@@ -152,32 +152,14 @@ export default function ArticlePage() {
               {(article.business_name || 'ע').charAt(0)}
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-800">{article.business_name}</p>
+              <p className="text-sm font-bold text-slate-800">{article.author_name || article.business_name}</p>
               <p className="text-[11px] text-slate-400">
                 {article.published_at ? new Date(article.published_at).toLocaleDateString('he-IL') : 'טרם פורסם'}
               </p>
             </div>
           </div>
 
-          {article.cover_image_uri && (
-            <ArticleImage
-              uri={article.cover_image_uri}
-              alt={article.title}
-              className="w-full rounded-2xl mt-6 object-cover max-h-[420px]"
-            />
-          )}
-
-          <div className="mt-7">
-            <ArticleBody content={article.content} />
-          </div>
-
-          {article.gallery_uris?.length > 0 && (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-7">
-              {article.gallery_uris.map((uri) => (
-                <ArticleImage key={uri} uri={uri} alt="" className="w-full h-36 object-cover rounded-xl" />
-              ))}
-            </div>
-          )}
+          <ArticleReadingContent article={article}/>
 
           <div className="flex flex-wrap gap-2 mt-8 pt-6 border-t border-slate-100">
             <button
@@ -224,7 +206,7 @@ export default function ArticlePage() {
               <p className="text-sm text-slate-500 mt-4 leading-relaxed line-clamp-4">{business.description}</p>
             )}
             <div className="space-y-2 mt-5">
-              {phone && (
+              {article.show_phone !== false && phone && (
                 <a
                   href={`tel:${phone.number}`}
                   className="flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm rounded-xl px-4 py-2.5 transition-colors"
@@ -233,7 +215,7 @@ export default function ArticlePage() {
                   {phone.number}
                 </a>
               )}
-              {whatsapp && (
+              {article.show_contact !== false && whatsapp && (
                 <a
                   href={`https://wa.me/972${whatsapp.number.replace(/\D/g, '').replace(/^0/, '')}`}
                   target="_blank"
