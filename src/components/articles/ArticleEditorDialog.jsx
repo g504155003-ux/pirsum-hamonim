@@ -206,7 +206,17 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
 
           <div className={"grid gap-4 p-4 md:p-6 bg-slate-50 "+(focusMode?"grid-cols-1":"lg:grid-cols-[minmax(0,1fr)_320px]")}>
             <div className="min-w-0 space-y-4">
-              <EditorSection step="01" title="פרטי התוכן">
+              <EditorSection step="01" title="תמונת שער" hint="מומלץ תמונה לרוחב ביחס 16:9">
+                <ImageUploadField
+                  value={form.cover_image_uri}
+                  onChange={(v) => set('cover_image_uri', v)}
+                  onBusyChange={b=>uploadState('cover',b)}
+                  hint="JPG, PNG או WEBP · מיועדת לפרסום פומבי"
+                />
+                <label className="block text-sm mt-3">תיאור תמונת השער לנגישות</label><Input value={form.cover_alt} onChange={e=>set('cover_alt',e.target.value)} maxLength={250} placeholder="תיאור קצר של התמונה"/>
+              </EditorSection>
+
+              <EditorSection step="02" title="פרטי התוכן">
                 <label htmlFor="article-title" className="block font-bold text-slate-700 text-sm mb-1.5">
                   כותרת המאמר <span className="text-red-600">*</span>
                 </label>
@@ -232,16 +242,6 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                   className="min-h-[80px] rounded-xl"
                 />
                 <div className="text-[11px] text-slate-400 text-left mt-1">{form.summary.length} / 220</div>
-              </EditorSection>
-
-              <EditorSection step="02" title="תמונת שער" hint="מומלץ תמונה לרוחב ביחס 16:9">
-                <ImageUploadField
-                  value={form.cover_image_uri}
-                  onChange={(v) => set('cover_image_uri', v)}
-                  onBusyChange={b=>uploadState('cover',b)}
-                  hint="JPG, PNG או WEBP · מיועדת לפרסום פומבי"
-                />
-                <label className="block text-sm mt-3">תיאור תמונת השער לנגישות</label><Input value={form.cover_alt} onChange={e=>set('cover_alt',e.target.value)} maxLength={250} placeholder="תיאור קצר של התמונה"/>
               </EditorSection>
 
               <EditorSection step="03" title="תוכן המאמר">
