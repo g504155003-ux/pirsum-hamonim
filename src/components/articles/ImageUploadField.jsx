@@ -3,7 +3,7 @@ import { Upload, Loader2, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import ArticleImage from './ArticleImage';
 
-export default function ImageUploadField({ label, value, onChange, multiple = false, hint }) {
+export default function ImageUploadField({ label, value, onChange, multiple = false, hint, onBusyChange }) {
   const [uploading, setUploading] = useState(false);
   const [error,setError] = useState('');
   const uris = multiple ? value || [] : value ? [value] : [];
@@ -11,17 +11,17 @@ export default function ImageUploadField({ label, value, onChange, multiple = fa
   const upload = async (list) => {
     const files = Array.from(list || []);
     if (!files.length) return;
-    setUploading(true); setError('');
+    setUploading(true); onBusyChange?.(true); setError('');
     const uploaded = [];
-    for (const file of files) {
+    for (const file of (multiple?files.slice(0,20-uris.length):files.slice(0,1))) {
       try {
         if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type) || file.size > 10*1024*1024) throw new Error('יש לבחור תמונה תקינה עד 10MB');
-        const res = await base44.integrations.Core.UploadPrivateFile({ file });
-        uploaded.push(res.file_uri);
+        const res = await base44.integrations.Core.UploadPublicFile({ file });
+        if(!res.file_url)throw Error('לא התקבלה כתובת תמונה');uploaded.push(res.file_url);
       } catch (e) { setError(e.message || 'העלאת התמונה נכשלה'); }
     }
     if (uploaded.length) onChange(multiple ? [...uris, ...uploaded] : uploaded[0]);
-    setUploading(false);
+    setUploading(false);onBusyChange?.(false);
 
   };
 
@@ -41,13 +41,13 @@ export default function ImageUploadField({ label, value, onChange, multiple = fa
       {error && <p role="alert" className="text-sm text-red-700 mt-2">{error}</p>}
       {hint && <p className="text-[11px] text-slate-400 mt-1">{hint}</p>}
       {uris.length > 0 && (
-        <div className="grid grid-cols-3 gap-2 mt-2">
+        <div className={multiple?'grid grid-cols-3 gap-2 mt-2':'mt-3'}>
           {uris.map((uri) => (
             <div key={uri} className="relative group rounded-lg overflow-hidden border border-slate-200">
-              <ArticleImage uri={uri} alt="" className="w-full h-20 object-cover" />
+              <ArticleImage uri={uri} alt="" className={multiple?"w-full h-20 object-cover":"w-full aspect-video max-h-64 object-cover"} />
               <button
                 type="button"
-                onClick={() => remove(uri)}
+                disabled={uploading} onClick={() => remove(uri)}
                 className="absolute top-1 left-1 w-6 h-6 rounded-full bg-white/90 text-red-600 flex items-center justify-center shadow"
                 aria-label="הסרת תמונה"
               >

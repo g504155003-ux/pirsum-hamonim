@@ -4,22 +4,22 @@
   "properties": {
     "business_id": {
       "type": "string",
-      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05e2\u05e1\u05e7 \u05d4\u05de\u05e4\u05e8\u05e1\u05dd"
+      "description": "מזהה העסק המפרסם"
     },
     "business_name": {
       "type": "string",
-      "description": "\u05e9\u05dd \u05d4\u05e2\u05e1\u05e7 \u05d4\u05de\u05e4\u05e8\u05e1\u05dd (\u05de\u05d5\u05e2\u05ea\u05e7 \u05dc\u05e6\u05d5\u05e8\u05da \u05ea\u05e6\u05d5\u05d2\u05d4 \u05d5\u05e7\u05d9\u05e9\u05d5\u05e8)"
+      "description": "שם העסק המפרסם (מועתק לצורך תצוגה וקישור)"
     },
     "business_slug": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05d4\u05e0\u05ea\u05d9\u05d1 \u05dc\u05d3\u05e3 \u05d4\u05e2\u05e1\u05e7, \u05dc\u05de\u05e9\u05dc /b/\u05e9\u05dd-\u05e2\u05e1\u05e7-1a2b3c4d"
+      "description": "הנתיב לדף העסק, למשל /b/שם-עסק-1a2b3c4d"
     },
     "owner_email": {
       "type": "string",
-      "description": "\u05db\u05ea\u05d5\u05d1\u05ea \u05d4\u05de\u05d9\u05d9\u05dc \u05e9\u05dc \u05d1\u05e2\u05dc \u05d4\u05e2\u05e1\u05e7 \u05e9\u05d9\u05e6\u05e8 \u05d0\u05ea \u05d4\u05ea\u05d5\u05db\u05df"
+      "description": "כתובת המייל של בעל העסק שיצר את התוכן"
     },
     "content_type": {
       "type": "string",
@@ -36,30 +36,30 @@
         "gray"
       ],
       "default": "article",
-      "description": "\u05e1\u05d5\u05d2 \u05d4\u05ea\u05d5\u05db\u05df: \u05de\u05d0\u05de\u05e8 \u05de\u05e7\u05e6\u05d5\u05e2\u05d9, \u05d8\u05d9\u05e4 \u05e7\u05e6\u05e8, \u05de\u05d3\u05e8\u05d9\u05da \u05d0\u05d5 \u05e2\u05d3\u05db\u05d5\u05df \u05de\u05e7\u05e6\u05d5\u05e2\u05d9"
+      "description": "סוג התוכן: מאמר מקצועי, טיפ קצר, מדריך או עדכון מקצועי"
     },
     "category": {
       "type": "string",
-      "description": "\u05d4\u05e7\u05d8\u05d2\u05d5\u05e8\u05d9\u05d4 \u05e9\u05dc \u05d4\u05ea\u05d5\u05db\u05df"
+      "description": "הקטגוריה של התוכן"
     },
     "title": {
       "type": "string",
-      "description": "\u05db\u05d5\u05ea\u05e8\u05ea \u05d4\u05ea\u05d5\u05db\u05df"
+      "description": "כותרת התוכן"
     },
     "summary": {
       "type": "string",
-      "description": "\u05ea\u05e7\u05e6\u05d9\u05e8 \u05e7\u05e6\u05e8 \u05e9\u05de\u05d5\u05e6\u05d2 \u05d1\u05db\u05e8\u05d8\u05d9\u05e1 \u05d5\u05d1\u05e2\u05de\u05d5\u05d3 \u05d4\u05ea\u05d5\u05db\u05df"
+      "description": "תקציר קצר שמוצג בכרטיס ובעמוד התוכן"
     },
     "content": {
       "type": "string",
-      "description": "\u05d2\u05d5\u05e3 \u05d4\u05ea\u05d5\u05db\u05df. \u05e4\u05e1\u05e7\u05d0\u05d5\u05ea \u05de\u05d5\u05e4\u05e8\u05d3\u05d5\u05ea \u05d1\u05e9\u05d5\u05e8\u05d4 \u05e8\u05d9\u05e7\u05d4, \u05db\u05d5\u05ea\u05e8\u05ea \u05de\u05e9\u05e0\u05d4 \u05d1\u05e9\u05d5\u05e8\u05d4 \u05e9\u05de\u05ea\u05d7\u05d9\u05dc\u05d4 \u05d1-##, \u05d5\u05e8\u05e9\u05d9\u05de\u05d4 \u05d1\u05e9\u05d5\u05e8\u05d5\u05ea \u05e9\u05de\u05ea\u05d7\u05d9\u05dc\u05d5\u05ea \u05d1-- "
+      "description": "גוף התוכן. פסקאות מופרדות בשורה ריקה, כותרת משנה בשורה שמתחילה ב-##, ורשימה בשורות שמתחילות ב-- "
     },
     "cover_image_uri": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05de\u05d6\u05d4\u05d4 \u05e7\u05d5\u05d1\u05e5 \u05ea\u05de\u05d5\u05e0\u05ea \u05d4\u05e9\u05e2\u05e8 \u05d1\u05d0\u05d7\u05e1\u05d5\u05df \u05d4\u05e4\u05e8\u05d8\u05d9 \u2014 \u05de\u05d5\u05e6\u05d2 \u05d1\u05d0\u05de\u05e6\u05e2\u05d5\u05ea \u05e7\u05d9\u05e9\u05d5\u05e8 \u05d7\u05ea\u05d5\u05dd"
+      "description": "מזהה קובץ תמונת השער באחסון הפרטי — מוצג באמצעות קישור חתום"
     },
     "gallery_uris": {
       "type": "array",
@@ -67,7 +67,7 @@
         "type": "string"
       },
       "default": [],
-      "description": "\u05ea\u05de\u05d5\u05e0\u05d5\u05ea \u05e0\u05d5\u05e1\u05e4\u05d5\u05ea \u05d1\u05d0\u05d7\u05e1\u05d5\u05df \u05d4\u05e4\u05e8\u05d8\u05d9"
+      "description": "תמונות נוספות באחסון הפרטי"
     },
     "status": {
       "type": "string",
@@ -84,24 +84,24 @@
         "red"
       ],
       "default": "draft",
-      "description": "\u05de\u05e6\u05d1 \u05d4\u05ea\u05d5\u05db\u05df: \u05d8\u05d9\u05d5\u05d8\u05d4, \u05de\u05de\u05ea\u05d9\u05df \u05dc\u05d0\u05d9\u05e9\u05d5\u05e8, \u05e4\u05d5\u05e8\u05e1\u05dd \u05d0\u05d5 \u05e0\u05d3\u05d7\u05d4"
+      "description": "מצב התוכן: טיוטה, ממתין לאישור, פורסם או נדחה"
     },
     "rejection_reason": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05e0\u05d9\u05de\u05d5\u05e7 \u05d4\u05d3\u05d7\u05d9\u05d9\u05d4 \u05e9\u05d4\u05d5\u05d6\u05df \u05e2\u05dc \u05d9\u05d3\u05d9 \u05d4\u05de\u05e0\u05d4\u05dc"
+      "description": "נימוק הדחייה שהוזן על ידי המנהל"
     },
     "is_featured": {
       "type": "boolean",
       "default": false,
-      "description": "\u05d4\u05d0\u05dd \u05d4\u05ea\u05d5\u05db\u05df \u05de\u05d5\u05e6\u05d2 \u05d1'\u05d1\u05de\u05d5\u05e7\u05d3 \u05d4\u05e9\u05d1\u05d5\u05e2' \u05d1\u05de\u05e8\u05db\u05d6 \u05d4\u05d9\u05d3\u05e2"
+      "description": "האם התוכן מוצג ב'במוקד השבוע' במרכז הידע"
     },
     "reading_minutes": {
       "type": "number",
       "default": 3,
-      "description": "\u05d6\u05de\u05df \u05e7\u05e8\u05d9\u05d0\u05d4 \u05de\u05e9\u05d5\u05e2\u05e8 \u05d1\u05d3\u05e7\u05d5\u05ea"
+      "description": "זמן קריאה משוער בדקות"
     },
     "published_at": {
       "type": [
@@ -109,7 +109,7 @@
         "null"
       ],
       "format": "date-time",
-      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05e4\u05e8\u05e1\u05d5\u05dd"
+      "description": "מועד הפרסום"
     },
     "submitted_at": {
       "type": [
@@ -117,7 +117,46 @@
         "null"
       ],
       "format": "date-time",
-      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4 \u05d4\u05d0\u05d7\u05e8\u05d5\u05e0\u05d4 \u05dc\u05d0\u05d9\u05e9\u05d5\u05e8"
+      "description": "מועד השליחה האחרונה לאישור"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ]
+      },
+      "default": []
+    },
+    "author_name": {
+      "type": "string",
+      "default": ""
+    },
+    "tags": {
+      "type": "string",
+      "default": ""
+    },
+    "cover_alt": {
+      "type": "string",
+      "default": ""
+    },
+    "show_phone": {
+      "type": "boolean",
+      "default": true
+    },
+    "show_contact": {
+      "type": "boolean",
+      "default": true
     }
   },
   "required": [

@@ -13,7 +13,8 @@ import EditorSection from './editor/EditorSection';
 import ArticleContentEditor from './editor/ArticleContentEditor';
 import ArticleCardPreview from './editor/ArticleCardPreview';
 import ArticlePreviewOverlay from './editor/ArticlePreviewOverlay';
-import { articleText, hasArticleContent } from './richArticle';
+import ArticleAttachments from './editor/ArticleAttachments';
+import { RICH_PREFIX, articleText, hasArticleContent } from './richArticle';
 
 const businessCategory = (business) =>
   business?.main_category || (Array.isArray(business?.categories) ? business.categories[0] : '') || 'כללי';
@@ -27,6 +28,7 @@ const EMPTY = {
   content: '',
   cover_image_uri: '',
   gallery_uris: [],
+  attachments: [], author_name: '', tags: '', cover_alt: '', show_phone: true, show_contact: true,
 };
 
 export default function ArticleEditorDialog({ open, onOpenChange, article, businesses, user, onSaved }) {
@@ -36,6 +38,9 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
   const [previewOpen, setPreviewOpen] = useState(false);
   const [restored, setRestored] = useState(false);
   const [localSaved, setLocalSaved] = useState(false);
+  const [uploads,setUploads]=useState({});
+  const uploading=Object.values(uploads).some(Boolean);
+  const uploadState=(key,busy)=>setUploads(prev=>({...prev,[key]:busy}));
   const initial = useRef(null);
   const draftKey = 'article-draft-v2:' + user?.email + ':' + (article?.id || businesses[0]?.id || 'new');
 
@@ -54,6 +59,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
         content: article.content || '',
         cover_image_uri: article.cover_image_uri || '',
         gallery_uris: article.gallery_uris || [],
+        attachments: article.attachments || [], author_name: article.author_name || '', tags: article.tags || '', cover_alt: article.cover_alt || '', show_phone: article.show_phone !== false, show_contact: article.show_contact !== false,
       };
     } else {
       const first = businesses[0];
@@ -71,14 +77,17 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
     return () => clearTimeout(timer);
   }, [form, open, draftKey]);
   const close = (next) => {
-    if (!next && saving) return;
+    if (!next && (saving || uploading)) return;
+    if (!next && previewOpen) {setPreviewOpen(false);return;}
     if (!next && JSON.stringify(form) !== initial.current) {
       try { localStorage.setItem(draftKey, JSON.stringify(form)); } catch { if (!window.confirm('לא ניתן לשמור את הטיוטה במכשיר. לצאת ללא שמירה?')) return; }
     }
     onOpenChange(next);
   };
 
-  const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+  const set = (key, value) => {setLocalSaved(false);setForm((prev) => ({ ...prev, [key]: value }));};
+  const sample=()=>{if(!window.confirm('לטעון תוכן לדוגמה במקום הטקסט הנוכחי?'))return;setForm(f=>({...f,title:'איך לבחור שירות מקצועי שמתאים לכם?',summary:'שלושה טיפים שימושיים לבחירת בעל מקצוע.',content:RICH_PREFIX+'<h2>מה כדאי לבדוק?</h2><p>לפני שמזמינים שירות, חשוב להבין מה כלול בו.</p><ol><li>בדקו ניסיון והמלצות.</li><li>השוו הצעות מחיר.</li><li>בררו את תנאי השירות.</li></ol><blockquote>בחירה נכונה מתחילה במידע ברור.</blockquote>'}));};
+  const reset=()=>{if(!window.confirm('לנקות את כל השדות בעורך? המאמר השמור באתר לא יימחק.'))return;try{localStorage.removeItem(draftKey)}catch{}setForm({...EMPTY,business_id:form.business_id,category:businessCategory(business)});};
 
   const business = businesses.find((b) => b.id === form.business_id);
   const typeMeta = getTypeMeta(form.content_type);
@@ -94,7 +103,8 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
   ];
 
   const save = async (nextStatus) => {
-    if (nextStatus !== 'draft' && (!form.title.trim() || !form.summary.trim() || !hasArticleContent(form.content))) {
+    if(uploading)return;
+    if (nextStatus !== 'draft' && (!form.title.trim() || !form.summary.trim() || !hasArticleContent(form.content) || !form.category)) {
       setError('יש למלא כותרת, תקציר ותוכן.');
       return;
     }
@@ -146,10 +156,10 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
               </div>
               <div className="flex-1" />
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="outline" onClick={() => close(false)} disabled={saving} className="rounded-xl">
+                <Button variant="outline" onClick={() => close(false)} disabled={saving || uploading} className="rounded-xl">
                   ביטול
                 </Button>
-                <Button variant="outline" onClick={() => save('draft')} disabled={saving} className="rounded-xl">
+                <Button variant="outline" onClick={() => save('draft')} disabled={saving || uploading} className="rounded-xl">
                   <Save className="w-4 h-4 ml-1.5" />
                   שמירת טיוטה
                 </Button>
@@ -159,7 +169,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                 </Button>
                 <Button
                   onClick={() => save('pending')}
-                  disabled={saving}
+                  disabled={saving || uploading}
                   className="rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold"
                 >
                   {saving ? <Loader2 className="w-4 h-4 ml-1.5 animate-spin" /> : <Send className="w-4 h-4 ml-1.5" />}
@@ -169,6 +179,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-3 px-6 py-2 bg-teal-50 border-b text-xs text-teal-800"><span className="flex-1">{uploading?'מעלה קבצים, אין לסגור את העורך': 'עריכת מאמר · השינויים נשמרים מקומית'}</span><button type="button" disabled={uploading||saving} onClick={sample} className="font-bold underline">טעינת תוכן לדוגמה</button><button type="button" disabled={uploading||saving} onClick={reset} className="font-bold underline">התחלה מחדש</button></div>
           {error && (
             <div role="alert" aria-live="assertive" className="mx-4 md:mx-6 mt-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold px-4 py-2.5">
               {error}
@@ -209,20 +220,24 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                 <ImageUploadField
                   value={form.cover_image_uri}
                   onChange={(v) => set('cover_image_uri', v)}
-                  hint="JPG, PNG או WEBP (נשמרת באחסון פרטי ומוצגת בקישור מאובטח)"
+                  onBusyChange={b=>uploadState('cover',b)}
+                  hint="JPG, PNG או WEBP · מיועדת לפרסום פומבי"
                 />
+                <label className="block text-sm mt-3">תיאור תמונת השער לנגישות</label><Input value={form.cover_alt} onChange={e=>set('cover_alt',e.target.value)} maxLength={250} placeholder="תיאור קצר של התמונה"/>
               </EditorSection>
 
               <EditorSection step="03" title="תוכן המאמר">
-                <ArticleContentEditor value={form.content} onChange={(v) => set('content', v)} business={business} />
+                <ArticleContentEditor value={form.content} onChange={(v) => set('content', v)} business={business} onBusyChange={b=>uploadState('body',b)} />
               </EditorSection>
 
-              <EditorSection step="04" title="תמונות נוספות" hint="(רשות)">
+              <EditorSection step="04" title="קבצים נלווים" hint="(רשות)"><ArticleAttachments value={form.attachments} onChange={v=>set('attachments',v)} onBusyChange={b=>uploadState('files',b)}/></EditorSection>
+              <EditorSection step="05" title="תמונות נוספות" hint="(רשות)">
                 <ImageUploadField
                   value={form.gallery_uris}
                   onChange={(v) => set('gallery_uris', v)}
                   multiple
-                  hint="אפשר להוסיף מספר תמונות שיוצגו בגוף המאמר (נשמרות באחסון פרטי)"
+                  onBusyChange={b=>uploadState('gallery',b)}
+                  hint="תמונות נוספות יוצגו בגלריה בסוף המאמר"
                 />
               </EditorSection>
             </div>
@@ -238,6 +253,8 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                     ))}
                   </SelectContent>
                 </Select>
+                <label className="block font-bold text-slate-700 text-sm mt-3 mb-1">קטגוריה</label><Select value={form.category} onValueChange={v=>set('category',v)}><SelectTrigger aria-label="בחירת קטגוריה"><SelectValue/></SelectTrigger><SelectContent>{[...new Set([form.category,...ARTICLE_CATEGORIES])].filter(Boolean).map(c=><SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
+                <label className="block font-bold text-slate-700 text-sm mt-3 mb-1">תגיות (מופרדות בפסיקים)</label><Input maxLength={300} value={form.tags} onChange={e=>set('tags',e.target.value)} placeholder="למשל: טיפים, עסקים"/>
               </EditorSection>
 
               <EditorSection title="העסק שמאחורי התוכן">
@@ -251,8 +268,9 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-2">
-                  העסק והקטגוריה נבחרים אוטומטית לפי העסק שאליו נכנסתם, וקישור לדף העסק יופיע בכל מאמר.
+                  העסק נבחר אוטומטית לפי העסק שאליו נכנסתם; קישור לדף העסק יופיע בכל מאמר.
                 </p>
+                <label className="block font-bold text-sm mt-3">שם כותב המאמר (רשות)</label><Input value={form.author_name} maxLength={100} onChange={e=>set('author_name',e.target.value)} placeholder="שם בעל המקצוע"/><label className="flex items-center gap-2 text-sm mt-3"><input type="checkbox" checked={form.show_phone} onChange={e=>set('show_phone',e.target.checked)}/> הצגת כפתור התקשרות</label><label className="flex items-center gap-2 text-sm mt-2"><input type="checkbox" checked={form.show_contact} onChange={e=>set('show_contact',e.target.checked)}/> הצגת כפתור יצירת קשר</label>
               </EditorSection>
 
               <EditorSection title="כך ייראה הכרטיס">
@@ -307,6 +325,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
         readingMinutes={readingMinutes}
         galleryUris={form.gallery_uris}
         business={business}
+        articleData={form}
       />
     </>
   );
