@@ -2,6 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactQuill, { Quill } from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import './articleToolbar.css';
+import { ArticlePdf, articleMediaBlot } from './articlePdfEmbed';
+import { pdfCoverFile } from '@/lib/pdfToImage';
+import DocumentPreview from '@/components/business/DocumentPreview';
 import useArticleImageFlow from '../useArticleImageFlow';
 import { ImagePlus, Images, Loader2, ClipboardPaste, Undo2, Redo2, Table2, Minus, FileUp } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -64,7 +67,7 @@ class ArticleImageEmbed extends ImageEmbed {
 }
 Quill.register(ArticleImageEmbed, true);
 
-const formats = ['header','size','bold','italic','underline','strike','color','background','list','bullet','indent','align','direction','link','image','blockquote','width','height','alt','imageAlign','articleTable','articleRule'];
+const formats = ['header','size','bold','italic','underline','strike','color','background','list','bullet','indent','align','direction','link','image','blockquote','width','height','alt','imageAlign','articlePdf','articleTable','articleRule'];
 const imageTypes = ['image/jpeg','image/png','image/webp','image/gif'];
 
 function labelArticleToolbar(toolbar) {
@@ -173,27 +176,38 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
   }, [selected]);
 
   const [table,setTable]=useState(null);
-  const upload = async (files, isPdf = false, index = null, replaceTarget = null) => {
+  const upload = async (files, allowPdf = false, index = null, replaceTarget = null) => {
     const q = ref.current?.getEditor(); if (!q || busy) return;
     let at = index ?? selection.current?.index ?? q.getSelection()?.index ?? Math.max(0,q.getLength()-1);
     setBusy(true); onBusyChange?.(true); setError('');
     try {
       for (const file of Array.from(files).slice(0,10)) {
-        if (file.size > 10*1024*1024 || !(isPdf ? file.type === 'application/pdf' : imageTypes.includes(file.type))) throw new Error('יש לבחור קובץ מתאים עד 10MB.');
-        const {file_url} = await base44.integrations.Core.UploadFile({file:isPdf?file:await compressArticleImage(file)});
-        if (!safeUrl(file_url,true)) throw new Error('לא התקבלה כתובת תקינה לקובץ.');
-        if (isPdf) { const name = '📎 ' + file.name; q.insertText(at,name,{link:file_url},'user'); q.insertText(at+name.length,'\n','user'); at += name.length+1; }
-        else if (replaceTarget) {
+        const isPdf = allowPdf && (file.type === 'application/pdf' || (!file.type && /\.pdf$/i.test(file.name)));
+        if (file.size > 10*1024*1024 || !(isPdf || imageTypes.includes(file.type))) throw new Error('יש לבחור תמונה או PDF עד 10MB.');
+        let cover;
+        if (isPdf) {
+          try { cover = await pdfCoverFile(file); }
+          catch { throw new Error('לא ניתן לקרוא את העמוד הראשון. יש לבחור PDF תקין ללא סיסמה.'); }
+        }
+        const sendFile = async inputFile => {
+          const {file_url} = await base44.integrations.Core.UploadFile({file:inputFile});
+          if (!safeUrl(file_url,true)) throw new Error('לא התקבלה כתובת תקינה לקובץ.');
+          return file_url;
+        };
+        const url = await sendFile(isPdf ? file : await compressArticleImage(file));
+        const embed = isPdf ? {articlePdf:{url, name:file.name, cover:await sendFile(cover)}} : {image:url};
+        const Delta = Quill.import('delta');
+        if (replaceTarget) {
           if (!q.root.contains(replaceTarget)) throw new Error('התמונה שנבחרה להחלפה הוסרה מהמאמר.');
-          const blot = Quill.find(replaceTarget);
-          at = q.getIndex(blot);
+          at = q.getIndex(articleMediaBlot(replaceTarget));
           const ordinal = Array.from(q.root.querySelectorAll('img')).indexOf(replaceTarget);
-          const Delta = Quill.import('delta');
-          q.updateContents(new Delta().retain(at).insert({image: file_url}, ArticleImageEmbed.formats(replaceTarget)).delete(1), 'user');
+          q.updateContents(new Delta().retain(at).insert(embed, ArticleImageEmbed.formats(replaceTarget)).delete(1), 'user');
           const replacement = q.root.querySelectorAll('img')[ordinal];
           setSelected(current => current === replaceTarget || !current ? replacement : current);
           return;
-        } else { q.insertEmbed(at,'image',file_url,'user'); q.insertText(at+1,'\n','user'); at+=2; }
+        }
+        q.updateContents(new Delta().retain(at).insert(embed, isPdf ? {width:'420',alt:file.name} : {}).insert('\n'), 'user');
+        at += 2;
       }
       q.setSelection(at,0,'silent');
     } catch(e) {setError(e.message || 'העלאת הקובץ נכשלה. נסו שוב.');} finally {setBusy(false);onBusyChange?.(false);}
@@ -235,13 +249,19 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
       upload(files,false,at);
     };
     const drag = e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); };
-    const click = e => {setSelected(e.target.tagName === 'IMG' ? e.target : null);const el=e.target.closest('.article-editor-table');if(el){const blot=Quill.find(el);if(blot)setTable({at:q.getIndex(blot),rows:ArticleTable.value(el)});}};
+    const click = e => {
+      if (e.target.closest('.article-pdf-label')) {
+        const file = ArticlePdf.value(e.target.closest('.article-pdf'));
+        if (safeUrl(file.url, true)) setReadingPdf(file);
+        return;
+      }
+      setSelected(e.target.tagName === 'IMG' ? e.target : null);const el=e.target.closest('.article-editor-table');if(el){const blot=Quill.find(el);if(blot)setTable({at:q.getIndex(blot),rows:ArticleTable.value(el)});}};
     q.root.addEventListener('paste',paste,true);q.root.addEventListener('drop',drop);q.root.addEventListener('dragover',drag);q.root.addEventListener('click',click);
     return () => {q.off('editor-change',syncDirectionLabel);q.root.removeEventListener('paste',paste,true);q.root.removeEventListener('drop',drop);q.root.removeEventListener('dragover',drag);q.root.removeEventListener('click',click);};
   },[busy]);
   const editImage = (kind,value) => {
     const q=ref.current?.getEditor(); if(!q || !selected || !q.root.contains(selected)) return;
-    const blot=Quill.find(selected); if(!blot) return;
+    const blot=articleMediaBlot(selected); if(!blot) return;
     const at=q.getIndex(blot);
     if(kind==='delete'){q.deleteText(at,1,'user');setSelected(null);}
     else if(kind==='align') q.formatText(at,1,'imageAlign',value,'user');
@@ -251,19 +271,20 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
   const gallery = (business?.image_urls || []).filter(x=>safeUrl(x,true) && !(business?.hidden_image_urls || []).includes(x));
   const insertBlock=(name,value)=>{const q=ref.current.getEditor();const at=selection.current?.index??q.getLength()-1;q.insertEmbed(at,name,value,'user');q.setSelection(Math.min(at+1,q.getLength()-1),0);};
   const replaceImage=useRef(null);
+  const [readingPdf, setReadingPdf] = useState(null);
   const words=articleText(value).split(/\s+/).filter(Boolean).length;
   return <div ref={editorHost} className="relative space-y-3" dir="rtl">
     <div ref={actionBar} className="article-action-bar">
     <div className="article-actions flex flex-wrap gap-2 items-center">
-      <button type="button" disabled={busy} onClick={()=>input.current.click()} className="inline-flex items-center gap-2 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 px-3 py-2 text-sm font-bold"><ImagePlus size={17}/> הוספת תמונה</button>
+      <button type="button" disabled={busy} onClick={()=>input.current.click()} className="inline-flex items-center gap-2 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 px-3 py-2 text-sm font-bold"><ImagePlus size={17}/> הוספת תמונה/PDF</button>
       <button type="button" onClick={()=>setGalleryOpen(!galleryOpen)} className="inline-flex gap-2 items-center rounded-lg border px-3 py-2 text-sm"><Images size={17}/> גלריית העסק</button>
       <button type="button" disabled={busy} title="ייבוא Word או HTML" onClick={()=>importInput.current.click()} className="inline-flex gap-2 items-center rounded-lg border px-3 py-2 text-sm"><FileUp size={17}/> ייבוא Word / HTML</button><input ref={importInput} type="file" accept=".docx,.html,.htm" className="hidden" onChange={e=>{importFile(e.target.files?.[0]);e.target.value='';}}/>
       <button type="button" title="הוספת טבלה" onClick={()=>setTable({at:null,rows:[['כותרת 1','כותרת 2'],['','']]})} className="inline-flex gap-2 items-center rounded-lg border px-3 py-2 text-sm"><Table2 size={17}/> טבלה</button>
       <button type="button" title="קו מפריד" onClick={()=>insertBlock('articleRule',true)} className="inline-flex gap-2 items-center rounded-lg border px-3 py-2 text-sm"><Minus size={17}/> קו מפריד</button>
       <button type="button" title="ביטול פעולה" aria-label="ביטול פעולה" onClick={()=>ref.current.getEditor().history.undo()} className="inline-flex items-center gap-2 border rounded-lg px-3 py-2 text-sm"><Undo2 size={17}/> ביטול פעולה</button>
       <button type="button" title="ביצוע חוזר" aria-label="ביצוע חוזר" onClick={()=>ref.current.getEditor().history.redo()} className="inline-flex items-center gap-2 border rounded-lg px-3 py-2 text-sm"><Redo2 size={17}/> ביצוע חוזר</button>
-      <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={e=>{upload(e.target.files);e.target.value='';}}/>
-      <input ref={replaceImage} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={e=>{if(selected)upload(e.target.files,false,null,selected);e.target.value='';}}/>
+      <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.pdf" className="hidden" onChange={e=>{upload(e.target.files,true);e.target.value='';}}/>
+      <input ref={replaceImage} type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.pdf" className="hidden" onChange={e=>{if(selected)upload(e.target.files,true,null,selected);e.target.value='';}}/>
       {busy&&<span className="flex items-center gap-1 text-sm text-teal-700"><Loader2 size={16} className="animate-spin"/> מעלה קובץ...</span>}
     </div>
     {(galleryOpen || table) && <div className="article-action-panel">
@@ -273,6 +294,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     </div>
     {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
     <div className="flex items-center gap-2 text-xs text-slate-500"><ClipboardPaste size={16}/> אפשר להדביק תוכן מעוצב ממייל או Word, לגרור תמונות לתוכן או להדביק אותן באמצעות Ctrl+V.</div>
+    {readingPdf && <DocumentPreview file={readingPdf} open onOpenChange={open=>{if (!open) setReadingPdf(null);}}/>}
     <style ref={flow.styles} />
     <div id={flow.scope} data-article-flow="" className="article-quill rounded-xl border border-slate-200 [&_.ql-toolbar]:!border-0 [&_.ql-toolbar]:!border-b [&_.ql-toolbar]:!bg-slate-50 [&_.ql-container]:!border-0 [&_.ql-editor]:!min-h-[380px] [&_.ql-editor]:[text-align:start] [&_.ql-direction-ltr]:[direction:ltr] [&_.ql-editor]:!leading-8 [&_.ql-editor]:text-[16px] [&_.ql-editor]:[direction:rtl] [&_.ql-editor_img]:max-w-full [&_.article-editor-table_td]:border [&_.article-editor-table_td]:p-2 [&_.article-editor-table]:cursor-pointer [&_.article-editor-table_table]:w-full [&_.ql-editor_hr]:my-4">
       <ReactQuill ref={ref} theme="snow" value={toEditorHtml(value)} onChange={html=>onChange(RICH_PREFIX+html)} onChangeSelection={range=>{if(range)selection.current=range;}} modules={modules} formats={formats} placeholder="כאן מתחילים לכתוב את המאמר..."/>
