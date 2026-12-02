@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame, LayoutTemplate, Mail, Star, Bell } from 'lucide-react';
+import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame, LayoutTemplate, Mail, Star, Bell, PenLine } from 'lucide-react';
 import BusinessMessagesModal from './BusinessMessagesModal';
 import BusinessRecommendationsModal from './BusinessRecommendationsModal';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
@@ -210,6 +210,18 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                         <div className="text-xs text-teal-100 font-normal">תבניות מוכנות ודפים מרובים</div>
                     </div>
                 </Button>
+
+                <Link to="/MyArticles" className="col-span-1 md:col-span-2">
+                    <Button
+              className="w-full h-auto py-6 px-6 bg-sky-600 hover:bg-sky-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+              
+                        <PenLine className="w-5 h-5" />
+                        <div className="text-right">
+                            <div className="font-bold">כתיבת ושיתוף מאמרים וטיפים מהעסק</div>
+                            <div className="text-xs text-sky-100 font-normal">שתפו מהידע שלכם ויחשפו אתכם הגולשים</div>
+                        </div>
+                    </Button>
+                </Link>
 
                 <Button
           onClick={() => setShowMessages(true)}
