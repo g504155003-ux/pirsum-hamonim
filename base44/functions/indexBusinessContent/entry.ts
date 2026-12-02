@@ -47,15 +47,21 @@ Deno.serve(async (req) => {
             siteSummary = '';
             siteScanStatus = 'no_url';
             siteScannedAt = null;
-        } else if (!scannedRecently || body.force) {
+        } else {
+            // The page text is always re-read (cheap, keeps search content current);
+            // the AI summary is regenerated only if the URL changed, it is stale (>7 days) or force is set.
             const scan = await scanWebsite(currentUrl);
-            siteScanStatus = scan.status;
-            siteScannedAt = new Date().toISOString();
             if (scan.status === 'ok') {
                 contentParts.push(scan.text);
-                siteSummary = await summarizeSite(base44, business.name || '', scan.text) || '';
+                if (!scannedRecently || body.force || !siteSummary) {
+                    siteSummary = await summarizeSite(base44, business.name || '', scan.text) || '';
+                    siteScannedAt = new Date().toISOString();
+                }
+                siteScanStatus = 'ok';
             } else {
-                siteSummary = '';
+                siteScanStatus = scan.status;
+                siteScannedAt = new Date().toISOString();
+                if (prev?.site_scan_url !== currentUrl) siteSummary = '';
             }
         }
         if (siteSummary) contentParts.push(siteSummary);
