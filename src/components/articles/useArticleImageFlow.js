@@ -29,7 +29,7 @@ export default function useArticleImageFlow(getBody) {
         const space = block.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
         const width = image.getBoundingClientRect().width;
         const side = image.dataset.imageAlign || (image.closest('.ql-align-center') ? 'center' : image.closest('.ql-align-left') ? 'left' : 'right');
-        const wrap = width > 0 && space - width >= 216 && side !== 'center';
+        const wrap = width > 0 && space - width >= 216 && (side === 'left' || side === 'right');
         const path = [];
         for (let node = image; node !== body; node = node.parentElement) {
           path.unshift(':nth-child(' + (Array.prototype.indexOf.call(node.parentElement.children, node) + 1) + ')');
