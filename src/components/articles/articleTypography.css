@@ -25,27 +25,27 @@
 [data-article-flow] .ql-font-rubik,
 .article-quill .ql-font .ql-picker-item[data-value="rubik"] { font-family: 'Rubik', sans-serif; }
 .article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="rubik"]::after { content: 'רוביק'; }
-[data-article-flow] .ql-font-frank-ruhl-libre,
-.article-quill .ql-font .ql-picker-item[data-value="frank-ruhl-libre"] { font-family: 'Frank Ruhl Libre', sans-serif; }
-.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="frank-ruhl-libre"]::after { content: 'פרנק ריהל'; }
-[data-article-flow] .ql-font-david-libre,
-.article-quill .ql-font .ql-picker-item[data-value="david-libre"] { font-family: 'David Libre', sans-serif; }
-.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="david-libre"]::after { content: 'דוד ליברה'; }
+[data-article-flow] .ql-font-frankruhllibre,
+.article-quill .ql-font .ql-picker-item[data-value="frankruhllibre"] { font-family: 'Frank Ruhl Libre', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="frankruhllibre"]::after { content: 'פרנק ריהל'; }
+[data-article-flow] .ql-font-davidlibre,
+.article-quill .ql-font .ql-picker-item[data-value="davidlibre"] { font-family: 'David Libre', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="davidlibre"]::after { content: 'דוד ליברה'; }
 [data-article-flow] .ql-font-alef,
 .article-quill .ql-font .ql-picker-item[data-value="alef"] { font-family: 'Alef', sans-serif; }
 .article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="alef"]::after { content: 'אלף'; }
 [data-article-flow] .ql-font-bellefair,
 .article-quill .ql-font .ql-picker-item[data-value="bellefair"] { font-family: 'Bellefair', sans-serif; }
 .article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="bellefair"]::after { content: 'בלפייר'; }
-[data-article-flow] .ql-font-secular-one,
-.article-quill .ql-font .ql-picker-item[data-value="secular-one"] { font-family: 'Secular One', sans-serif; }
-.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="secular-one"]::after { content: 'סקולר וואן'; }
-[data-article-flow] .ql-font-miriam-libre,
-.article-quill .ql-font .ql-picker-item[data-value="miriam-libre"] { font-family: 'Miriam Libre', sans-serif; }
-.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="miriam-libre"]::after { content: 'מרים ליברה'; }
-[data-article-flow] .ql-font-suez-one,
-.article-quill .ql-font .ql-picker-item[data-value="suez-one"] { font-family: 'Suez One', sans-serif; }
-.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="suez-one"]::after { content: 'סואץ וואן'; }
+[data-article-flow] .ql-font-secularone,
+.article-quill .ql-font .ql-picker-item[data-value="secularone"] { font-family: 'Secular One', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="secularone"]::after { content: 'סקולר וואן'; }
+[data-article-flow] .ql-font-miriamlibre,
+.article-quill .ql-font .ql-picker-item[data-value="miriamlibre"] { font-family: 'Miriam Libre', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="miriamlibre"]::after { content: 'מרים ליברה'; }
+[data-article-flow] .ql-font-suezone,
+.article-quill .ql-font .ql-picker-item[data-value="suezone"] { font-family: 'Suez One', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="suezone"]::after { content: 'סואץ וואן'; }
 .article-quill .ql-font .ql-picker-options { max-height: min(45vh, 20rem); overflow-y: auto; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(ol, ul) { padding-inline: 0; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(li, [class*="ql-indent-"]) {
