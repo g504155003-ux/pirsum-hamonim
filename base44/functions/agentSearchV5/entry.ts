@@ -172,6 +172,7 @@ Deno.serve(async (req) => {
                 businessesContext += `${i + 1}. **${b.name}**\n`;
                 businessesContext += `   Description: ${b.description || 'N/A'}\n`;
                 businessesContext += `   Categories: ${b.categories?.join(', ') || 'N/A'}\n`;
+                if (b.site_summary) businessesContext += `   Business website summary (auto-generated from the business's own site; use only as supporting evidence): ${b.site_summary}\n`;
                 businessesContext += `   Location: ${b.locations?.join(', ') || 'N/A'}\n`;
                 businessesContext += `   Phone: ${b.phone_numbers?.map(p => p.number).join(', ') || 'N/A'}\n`;
                 businessesContext += `   Active offer/announcement: ${b.active_promotion ? 'YES (details only in attachment)' : 'NO'}\n`;
@@ -207,7 +208,7 @@ Deno.serve(async (req) => {
                - Set 'should_show_results' TO FALSE only if still missing essential info.
 
             3. Show Results:
-               - Use the "CONTEXT FROM DATABASE" to recommend specific businesses. Do not imply that a business provides a service unless its stated description or categories support the claim.
+               - Use the "CONTEXT FROM DATABASE" to recommend specific businesses. Do not imply that a business provides a service unless its stated description, categories or website summary support the claim.
                - Explain the strongest choices first, but show ALL businesses independently verified by
                  smartSearchV5 for the requested service; do not arbitrarily omit additional valid vendors.
                - Only recommend businesses whose SPECIFIC stated service solves the request.
