@@ -248,14 +248,17 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                 <ArticleContentEditor value={form.content} onChange={(v) => set('content', v)} business={business} onBusyChange={b=>uploadState('body',b)} />
               </EditorSection>
 
-              <EditorSection step="04" title="קבצים נלווים" hint="(רשות)"><ArticleAttachments value={form.attachments} onChange={v=>set('attachments',v)} onBusyChange={b=>uploadState('files',b)}/></EditorSection>
+              <EditorSection step="04" title="קבצים נלווים" hint="(רשות)">
+                <p className="mb-3 text-sm text-slate-600">קובצי PDF שתצרפו כאן יופיעו כקישורים בלבד בסוף המאמר. להצגת PDF בגוף המאמר, לחצו על <strong>„הוספת תמונה/PDF”</strong> בסרגל הכלים.</p>
+                <ArticleAttachments value={form.attachments} onChange={v=>set('attachments',v)} onBusyChange={b=>uploadState('files',b)}/>
+              </EditorSection>
               <EditorSection step="05" title="תמונות נוספות" hint="(רשות)">
+                <p className="mb-3 text-sm text-slate-600">התמונות יוצגו בקטן, זו לצד זו, בסוף המאמר. להוספת תמונה במקום שבחרתם בטקסט, לחצו על <strong>„הוספת תמונה/PDF”</strong> בסרגל הכלים.</p>
                 <ImageUploadField
                   value={form.gallery_uris}
                   onChange={(v) => set('gallery_uris', v)}
                   multiple
                   onBusyChange={b=>uploadState('gallery',b)}
-                  hint="תמונות נוספות יוצגו בגלריה בסוף המאמר"
                 />
               </EditorSection>
             </div>
