@@ -1,0 +1,77 @@
+@import '@fontsource/assistant/hebrew-400.css';
+@import '@fontsource/assistant/hebrew-700.css';
+@import '@fontsource/heebo/hebrew-400.css';
+@import '@fontsource/heebo/hebrew-700.css';
+@import '@fontsource/rubik/hebrew-400.css';
+@import '@fontsource/rubik/hebrew-700.css';
+@import '@fontsource/frank-ruhl-libre/hebrew-400.css';
+@import '@fontsource/frank-ruhl-libre/hebrew-700.css';
+@import '@fontsource/david-libre/hebrew-400.css';
+@import '@fontsource/david-libre/hebrew-700.css';
+@import '@fontsource/alef/hebrew-400.css';
+@import '@fontsource/alef/hebrew-700.css';
+@import '@fontsource/bellefair/hebrew-400.css';
+@import '@fontsource/secular-one/hebrew-400.css';
+@import '@fontsource/miriam-libre/hebrew-400.css';
+@import '@fontsource/miriam-libre/hebrew-700.css';
+@import '@fontsource/suez-one/hebrew-400.css';
+
+[data-article-flow] .ql-font-assistant,
+.article-quill .ql-font .ql-picker-item[data-value="assistant"] { font-family: 'Assistant', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="assistant"]::after { content: 'אסיסטנט'; }
+[data-article-flow] .ql-font-heebo,
+.article-quill .ql-font .ql-picker-item[data-value="heebo"] { font-family: 'Heebo', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="heebo"]::after { content: 'היבו'; }
+[data-article-flow] .ql-font-rubik,
+.article-quill .ql-font .ql-picker-item[data-value="rubik"] { font-family: 'Rubik', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="rubik"]::after { content: 'רוביק'; }
+[data-article-flow] .ql-font-frank-ruhl-libre,
+.article-quill .ql-font .ql-picker-item[data-value="frank-ruhl-libre"] { font-family: 'Frank Ruhl Libre', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="frank-ruhl-libre"]::after { content: 'פרנק ריהל'; }
+[data-article-flow] .ql-font-david-libre,
+.article-quill .ql-font .ql-picker-item[data-value="david-libre"] { font-family: 'David Libre', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="david-libre"]::after { content: 'דוד ליברה'; }
+[data-article-flow] .ql-font-alef,
+.article-quill .ql-font .ql-picker-item[data-value="alef"] { font-family: 'Alef', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="alef"]::after { content: 'אלף'; }
+[data-article-flow] .ql-font-bellefair,
+.article-quill .ql-font .ql-picker-item[data-value="bellefair"] { font-family: 'Bellefair', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="bellefair"]::after { content: 'בלפייר'; }
+[data-article-flow] .ql-font-secular-one,
+.article-quill .ql-font .ql-picker-item[data-value="secular-one"] { font-family: 'Secular One', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="secular-one"]::after { content: 'סקולר וואן'; }
+[data-article-flow] .ql-font-miriam-libre,
+.article-quill .ql-font .ql-picker-item[data-value="miriam-libre"] { font-family: 'Miriam Libre', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="miriam-libre"]::after { content: 'מרים ליברה'; }
+[data-article-flow] .ql-font-suez-one,
+.article-quill .ql-font .ql-picker-item[data-value="suez-one"] { font-family: 'Suez One', sans-serif; }
+.article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="suez-one"]::after { content: 'סואץ וואן'; }
+.article-quill .ql-font .ql-picker-options { max-height: min(45vh, 20rem); overflow-y: auto; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(ol, ul) { padding-inline: 0; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(li, [class*="ql-indent-"]) {
+  --article-indent: 0;
+  --marker-space: 0em;
+  --indent-space: calc(var(--article-indent) * min(2em, 4vw));
+  padding-inline-end: 0 !important;
+  padding-inline-start: calc(var(--indent-space) + var(--marker-space)) !important;
+}
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) li {
+  position: relative;
+  --marker-space: 2.8em;
+}
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(li, [class*="ql-indent-"]):not([class*="ql-align-"]) { text-align: start; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) li::before {
+  position: absolute;
+  inset-inline-start: var(--indent-space);
+  width: calc(var(--marker-space) - .4em);
+  margin: 0 !important;
+  text-align: end !important;
+}
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-1 { --article-indent: 1; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-2 { --article-indent: 2; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-3 { --article-indent: 3; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-4 { --article-indent: 4; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-5 { --article-indent: 5; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-6 { --article-indent: 6; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-7 { --article-indent: 7; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-8 { --article-indent: 8; }
