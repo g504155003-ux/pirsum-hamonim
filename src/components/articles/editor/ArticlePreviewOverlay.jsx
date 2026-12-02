@@ -3,6 +3,7 @@ import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/u
 import ArticleReadingContent from '../ArticleReadingContent';
 export default function ArticlePreviewOverlay({open,onClose,title,summary,content,coverUri,typeLabel,category,businessName,readingMinutes,galleryUris=[],business,articleData={}}){
  const [mobile,setMobile]=useState(false);
+ if (!open) return null;
  const article={...articleData,title,summary,content,cover_image_uri:coverUri,gallery_uris:galleryUris};
  return <Dialog open={open} onOpenChange={v=>{if(!v)onClose();}}><DialogContent dir="rtl" className="w-[96vw] max-w-6xl max-h-[92vh] overflow-y-auto p-0 gap-0">
  <header className="sticky top-0 z-10 bg-white border-b flex flex-wrap items-center gap-2 px-10 py-3"><div className="flex-1"><DialogTitle>תצוגה מקדימה</DialogTitle><DialogDescription>כך יוצג המאמר; קישורים עסקיים להמחשה.</DialogDescription></div><button type="button" aria-pressed={!mobile} className={'border rounded-lg px-3 py-2 text-sm '+(!mobile?'bg-teal-50 text-teal-800':'')} onClick={()=>setMobile(false)}>מחשב</button><button type="button" aria-pressed={mobile} className={'border rounded-lg px-3 py-2 text-sm '+(mobile?'bg-teal-50 text-teal-800':'')} onClick={()=>setMobile(true)}>נייד</button><button type="button" className="border rounded-lg px-3 py-2 text-sm" onClick={onClose}>סגירה</button></header>
