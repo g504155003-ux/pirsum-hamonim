@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import ArticleStatusBadge from '@/components/articles/ArticleStatusBadge';
 import ArticleEditorDialog from '@/components/articles/ArticleEditorDialog';
 import ArticleImage from '@/components/articles/ArticleImage';
+import {articleAction} from '@/components/articles/articleApi';
 import { getTypeMeta } from '@/components/articles/articleTypes';
 
 export default function MyArticles() {
@@ -60,18 +61,12 @@ export default function MyArticles() {
   }, []);
 
   const submitForApproval = async (article) => {
-    await base44.entities.BusinessArticle.update(article.id, {
-      status: 'pending',
-      submitted_at: new Date().toISOString(),
-      rejection_reason: null,
-    });
-    await load(user);
+    try{await articleAction('submit',{id:article.id});await load(user);}catch(e){window.alert(e.message||'לא ניתן לשלוח לאישור');}
   };
 
   const remove = async (article) => {
     if (!window.confirm(`למחוק את "${article.title}"? הפעולה אינה ניתנת לביטול.`)) return;
-    await base44.entities.BusinessArticle.delete(article.id);
-    await load(user);
+    try{await articleAction('delete',{id:article.id});await load(user);}catch(e){window.alert(e.message||'המחיקה נכשלה');}
   };
 
   const openNew = () => {
@@ -85,7 +80,7 @@ export default function MyArticles() {
   };
 
   const openEdit = (article) => {
-    setEditing(article);
+    setEditing(article.status==='published' ? articles.find(a=>a.revision_of===article.id)||article : article);
     setEditorOpen(true);
   };
 
@@ -185,7 +180,7 @@ export default function MyArticles() {
                       <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${type.className}`}>{type.label}</span>
                       <span className="text-[11px] text-slate-400">{article.category}</span>
                     </div>
-                    <h2 className="font-bold text-slate-900 mt-1.5 line-clamp-1">{article.title}</h2>
+                    <h2 className="font-bold text-slate-900 mt-1.5 line-clamp-1">{article.title || 'טיוטה ללא כותרת'}{article.revision_of && ' · גרסה מעודכנת'}</h2>
                     <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">{article.summary}</p>
                     {article.status === 'rejected' && article.rejection_reason && (
                       <p className="text-xs text-red-600 mt-1">סיבת הדחייה: {article.rejection_reason}</p>
@@ -211,6 +206,7 @@ export default function MyArticles() {
                         שליחה לאישור
                       </Button>
                     )}
+                    <Button size="sm" variant="outline" onClick={async()=>{try{await articleAction('save',{form:{...article,title:('עותק: '+article.title).slice(0,120)}});await load(user);}catch(e){window.alert(e.message);}}}>שכפול</Button>
                     <Button size="sm" variant="outline" onClick={() => openEdit(article)} className="rounded-lg">
                       <Pencil className="w-4 h-4 ml-1.5" />
                       עריכה

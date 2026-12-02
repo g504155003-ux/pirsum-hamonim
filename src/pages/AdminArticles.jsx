@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import ArticleStatusBadge from '@/components/articles/ArticleStatusBadge';
 import ArticleImage from '@/components/articles/ArticleImage';
 import ArticleBody from '@/components/articles/ArticleBody';
+import {articleAction} from '@/components/articles/articleApi';
 import { getTypeMeta } from '@/components/articles/articleTypes';
 
 const TABS = [
@@ -65,8 +66,7 @@ export default function AdminArticles() {
     }
   };
 
-  const approve = (article) =>
-    update(article, { status: 'published', published_at: new Date().toISOString(), rejection_reason: null });
+  const approve = async(article)=>{setBusy(true);try{await articleAction('approve',{id:article.id});setPreview(null);await load(tab);}catch(e){window.alert(e.message||'האישור נכשל');}finally{setBusy(false);}};
 
   const reject = async () => {
     if (!rejectTarget) return;
@@ -149,7 +149,7 @@ export default function AdminArticles() {
                         <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">במוקד השבוע</span>
                       )}
                     </div>
-                    <h2 className="font-bold text-slate-900 mt-1.5 line-clamp-1">{article.title}</h2>
+                    <h2 className="font-bold text-slate-900 mt-1.5 line-clamp-1">{article.title}{article.revision_of && ' · עדכון למאמר מפורסם'}</h2>
                     <p className="text-xs text-slate-500 mt-0.5">
                       {article.business_name} · {article.category}
                       {article.submitted_at ? ` · נשלח ${new Date(article.submitted_at).toLocaleDateString('he-IL')}` : ''}
@@ -163,7 +163,7 @@ export default function AdminArticles() {
                       <Eye className="w-4 h-4 ml-1.5" />
                       תצוגה מקדימה
                     </Button>
-                    {article.status !== 'published' && (
+                    {article.status === 'pending' && (
                       <Button
                         size="sm"
                         onClick={() => approve(article)}
@@ -245,7 +245,7 @@ export default function AdminArticles() {
               <div className="mt-4">
                 <ArticleBody content={preview.content} />
               </div>
-              {preview.status !== 'published' && (
+              {preview.status === 'pending' && (
                 <div className="flex justify-end gap-2 mt-6 pt-4 border-t border-slate-100">
                   <Button variant="outline" onClick={() => setPreview(null)}>סגירה</Button>
                   <Button

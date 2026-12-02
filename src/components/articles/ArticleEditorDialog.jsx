@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
-import { base44 } from '@/api/base44Client';
+import { articleAction } from './articleApi';
 import { createBusinessSlug } from '@/components/business/businessSlug';
 import { ARTICLE_CATEGORIES, ARTICLE_TYPES, getTypeMeta } from './articleTypes';
 import ImageUploadField from './ImageUploadField';
@@ -39,15 +39,22 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
   const [restored, setRestored] = useState(false);
   const [localSaved, setLocalSaved] = useState(false);
   const [uploads,setUploads]=useState({});
+  const [focusMode,setFocusMode]=useState(false);
   const uploading=Object.values(uploads).some(Boolean);
   const uploadState=(key,busy)=>setUploads(prev=>({...prev,[key]:busy}));
   const initial = useRef(null);
+  const remoteQueue=useRef(Promise.resolve());
+  const session=useRef(0), latestForm=useRef(form);
+  latestForm.current=form;
+  const [serverSaved,setServerSaved]=useState(false),[serverError,setServerError]=useState(false);
+  const serverKey=article?.id ? 'article:'+article.id : 'new:'+(businesses[0]?.id||'');
   const draftKey = 'article-draft-v2:' + user?.email + ':' + (article?.id || businesses[0]?.id || 'new');
 
   useEffect(() => {
     if (!open) return;
     setError('');
     setPreviewOpen(false);
+    setServerSaved(false);setServerError(false);const seq=++session.current;
     let next;
     if (article) {
       next = {
@@ -69,13 +76,17 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
     setRestored(false); setLocalSaved(false);
     try { const cached = JSON.parse(localStorage.getItem(draftKey) || 'null'); if (cached?.business_id === next.business_id) { next = {...next,...cached}; setRestored(true); } } catch {}
     setForm(next);
-  }, [open, article, businesses, draftKey]);
+    const starting=JSON.stringify(next);
+    if(next.business_id)articleAction('loadDraft',{id:article?.id,businessId:next.business_id,draftKey:serverKey}).then(r=>{if(seq===session.current&&r.draft&&JSON.stringify(latestForm.current)===starting&&!localStorage.getItem(draftKey)){setForm({...next,...r.draft});setRestored(true);}}).catch(()=>setServerError(true));
+    return ()=>{session.current++;};
+  }, [open, article, businesses, draftKey,serverKey]);
 
   useEffect(() => {
     if (!open || saving || !initial.current || !form.business_id || JSON.stringify(form) === initial.current) return;
     const timer = setTimeout(() => { try { localStorage.setItem(draftKey, JSON.stringify(form)); setLocalSaved(true); } catch { setLocalSaved(false); } }, 600);
     return () => clearTimeout(timer);
   }, [form, open, draftKey, saving]);
+  useEffect(()=>{if(!open||saving||uploading||!form.business_id||JSON.stringify(form)===initial.current)return;setServerSaved(false);const timer=setTimeout(()=>{const snapshot=form;remoteQueue.current=remoteQueue.current.catch(()=>{}).then(()=>articleAction('autosave',{id:article?.id,form:snapshot,draftKey:serverKey})).then(()=>{if(latestForm.current===snapshot){setServerSaved(true);setServerError(false);}}).catch(()=>setServerError(true));},4500);return()=>clearTimeout(timer);},[form,open,saving,uploading,serverKey,article?.id]);
   const close = (next) => {
     if (!next && (saving || uploading)) return;
     if (!next && previewOpen) return;
@@ -87,7 +98,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
 
   const set = (key, value) => {setLocalSaved(false);setForm((prev) => ({ ...prev, [key]: value }));};
   const sample=()=>{if(!window.confirm('לטעון תוכן לדוגמה במקום הטקסט הנוכחי?'))return;setForm(f=>({...f,title:'איך לבחור שירות מקצועי שמתאים לכם?',summary:'שלושה טיפים שימושיים לבחירת בעל מקצוע.',content:RICH_PREFIX+'<h2>מה כדאי לבדוק?</h2><p>לפני שמזמינים שירות, חשוב להבין מה כלול בו.</p><ol><li>בדקו ניסיון והמלצות.</li><li>השוו הצעות מחיר.</li><li>בררו את תנאי השירות.</li></ol><blockquote>בחירה נכונה מתחילה במידע ברור.</blockquote>'}));};
-  const reset=()=>{if(!window.confirm('לנקות את כל השדות בעורך? המאמר השמור באתר לא יימחק.'))return;try{localStorage.removeItem(draftKey)}catch{}setForm({...EMPTY,business_id:form.business_id,category:businessCategory(business)});};
+  const reset=()=>{if(!window.confirm('לנקות את כל השדות בעורך? המאמר השמור באתר לא יימחק.'))return;try{localStorage.removeItem(draftKey)}catch{}setServerSaved(false);setForm({...EMPTY,business_id:form.business_id,category:businessCategory(business)});};
 
   const business = businesses.find((b) => b.id === form.business_id);
   const typeMeta = getTypeMeta(form.content_type);
@@ -128,8 +139,9 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
     setSaving(true);
     setError('');
     try {
-      if (article?.id) await base44.entities.BusinessArticle.update(article.id, payload);
-      else await base44.entities.BusinessArticle.create(payload);
+      await remoteQueue.current.catch(()=>{});
+      await articleAction(nextStatus==='pending'?'submit':'save',{id:article?.id,form:payload});
+      await articleAction('clearDraft',{id:article?.id,businessId:form.business_id,draftKey:serverKey}).catch(()=>{});
       try { localStorage.removeItem(draftKey); } catch {}
       onSaved();
       onOpenChange(false);
@@ -151,7 +163,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                   {article ? 'עריכת מאמר או טיפ' : 'כתיבת מאמר או טיפ חדש'}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-slate-500 mt-0.5">
-                  {localSaved ? '✓ הטיוטה נשמרה במכשיר זה' : restored ? 'שוחזרה טיוטה מקומית' : 'התוכן יפורסם רק לאחר אישור מנהל המערכת.'}
+                  {serverSaved ? '✓ הטיוטה נשמרה בשרת' : serverError ? 'שמירה בשרת לא זמינה; הטיוטה נשמרת במכשיר' : localSaved ? '✓ הטיוטה נשמרה במכשיר זה' : restored ? 'שוחזרה טיוטה' : 'התוכן יפורסם רק לאחר אישור מנהל המערכת.'}
                 </DialogDescription>
               </div>
               <div className="flex-1" />
@@ -179,14 +191,14 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 px-6 py-2 bg-teal-50 border-b text-xs text-teal-800"><span className="flex-1">{uploading?'מעלה קבצים, אין לסגור את העורך': 'עריכת מאמר · השינויים נשמרים מקומית'}</span><button type="button" disabled={uploading||saving} onClick={sample} className="font-bold underline">טעינת תוכן לדוגמה</button><button type="button" disabled={uploading||saving} onClick={reset} className="font-bold underline">התחלה מחדש</button></div>
+          <div className="flex flex-wrap items-center gap-3 px-6 py-2 bg-teal-50 border-b text-xs text-teal-800"><span className="flex-1">{uploading?'מעלה קבצים, אין לסגור את העורך': 'עריכת מאמר · השינויים נשמרים מקומית'}</span><button type="button" onClick={()=>setFocusMode(v=>!v)} className="font-bold underline">{focusMode?'הצגת כל השדות':'מצב כתיבה ממוקד'}</button><button type="button" disabled={uploading||saving} onClick={sample} className="font-bold underline">טעינת תוכן לדוגמה</button><button type="button" disabled={uploading||saving} onClick={reset} className="font-bold underline">התחלה מחדש</button></div>
           {error && (
             <div role="alert" aria-live="assertive" className="mx-4 md:mx-6 mt-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold px-4 py-2.5">
               {error}
             </div>
           )}
 
-          <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-4 p-4 md:p-6 bg-slate-50">
+          <div className={"grid gap-4 p-4 md:p-6 bg-slate-50 "+(focusMode?"grid-cols-1":"lg:grid-cols-[minmax(0,1fr)_320px]")}>
             <div className="space-y-4">
               <EditorSection step="01" title="פרטי התוכן">
                 <label htmlFor="article-title" className="block font-bold text-slate-700 text-sm mb-1.5">
@@ -242,7 +254,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
               </EditorSection>
             </div>
 
-            <aside className="space-y-4 lg:sticky lg:top-24 self-start">
+            <aside className={focusMode?"hidden":"space-y-4 lg:sticky lg:top-24 self-start"}>
               <EditorSection title="סיווג התוכן">
                 <label className="block font-bold text-slate-700 text-sm mb-1.5">סוג התוכן</label>
                 <Select value={form.content_type} onValueChange={(v) => set('content_type', v)}>
