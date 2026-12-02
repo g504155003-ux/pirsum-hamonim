@@ -75,7 +75,8 @@
         "draft",
         "pending",
         "published",
-        "rejected"
+        "rejected",
+        "scheduled"
       ],
       "enumColors": [
         "gray",
@@ -164,6 +165,21 @@
         "null"
       ],
       "default": null
+    },
+    "scheduled_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "seo_title": {
+      "type": "string",
+      "default": ""
+    },
+    "seo_description": {
+      "type": "string",
+      "default": ""
     }
   },
   "required": [
