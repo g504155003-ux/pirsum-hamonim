@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, LayoutTemplate, ArrowLeft, Wrench, BellRing } from 'lucide-react';
+import { Mail, LayoutTemplate, ArrowLeft, Wrench, BellRing, ShoppingCart } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 
 /**
- * מקטע "הכלים שלנו" — שני ריבועים: מעצב המיילים ועריכת דפי נחיתה.
+ * מקטע "הכלים שלנו" — מעצב המיילים, עריכת דפי נחיתה, התראות ליומן והשוואת מחירי מזון.
  */
 export default function ToolsSection() {
     const tools = [
@@ -33,11 +33,20 @@ export default function ToolsSection() {
             accent: 'from-amber-500 to-orange-600',
             badge: 'חדש',
         },
+        {
+            id: 'price-comparison',
+            title: 'השוואת מחירי רשתות המזון',
+            desc: 'מחירים ומבצעים עדכניים מרשתות המזון הגדולות ומאות סניפים, כולל השוואה מלאה למחירי משנת יוסף — חפשו מוצר, ראו איפה הוא הכי זול, בנו רשימת קניות וגלו באיזו רשת הסל שלכם יוצא הכי משתלם.',
+            to: '/PriceComparisonGuide',
+            icon: ShoppingCart,
+            accent: 'from-emerald-500 to-teal-700',
+            badge: 'חדש',
+        },
     ];
 
     return (
         <section aria-labelledby="tools-heading" className="container mx-auto px-4">
-            <SectionHeader id="tools-heading" title="הכלים שלנו" subtitle="כלים חינמיים לעיצוב מיילים ודפי נחיתה אישיים לעסק שלכם" icon={Wrench} iconClassName="text-teal-600" />
+            <SectionHeader id="tools-heading" title="הכלים שלנו" subtitle="כלים חינמיים לעסקים ולמשפחות: עיצוב מיילים, דפי נחיתה, התראות ליומן והשוואת מחירי מזון" icon={Wrench} iconClassName="text-teal-600" />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
                 {tools.map(t => {
                     const Icon = t.icon;

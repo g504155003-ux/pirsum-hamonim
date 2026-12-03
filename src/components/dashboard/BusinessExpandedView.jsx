@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame, LayoutTemplate, Mail, Star, Bell, Crown, Check, ChevronLeft } from 'lucide-react';
+import { Send, BarChart2, Flame, LayoutTemplate, Mail, Star, Bell, Crown, Check, ChevronLeft, PenLine } from 'lucide-react';
 import BusinessMessagesModal from './BusinessMessagesModal';
 import BusinessRecommendationsModal from './BusinessRecommendationsModal';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
@@ -165,6 +165,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                     <ActionGroup title="קידום העסק">
                         <ActionTile icon={Send} title="שליחת פרסום / בקשת המלצה" text="קדם את העסק" onClick={handleSendClick} />
                         <ActionTile icon={Flame} title="פרסם מבצע / הנחה מיוחדת" text="העלה תמונה ותפורסם בניוזלטר המבצעים" onClick={() => setShowPromoModal(true)} />
+                        <ActionTile icon={PenLine} title="כתיבת מאמרים וטיפים" text="שתפו מהידע שלכם ויחשפו אתכם הגולשים" to={`/MyArticles?businessId=${businessId}`} />
                     </ActionGroup>
                     <ActionGroup title="דפים והגדרות">
                         <ActionTile icon={LayoutTemplate} title="ניהול דפי נחיתה" text="תבניות מוכנות ודפים מרובים" onClick={() => setShowLandingManager(true)} />

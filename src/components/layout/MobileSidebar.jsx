@@ -49,6 +49,7 @@ export default function MobileSidebar({ isOpen, onOpenChange, user }) {
         // { icon: Sparkles, label: "מוצא השירותים", path: "/ServiceFinder" }, // מוסתר לעת עתה
         { icon: Sparkles, label: "מה חדש", path: "/newest" },
         { icon: LayoutGrid, label: "אינדקס עסקים", path: createPageUrl("Directory") },
+        { icon: FileText, label: "מאמרים וטיפים", path: "/articles" },
         { icon: Search, label: "חיפוש מתקדם", path: createPageUrl("Search") },
         { icon: Map, label: "עסקים במפה", path: createPageUrl("BusinessMap") },
         { icon: Info, label: "אודות", path: createPageUrl("About") },

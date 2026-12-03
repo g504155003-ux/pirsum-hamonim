@@ -54,3 +54,58 @@ visitors as separate chains, keyed by the published sub-chain *name* (the ids in
 consistent). `price_v2_coverage` returns them under `brands` (id `"<chain id>:<name>"`); `chains` keeps one
 entry per publishing chain because the importer reads it. `price_v2_catalog` returns one entry per brand in
 `chains`, and `p_sub_chain` / `p_brand` take the brand name.
+
+## Rami Levy
+
+Same public server as Osher Ad (account `RamiLevi`, chain 7290058140886), about 98 stores; full files are dated
+around 05:15 Israel time. Netiv HaChesed (app.netiv-hesed.com) refuses GitHub's runners (Cloudflare 403 on every
+path, whatever the date), so it is not imported.
+
+## Osher Ad publication hours (measured hourly, 13-16 Nov 2026)
+
+The account is emptied at midnight. First files 07:00-07:10, all stores by 08:00, republished about 11:15 and
+again about 14:15 (Israel time), the same on Friday and Saturday. The schedule imports at 06:25 and 12:40 UTC.
+
+## Netiv HaChesed through the Tel Aviv relay
+
+app.netiv-hesed.com refuses addresses outside Israel. A tiny relay runs on Google Cloud Run in Tel Aviv
+(project pirsum-relay-514922, service netiv-relay, region me-west1, max 1 instance; code in
+tools/relay/netiv_relay_cloudrun.py). It forwards only the day listing and file downloads of that host, and only
+with the shared token. The relay address and token live in price_v2.settings and reach the workflow through the
+OIDC gateway (action relay_config). Billing: a budget alert at 4 ILS on the Google billing account.
+Netiv HaChesed uploads full files about 05:15 Israel time; it is imported by the 03:41 UTC run.
+
+## Maayan 2000 (binaprojects.com)
+
+Read by tools/price-import/bina_source.py, which serves every chain on binaprojects.com. Imported: Maayan 2000,
+King Store, Super Sapir, Shuk HaIr, Zol uBegadol, Shefa Birkat HaShem, Super Bareket (same reader; formerly listed as
+future: King Store, Super Sapir,
+Shuk HaIr, ...): MainIO_Hok.aspx lists files of one type as JSON, Download.aspx returns the real file address.
+38 stores; full files at about 03:02 Israel time, imported by the 03:41 UTC run. Not blocked outside Israel.
+
+## Product categories (תחומים)
+
+The files carry no category. price_v2.classify() matches word rules (price_v2.category_rules, first matching
+priority wins; one regex per priority in category_patterns, rebuilt by rebuild_category_patterns()) against the
+name, ignoring "בטעם X". Result per barcode in price_v2.product_category, mirrored on products.category for fast
+filtering. After all chains, the workflow job "categorize" classifies new products (gateway action refresh_categories). Admin choices (manual = true) are never overwritten; the admin
+screen /AdminProductCategories goes through the Base44 function adminProductCategories, which holds the secret.
+Catalog and total take p_category; price_v2_categories() lists the buttons. About 77% classified automatically.
+
+## Sub-categories (תתי־תחום)
+
+price_v2.subcategories / subcategory_rules / subcategory_patterns, classify_sub(name, category); 'other' (אחר)
+in every category that has sub-categories (eggs and other have none). Stored in product_category.sub and mirrored
+on products.sub. Catalog and total take p_subcategory; price_v2_categories() returns each category with its subs.
+Admin set takes p_subcategory (empty = chosen automatically). Pattern words ending in a final letter also match
+their longer forms (word_pattern).
+
+## Merges (איחוד מוצרים)
+
+Fruit, vegetables and other goods that each chain sells under its own internal code are merged into one card
+by name (`price_v2.merge_base` drops words like תפזורת, במשקל, ארוז, יחידה). A name sold by at least two chains
+gets one merge per way it is sold: **weight** (compared by price per kg; `kg_price` handles "1 קילוגרם",
+"100 גרם" and packs in kg) and **unit** (compared per unit). Each card links to the other one. A weighted row
+whose unit of measure is odd ("100 קילוגרם", "יחידות") gets no kg price, is marked "ייתכן שהיחידה שונה" and is
+never called the cheapest. `refresh_merges()` runs after each import; manual choices from the admin page
+`/AdminProductMerges` (button on `/AdminProductCategories`) are kept. Started with 667 merges, 2,213 products.

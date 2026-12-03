@@ -74,15 +74,13 @@ Deno.serve(async (req) => {
       candidateIds.push(businessId);
     }
 
-    // שלוף את כל העסקים המועמדים בקריאה אחת במקום קריאה לכל עסק — מונע חריגת rate limit
-    const candidatePage = candidateIds.length
-      ? await base44.asServiceRole.entities.Business.filter(
-          { id: { $in: candidateIds } },
-          { fields: ['name', 'owner_email', 'notif_master_enabled', 'notif_promotion_reminders'], limit: 500 }
-        )
-      : { items: [] };
-    const candidateBusinesses = candidatePage.items || candidatePage;
-    const businessById = new Map(candidateBusinesses.map(b => [b.id, b]));
+    // שליפת כל העסקים המועמדים בקריאות מקובצות (במקום קריאה לכל עסק) — מניעת חריגה ממכסת הקריאות
+    const businessById = new Map();
+    for (let i = 0; i < candidateIds.length; i += 100) {
+      const chunk = candidateIds.slice(i, i + 100);
+      const found = await base44.asServiceRole.entities.Business.filter({ id: { $in: chunk } });
+      for (const b of (found.items || found)) businessById.set(b.id, b);
+    }
 
     for (const businessId of candidateIds) {
       const business = businessById.get(businessId);

@@ -1,18 +1,23 @@
-import { useEffect, useRef, useState } from "react";
-import { Loader2, Search } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { LayoutGrid, Loader2, Search } from "lucide-react";
 import { priceRpc } from "./priceApi";
 import { money } from "./ProductCard";
+import { VoiceButton, ScanButton } from "./SearchTools";
 
 const MIN_CHARS = 3;
 
 // Search box with a drop-down of matching products once three characters are typed.
 // Picking a row shows that one product; Enter (or the last row) runs the ordinary search.
+// The list is drawn in a layer of its own above the whole page, so a box around the search field cannot cut it.
 export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(-1);
   const box = useRef(null);
+  const list = useRef(null);
+  const [place, setPlace] = useState(null);
   const skip = useRef(false);            // do not reopen the list for the text we just filled in
   const text = value.trim();
 
@@ -30,10 +35,29 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
   }, [text]);
 
   useEffect(() => {
-    const close = e => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    const close = e => { if (!box.current?.contains(e.target) && !list.current?.contains(e.target)) setOpen(false); };
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("touchstart", close);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("touchstart", close); };
   }, []);
+
+  // Place the list under the search field (or above it when there is no room below) and follow it on scroll.
+  function measure() {
+    const r = box.current?.getBoundingClientRect();
+    if (!r) return;
+    const below = window.innerHeight - r.bottom - 8, above = r.top - 8;
+    const up = below < 220 && above > below;
+    setPlace({ right: window.innerWidth - r.right, width: r.width, height: Math.max(140, Math.min(360, up ? above : below)),
+      top: up ? undefined : r.bottom + 6, bottom: up ? window.innerHeight - r.top + 6 : undefined });
+  }
+  useLayoutEffect(() => { if (open) measure(); }, [open, items.length]);
+  useEffect(() => {
+    if (!open) return;
+    const follow = e => { if (!list.current?.contains(e.target)) measure(); };
+    window.addEventListener("scroll", follow, true);
+    window.addEventListener("resize", measure);
+    return () => { window.removeEventListener("scroll", follow, true); window.removeEventListener("resize", measure); };
+  }, [open]);
 
   function pick(item) {
     skip.current = (item.product_name || "").trim() !== text;
@@ -48,30 +72,48 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
   function onKeyDown(e) {
     if (e.key === "Escape") { setOpen(false); return; }
     if (!open) return;
-    const last = items.length;             // index of the "all results" row
+    // row 0 is "show all results", rows 1..n are the products
+    const last = items.length;
     if (e.key === "ArrowDown") { e.preventDefault(); setActive(a => (a >= last ? 0 : a + 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive(a => (a <= 0 ? last : a - 1)); }
-    else if (e.key === "Enter" && active >= 0 && active < items.length) { e.preventDefault(); pick(items[active]); }
+    else if (e.key === "Enter" && active >= 1 && active <= items.length) { e.preventDefault(); pick(items[active - 1]); }
   }
   const rowClass = index => "w-full text-right px-3 py-2 flex justify-between items-baseline gap-3 "
-    + (index === active ? "bg-red-50" : "hover:bg-slate-50");
+    + (index === active ? "bg-[#E6F6F3]" : "hover:bg-slate-50");
 
   return (
     <div ref={box} className="relative mt-5">
-      <form className="flex gap-2" onSubmit={e => { e.preventDefault(); submit(); }}>
+      <form className="flex gap-2.5" onSubmit={e => { e.preventDefault(); submit(); }}>
+        <div className="relative min-w-0 flex-1">
         <input aria-label="חיפוש מוצר" value={value} onChange={e => onChange(e.target.value)}
           onFocus={() => { if (items.length && text.length >= MIN_CHARS) setOpen(true); }} onKeyDown={onKeyDown}
           role="combobox" aria-expanded={open} aria-controls="product-suggestions" aria-autocomplete="list" autoComplete="off"
-          placeholder="שם מוצר או ברקוד" className="w-full rounded-xl p-3 text-slate-900" minLength={2} />
-        <button aria-label="חיפוש" disabled={text.length < 2} className="bg-white text-[#11457a] rounded-xl p-3 disabled:opacity-50">
+          placeholder="שם מוצר או ברקוד" className="min-h-[56px] w-full rounded-2xl bg-white pr-5 pl-[92px] text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#11457a] sm:text-lg" minLength={2} />
+          <div className="absolute left-1.5 top-1/2 flex -translate-y-1/2 items-center">
+            <VoiceButton onText={text => onChange(text)} onDone={text => { setOpen(false); onSearch(text); }} />
+            <ScanButton onCode={code => { skip.current = true; onChange(code); setOpen(false); onSearch(code); }} />
+          </div>
+        </div>
+        <button aria-label="חיפוש" disabled={text.length < 2} className="flex min-h-[56px] min-w-[56px] items-center justify-center rounded-2xl bg-[#11457a] px-5 text-white hover:bg-[#0d3866] disabled:opacity-60">
           {loading ? <Loader2 className="animate-spin" /> : <Search />}
         </button>
       </form>
-      {open && (
-        <ul id="product-suggestions" role="listbox"
-          className="absolute z-30 right-0 left-0 mt-1 max-h-80 overflow-y-auto rounded-xl bg-white text-slate-800 shadow-xl border border-slate-200 divide-y divide-slate-100">
+      {open && place && createPortal(
+        <ul id="product-suggestions" role="listbox" ref={list} dir="rtl"
+          style={{ position: "fixed", right: place.right, width: place.width, top: place.top, bottom: place.bottom, maxHeight: place.height, zIndex: 1000 }}
+          className="overflow-y-auto rounded-2xl bg-white text-slate-800 shadow-2xl border border-[#DCE5E3] divide-y divide-slate-100">
           {items.length === 0 && <li className="px-3 py-3 text-sm text-slate-500">לא נמצאו מוצרים שמתאימים ל"{text}"</li>}
-          {items.map((item, index) => (
+          {items.length > 0 && (
+            <li role="option" aria-selected={active === 0} className="sticky top-0 z-10 bg-white p-2">
+              <button type="button" onMouseEnter={() => setActive(0)} onClick={submit}
+                className={"flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold text-white "
+                  + (active === 0 ? "bg-[#0d3866]" : "bg-[#11457a] hover:bg-[#0d3866]")}>
+                <LayoutGrid size={16} aria-hidden="true" />
+                הצג את כל {items.length >= 20 ? "" : `${items.length} `}התוצאות עבור "{text}" ככרטיסיות
+              </button>
+            </li>
+          )}
+          {items.map((item, i) => { const index = i + 1; return (
             <li key={item.product_id} role="option" aria-selected={index === active}>
               <button type="button" className={rowClass(index)} onMouseEnter={() => setActive(index)} onClick={() => pick(item)}>
                 <span>
@@ -81,17 +123,9 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
                 {item.min_price != null && <span className="shrink-0 text-sm text-slate-600">מ־{money(item.min_price)}</span>}
               </button>
             </li>
-          ))}
-          {items.length > 0 && (
-            <li role="option" aria-selected={active === items.length}>
-              <button type="button" onMouseEnter={() => setActive(items.length)} onClick={submit}
-                className={rowClass(items.length) + " text-[#11457a] font-semibold"}>
-                הצג את כל התוצאות עבור "{text}"
-              </button>
-            </li>
-          )}
-        </ul>
-      )}
+          ); })}
+        </ul>,
+        document.body)}
     </div>
   );
 }

@@ -10,15 +10,11 @@ import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 import AddRecommendationBlockView from './AddRecommendationBlockView';
 import CompactOpeningHours from './CompactOpeningHours';
 import { notifyContactMessage } from '@/functions/notifyContactMessage';
+import { trackBusinessEvent } from '@/functions/trackBusinessEvent';
 
 const trackLandingEvent = (businessId, eventType) => {
   if (!businessId) return;
-  base44.entities.BusinessAnalyticsEvent.create({
-    business_id: businessId,
-    event_type: eventType,
-    source: 'landing_page',
-    timestamp: new Date().toISOString(),
-  }).catch(() => {});
+  trackBusinessEvent({ businessId, eventType, source: 'landing_page' }).catch(() => {});
 };
 
 const getPresetClasses = (style) => {
@@ -421,15 +417,13 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
     setStatus('submitting');
     try {
       const fullMessage = formData.message + (formData.phone ? `\n\nטלפון: ${formData.phone}` : '');
-      await base44.entities.ContactMessage.create({
+      // ההודעה נוצרת בצד השרת — מייל בעל העסק אינו נחשף לדפדפן
+      await base44.functions.invoke('submitPublicBusinessAction', {
+        type: 'contact',
         business_id: business?.id || '',
-        business_name: business?.name || '',
-        business_owner_email: business?.owner_email || '',
         sender_name: formData.name,
         sender_email: formData.email,
-        message: fullMessage,
-        sent_date: new Date().toISOString(),
-        status: 'pending',
+        message: fullMessage
       });
 
       // רישום אירוע שליחת הודעה מדף הנחיתה למדדי העסק

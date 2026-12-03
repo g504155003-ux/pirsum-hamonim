@@ -6,11 +6,10 @@ import { useQuery } from '@tanstack/react-query';
 import { searchBusinesses } from '@/lib/searchUtils';
 import { detectSearchArea, businessServesArea } from '@/lib/searchArea';
 import { Link, useLocation } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { 
     Search, Filter, MapPin, Star, LayoutGrid, List as ListIcon, 
-    ChevronDown, X, Loader2, Bot 
+    X, Loader2, Bot 
 } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { Button } from '@/components/ui/button';
@@ -30,10 +29,9 @@ import {
     SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet";
-import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 import BusinessCard from '@/components/BusinessCard';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 import { sortBusinessesImagesFirst } from '@/lib/promotionUtils';
 
@@ -117,7 +115,7 @@ export default function SearchPage() {
         staleTime: 1000 * 60 * 5,
     });
 
-    const { data: allRecs = [], isLoading: isRecsLoading } = useQuery({
+    const { data: allRecs = [] } = useQuery({
         queryKey: ['approvedRecommendationsSearch'],
         queryFn: () => base44.entities.Recommendation.filter({ admin_approved: true }),
         staleTime: 1000 * 60 * 5,
@@ -206,7 +204,15 @@ export default function SearchPage() {
     const activeSmartData = isPendingQuery ? null : smartSearchData;
     const smartSearchResults = useMemo(() => activeSmartData?.results || [], [activeSmartData]);
     const contentResults = useMemo(() => activeSmartData?.contentResults || [], [activeSmartData]);
-    const isLoading = isBusinessesLoading || isRecsLoading || Boolean(isPendingQuery || isSmartSearching);
+    // התאמה מיידית לפי שם / קטגוריה / תיאור — מוצגת מיד, והדירוג החכם מתווסף ברקע
+    const lexicalResults = useMemo(() => {
+        const q = searchTerm.trim();
+        if (q.length < 2) return [];
+        const active = businesses.filter(isBusinessSubscriptionActive);
+        return searchBusinesses(active, q, recsByBusinessId).map(r => r.business);
+    }, [businesses, searchTerm, recsByBusinessId]);
+    const isSmartSearchingInBackground = searchTerm.trim().length >= 2 && Boolean(isPendingQuery || isSmartSearching);
+    const isLoading = isBusinessesLoading;
     const searchFailed = searchTerm.trim().length >= 2 && activeSmartData?.failed === true;
 
     // Filter Logic
@@ -221,7 +227,12 @@ export default function SearchPage() {
         // Server V3 performs publication eligibility, semantic matching and ranking.
         // Never add unrelated lexical fallback hits or recheck missing internal subscription fields.
         if (searchTerm.trim().length >= 2) {
-            result = smartSearchResults;
+            // התוצאות המיידיות מוצגות תמיד; הדירוג החכם מוסיף סדר ומשלים עסקים שלא נמצאו מקומית
+            const smartIds = new Set(smartSearchResults.map(b => b.id));
+            result = [
+                ...smartSearchResults,
+                ...lexicalResults.filter(b => !smartIds.has(b.id)),
+            ];
             if (areaInfo) result = result.filter(b => businessServesArea(b, areaInfo.location));
         }
 
@@ -255,7 +266,7 @@ export default function SearchPage() {
         }
 
         setFilteredBusinesses(searchTerm.trim().length >= 2 ? result : sortBusinessesImagesFirst(result));
-        }, [searchTerm, selectedCategory, selectedCity, selectedCommunity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, recsByBusinessId, availableCities, allCities]);
+        }, [searchTerm, selectedCategory, selectedCity, selectedCommunity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, lexicalResults, recsByBusinessId, availableCities, allCities]);
 
         const activeFiltersCount = [
         selectedCategory !== 'all',
@@ -481,8 +492,14 @@ export default function SearchPage() {
                     </div>
                 ) : (
                     <>
-                        <div className="mb-6 text-slate-500">
-                            נמצאו {filteredBusinesses.length} עסקים
+                        <div className="mb-6 text-slate-500 flex items-center gap-2">
+                            <span>נמצאו {filteredBusinesses.length} עסקים</span>
+                            {isSmartSearchingInBackground && (
+                                <span className="flex items-center gap-1.5 text-xs text-teal-600">
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    משפרים את הדירוג...
+                                </span>
+                            )}
                         </div>
 
                         {filteredBusinesses.length > 0 ? (

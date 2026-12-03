@@ -1,0 +1,47 @@
+{
+  "name": "ArticleWorkingDraft",
+  "type": "object",
+  "properties": {
+    "owner_email": {
+      "type": "string"
+    },
+    "draft_key": {
+      "type": "string"
+    },
+    "business_id": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "string"
+    },
+    "saved_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "owner_email",
+    "draft_key",
+    "business_id",
+    "payload"
+  ],
+  "rls": {
+    "read": {
+      "data.owner_email": "{{user.email}}"
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

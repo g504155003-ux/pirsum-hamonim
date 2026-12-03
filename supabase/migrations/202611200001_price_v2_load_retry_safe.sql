@@ -1,0 +1,6 @@
+-- 2026-11-20, applied live (price_v2_load_products_idempotent, price_v2_load_retry_safe):
+--  * The advisory lock added on 19 Nov made all chains queue for product uploads; under load a batch outlived the
+--    gateway's 110 s, the importer retried it, and the retry failed on run_products_pkey (the first attempt had
+--    committed). The lock is removed (ordered inserts already prevent deadlocks; lock_timeout stays 90 s).
+--  * price_v2_load: stores, run_products, chain_items, sets, prices, promotions and item_attrs inserts are
+--    "on conflict do nothing", so a repeated batch is harmless.

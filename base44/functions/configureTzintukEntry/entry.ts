@@ -108,7 +108,7 @@ export default async function(req){
  const backup=await yemotApiCall('UploadTextFile',{what:'ivr2:/entry-native-menu-backup-20261101.ini',contents:safe+'\ncheck_api=no\n'});
  if(!backup.ok)return Response.json({error:'Cannot save native-menu backup'},{status:502});
  for(const path of ['8','9']){
-  const r=await yemotApiCall('UpdateExtension',{path:'ivr2:/'+path,type:'menu',title:expected[path],digits:'1',again:'2',
+  const r=await yemotApiCall('UpdateExtension',{path:'ivr2:/'+path,type:'menu',title:expected[path],digits:'1',again:'0',
    check_api:'no',say_menu_voice:'yes',menu_voice:path==='9'?alertText:nativeText,voice:'ymSimcha'});
   if(!r.ok)return Response.json({error:'Native menu preparation failed: '+path},{status:502});
   for(const digit of ['3','7']){

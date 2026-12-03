@@ -4,15 +4,23 @@ import { priceRpc } from "./priceApi";
 
 // Stores of one price group or one offer. Short lists arrive with the product;
 // long ones are fetched only when the visitor opens them.
-export default function StoreList({ count, stores, runId, setNo, setNo2 = null, brand = null, chain = "", label }) {
+// parts: one offer published separately for several groups of stores, shown as one list.
+export default function StoreList({ count, stores, runId, setNo, setNo2 = null, brand = null, chain = "", label, parts = null }) {
   const [loaded, setLoaded] = useState(stores || null);
   const [state, setState] = useState("idle");
   async function open(event) {
     if (!event.target.open || loaded || state === "loading") return;
     setState("loading");
     try {
-      const r = await priceRpc("price_v2_set_stores", { p_run: runId, p_set: setNo, p_set2: setNo2, p_brand: brand });
-      setLoaded(r.stores || []);
+      const list = parts || [{ stores: null, runId, setNo, setNo2 }];
+      const results = await Promise.all(list.map(p => p.stores ? { stores: p.stores }
+        : priceRpc("price_v2_set_stores", { p_run: p.runId, p_set: p.setNo, p_set2: p.setNo2 ?? null, p_brand: brand })));
+      const seen = new Set();
+      setLoaded(results.flatMap(r => r.stores || []).filter(s => {
+        const k = s.sub_chain_id + ":" + s.store_id;
+        if (seen.has(k)) return false;
+        seen.add(k); return true;
+      }));
       setState("idle");
     } catch {
       setState("error");

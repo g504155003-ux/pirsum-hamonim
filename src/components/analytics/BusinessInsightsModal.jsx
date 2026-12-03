@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getBusinessAnalytics } from '@/functions/getBusinessAnalytics';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Eye, Phone, MessageCircle, Globe, MousePointerClick, Info, Clock, Mail, Star } from 'lucide-react';
+import { Eye, Phone, MessageCircle, Globe, MousePointerClick, Info, Clock, Mail, Star, AlertCircle } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 const PERIODS = [
@@ -29,14 +29,28 @@ function StatCard({ icon: Icon, label, value, color }) {
 export default function BusinessInsightsModal({ businessId, businessName, viewCount, open, onClose }) {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(false);
     const [activePeriod, setActivePeriod] = useState('all');
 
     useEffect(() => {
         if (!open || !businessId) return;
         setLoading(true);
+        setError(false);
+        setData(null);
         getBusinessAnalytics({ businessId })
-            .then(res => setData(res?.data || null))
-            .catch(() => setData(null))
+            .then(res => {
+                const payload = res?.data ?? res;
+                if (!payload || payload.error) {
+                    console.error('getBusinessAnalytics failed:', payload?.error);
+                    setError(true);
+                    return;
+                }
+                setData(payload);
+            })
+            .catch(err => {
+                console.error('getBusinessAnalytics failed:', err);
+                setError(true);
+            })
             .finally(() => setLoading(false));
     }, [open, businessId]);
 
@@ -60,6 +74,11 @@ export default function BusinessInsightsModal({ businessId, businessName, viewCo
 
                 {loading ? (
                     <div className="flex justify-center py-10"><LoadingSpinner /></div>
+                ) : error ? (
+                    <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">
+                        <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                        <span>לא הצלחנו לטעון את נתוני החשיפה כרגע, ולכן לא מוצגים מספרים. נסו לסגור ולפתוח שוב את החלון.</span>
+                    </div>
                 ) : (
                     <>
                         {/* כפתורי תקופה */}

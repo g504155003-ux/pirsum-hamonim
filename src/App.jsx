@@ -28,6 +28,9 @@ import GoogleAnalytics from './pages/GoogleAnalytics';
 import CommunicationLog from './pages/CommunicationLog';
 import GmailConnectors from './pages/GmailConnectors';
 import AdminPromoBusinesses from './pages/AdminPromoBusinesses';
+import AdminProductCategories from './pages/AdminProductCategories';
+import AdminProductMerges from './pages/AdminProductMerges';
+import AdminPriceFeedback from './pages/AdminPriceFeedback';
 import AdminWeeklyNewsletter from './pages/AdminWeeklyNewsletter';
 import NewsletterViewer from './pages/NewsletterViewer';
 import AdminNotificationMatrix from './pages/AdminNotificationMatrix';
@@ -53,7 +56,12 @@ import GoogleCalendarMonthly from './pages/GoogleCalendarMonthly';
 import TzintukSettings from './pages/TzintukSettings';
 import TzintukAdmin from './pages/TzintukAdmin';
 import TzintukCalendarInfo from './pages/TzintukCalendarInfo';
+import PriceComparisonGuide from './pages/PriceComparisonGuide';
 import ServiceFinder from './pages/ServiceFinder';
+import Articles from './pages/Articles';
+import ArticlePage from './pages/ArticlePage';
+import MyArticles from './pages/MyArticles';
+import AdminArticles from './pages/AdminArticles';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { Navigate } from 'react-router-dom';
@@ -130,6 +138,9 @@ const AuthenticatedApp = () => {
       <Route path="/CommunicationLog" element={<LayoutWrapper currentPageName="CommunicationLog"><CommunicationLog /></LayoutWrapper>} />
       <Route path="/GmailConnectors" element={<LayoutWrapper currentPageName="GmailConnectors"><GmailConnectors /></LayoutWrapper>} />
       <Route path="/AdminPromoBusinesses" element={<LayoutWrapper currentPageName="AdminPromoBusinesses"><AdminPromoBusinesses /></LayoutWrapper>} />
+      <Route path="/AdminProductCategories" element={<LayoutWrapper currentPageName="AdminProductCategories"><AdminProductCategories /></LayoutWrapper>} />
+      <Route path="/AdminProductMerges" element={<LayoutWrapper currentPageName="AdminProductMerges"><AdminProductMerges /></LayoutWrapper>} />
+      <Route path="/AdminPriceFeedback" element={<LayoutWrapper currentPageName="AdminPriceFeedback"><AdminPriceFeedback /></LayoutWrapper>} />
       <Route path="/AdminWeeklyNewsletter" element={<LayoutWrapper currentPageName="AdminWeeklyNewsletter"><AdminWeeklyNewsletter /></LayoutWrapper>} />
       <Route path="/newsletter/:issueId" element={<LayoutWrapper currentPageName="NewsletterViewer"><NewsletterViewer /></LayoutWrapper>} />
       <Route path="/AdminNotificationMatrix" element={<LayoutWrapper currentPageName="AdminNotificationMatrix"><AdminNotificationMatrix /></LayoutWrapper>} />
@@ -138,7 +149,12 @@ const AuthenticatedApp = () => {
       <Route path="/TzintukSettings" element={<LayoutWrapper currentPageName="TzintukSettings"><TzintukSettings /></LayoutWrapper>} />
       <Route path="/TzintukAdmin" element={<LayoutWrapper currentPageName="TzintukAdmin"><TzintukAdmin /></LayoutWrapper>} />
       <Route path="/TzintukCalendar" element={<LayoutWrapper currentPageName="TzintukCalendar"><TzintukCalendarInfo /></LayoutWrapper>} />
+      <Route path="/PriceComparisonGuide" element={<LayoutWrapper currentPageName="PriceComparisonGuide"><PriceComparisonGuide /></LayoutWrapper>} />
       <Route path="/ServiceFinder" element={<LayoutWrapper currentPageName="ServiceFinder"><ServiceFinder /></LayoutWrapper>} />
+      <Route path="/articles" element={<LayoutWrapper currentPageName="Articles"><Articles /></LayoutWrapper>} />
+      <Route path="/articles/:id" element={<LayoutWrapper currentPageName="ArticlePage"><ArticlePage /></LayoutWrapper>} />
+      <Route path="/MyArticles" element={<LayoutWrapper currentPageName="MyArticles"><MyArticles /></LayoutWrapper>} />
+      <Route path="/AdminArticles" element={<LayoutWrapper currentPageName="AdminArticles"><AdminArticles /></LayoutWrapper>} />
       <Route path="/EmailDesigner" element={<LayoutWrapper currentPageName="EmailDesigner"><EmailDesigner /></LayoutWrapper>} />
       <Route path="/EmailDesignerHome" element={<LayoutWrapper currentPageName="EmailDesignerHome"><EmailDesignerHome /></LayoutWrapper>} />
       <Route path="/EmailTemplates" element={<LayoutWrapper currentPageName="EmailTemplates"><DesignerAuthGate><EmailTemplates /></DesignerAuthGate></LayoutWrapper>} />

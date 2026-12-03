@@ -428,6 +428,7 @@ providers solely to fill the list.`,
 
         const topResults = prioritized.slice(0, 20).map(item => ({
             ...toPublicBusiness(item.business),
+            site_summary: String(indexMap.get(item.business.id)?.site_summary || '').substring(0, 700),
             match_reason: item.reason || '',
             relevance: item.relevance || null
         }));

@@ -1,0 +1,76 @@
+/**
+ * זיהוי מדינת הגולש לפי כותרת CDN או לפי כתובת ה-IP שלו.
+ * משמש לסינון דוח הפעילות היומי לתנועה מישראל בלבד.
+ * אם המדינה אינה מזוהה מוחזר null — האירוע נרשם ללא מדינה.
+ */
+
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const cache = new Map<string, { at: number; code: string | null }>();
+
+const COUNTRY_HEADERS = ['cf-ipcountry', 'x-country-code', 'x-vercel-ip-country', 'x-geo-country'];
+
+function headerCountry(req: Request): string | null {
+    for (const name of COUNTRY_HEADERS) {
+        const value = req.headers.get(name);
+        if (value && /^[A-Za-z]{2}$/.test(value.trim())) return value.trim().toUpperCase();
+    }
+    return null;
+}
+
+export function clientIp(req: Request): string | null {
+    const forwarded = req.headers.get('x-forwarded-for');
+    if (forwarded) {
+        const first = forwarded.split(',')[0].trim();
+        if (first) return first;
+    }
+    return req.headers.get('x-real-ip') || req.headers.get('cf-connecting-ip') || null;
+}
+
+function isPrivateIp(ip: string): boolean {
+    return ip.startsWith('10.')
+        || ip.startsWith('127.')
+        || ip.startsWith('192.168.')
+        || ip.startsWith('172.16.')
+        || ip === '::1'
+        || ip === 'unknown';
+}
+
+async function lookupCountry(ip: string): Promise<string | null> {
+    try {
+        const res = await fetch(`https://api.country.is/${encodeURIComponent(ip)}`, {
+            signal: AbortSignal.timeout(2500),
+        });
+        if (res.ok) {
+            const data = await res.json();
+            if (data?.country && /^[A-Za-z]{2}$/.test(data.country)) return String(data.country).toUpperCase();
+        }
+    } catch (_) {
+        // ממשיכים לספק הגיבוי
+    }
+    try {
+        const res = await fetch(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,countryCode`, {
+            signal: AbortSignal.timeout(2500),
+        });
+        const data = await res.json();
+        if (data?.status === 'success' && data?.countryCode) return String(data.countryCode).toUpperCase();
+    } catch (_) {
+        // אין מדינה — האירוע יירשם ללא סינון
+    }
+    return null;
+}
+
+export async function countryCodeForRequest(req: Request): Promise<string | null> {
+    const fromHeader = headerCountry(req);
+    if (fromHeader) return fromHeader;
+
+    const ip = clientIp(req);
+    if (!ip || isPrivateIp(ip)) return null;
+
+    const hit = cache.get(ip);
+    if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.code;
+
+    const code = await lookupCountry(ip);
+    if (cache.size > 2000) cache.clear();
+    cache.set(ip, { at: Date.now(), code });
+    return code;
+}

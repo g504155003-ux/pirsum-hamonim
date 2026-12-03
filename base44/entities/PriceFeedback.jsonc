@@ -1,0 +1,87 @@
+{
+  "name": "PriceFeedback",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "idea",
+        "error",
+        "other"
+      ],
+      "default": "other",
+      "description": "\u05e1\u05d5\u05d2 \u05d4\u05e4\u05e0\u05d9\u05d9\u05d4: \u05e8\u05e2\u05d9\u05d5\u05df \u05dc\u05e9\u05d9\u05e4\u05d5\u05e8, \u05d8\u05e2\u05d5\u05ea \u05d1\u05de\u05d7\u05d9\u05e8 \u05d0\u05d5 \u05d1\u05de\u05d5\u05e6\u05e8, \u05d0\u05d7\u05e8"
+    },
+    "message": {
+      "type": "string",
+      "description": "\u05ea\u05d5\u05db\u05df \u05d4\u05de\u05e9\u05d5\u05d1"
+    },
+    "sender_name": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05e4\u05d5\u05e0\u05d4 (\u05dc\u05d0 \u05d7\u05d5\u05d1\u05d4)"
+    },
+    "sender_email": {
+      "type": "string",
+      "description": "\u05de\u05d9\u05d9\u05dc \u05dc\u05d7\u05d6\u05e8\u05d4 (\u05dc\u05d0 \u05d7\u05d5\u05d1\u05d4)"
+    },
+    "page": {
+      "type": "string",
+      "description": "\u05d4\u05e2\u05de\u05d5\u05d3 \u05e9\u05de\u05de\u05e0\u05d5 \u05e0\u05e9\u05dc\u05d7 \u05d4\u05de\u05e9\u05d5\u05d1"
+    },
+    "context": {
+      "type": "string",
+      "description": "\u05de\u05d4 \u05d4\u05e4\u05d5\u05e0\u05d4 \u05d7\u05d9\u05e4\u05e9 \u05d0\u05d5 \u05d1\u05d7\u05e8 \u05d1\u05d0\u05d5\u05ea\u05d5 \u05e8\u05d2\u05e2"
+    },
+    "product_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05de\u05d5\u05e6\u05e8, \u05db\u05e9\u05d4\u05de\u05e9\u05d5\u05d1 \u05e0\u05e9\u05dc\u05d7 \u05de\u05db\u05e8\u05d8\u05d9\u05e1 \u05de\u05d5\u05e6\u05e8"
+    },
+    "product_name": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05de\u05d5\u05e6\u05e8"
+    },
+    "product_barcode": {
+      "type": "string",
+      "description": "\u05d1\u05e8\u05e7\u05d5\u05d3 \u05d4\u05de\u05d5\u05e6\u05e8"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "handled"
+      ],
+      "default": "new",
+      "description": "\u05e1\u05d8\u05d8\u05d5\u05e1 \u05d4\u05d8\u05d9\u05e4\u05d5\u05dc"
+    },
+    "handled_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05de\u05ea\u05d9 \u05e1\u05d5\u05de\u05df \u05db\u05d8\u05d5\u05e4\u05dc"
+    }
+  },
+  "required": [
+    "message"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

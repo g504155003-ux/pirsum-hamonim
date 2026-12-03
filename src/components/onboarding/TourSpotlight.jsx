@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useOnboarding } from './OnboardingContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,23 @@ export default function TourSpotlight() {
     const { activeTour, nextStep, prevStep, skipTour, completeTour } = useOnboarding();
     const [targetRect, setTargetRect] = useState(null);
     const [isCalculating, setIsCalculating] = useState(false);
+    const location = useLocation();
+    const tourStartPath = useRef(null);
+
+    // הסיור שייך לדף שבו התחיל — מעבר לדף אחר סוגר אותו מיד
+    useEffect(() => {
+        if (!activeTour) {
+            tourStartPath.current = null;
+            return;
+        }
+        if (tourStartPath.current === null) {
+            tourStartPath.current = location.pathname;
+            return;
+        }
+        if (tourStartPath.current !== location.pathname) {
+            skipTour();
+        }
+    }, [activeTour, location.pathname]);
 
     useEffect(() => {
         if (!activeTour) return;

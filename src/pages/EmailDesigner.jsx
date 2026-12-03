@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { getGmailConnectionStatus } from '@/functions/getGmailConnectionStatus';
 import { sendDesignerEmail } from '@/functions/sendDesignerEmail';
@@ -24,6 +24,7 @@ import { convertLegacyHtmlToBlocks } from '@/lib/legacyEmailConverter';
 export default function EmailDesigner() {
   const [searchParams, setSearchParams] = useSearchParams();
   const editorRef = useRef(null);
+  const navigate=useNavigate();
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [gmailConnected, setGmailConnected] = useState(false);
@@ -208,6 +209,12 @@ export default function EmailDesigner() {
 
   const getFinalHtml = () => editorRef.current?.getHtml?.() || '';
 
+  const publishAsArticle = () => {
+    const html=stage==='legacy'?legacyHtml:getFinalHtml();
+    if(!html?.trim()){toast.error('תוכן המייל ריק');return;}
+    if(!window.confirm('להעביר עותק של המייל לעורך המאמרים? התוכן לא יפורסם עד שתשלחו אותו לאישור.'))return;
+    try{sessionStorage.setItem('article-import-email:'+user.email,JSON.stringify({html,title:subject,created:Date.now()}));navigate('/MyArticles?importEmail=1');}catch{toast.error('המייל גדול מדי להעברה ישירה');}
+  };
   const handlePreview = () => {
     const html = getFinalHtml();
     setPreviewHtml(html);
@@ -322,6 +329,7 @@ export default function EmailDesigner() {
             className="flex-1 border-0 focus-visible:ring-0 text-base font-semibold max-sm:order-last max-sm:basis-full"
             dir="rtl"
           />
+          <Button variant="outline" onClick={publishAsArticle}>הפוך למאמר</Button>
           <GmailAccountBadge gmailEmail={gmailEmail} onChanged={loadGmail} />
         </div>
         <div className="flex-1 min-h-0 bg-slate-50">
@@ -368,6 +376,7 @@ export default function EmailDesigner() {
           className="flex-1 border-0 focus-visible:ring-0 text-base font-semibold max-sm:order-last max-sm:basis-full"
           dir="rtl"
         />
+        <Button variant="outline" onClick={publishAsArticle}>הפוך למאמר</Button>
         <GmailAccountBadge gmailEmail={gmailEmail} onChanged={loadGmail} />
       </div>
       <div className="flex-1 min-h-0 bg-slate-50">

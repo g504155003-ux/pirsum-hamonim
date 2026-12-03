@@ -1,8 +1,16 @@
-import React from 'react';
-import { FileText, CheckCircle2, AlertCircle, Scale, Shield, UserCheck, AlertTriangle, Link as LinkIcon, Mail } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { FileText, CheckCircle2, Scale, Shield, UserCheck, AlertTriangle, Mail, ShoppingCart } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { PRICE_TERMS } from '@/components/pricecomparison/PriceDisclaimer';
 
 export default function TermsOfServicePage() {
+    const { hash } = useLocation();
+    // A link to #price-comparison opens the page at that section.
+    useEffect(() => {
+        if (!hash) return;
+        const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+        return () => clearTimeout(t);
+    }, [hash]);
     return (
         <div className="min-h-screen bg-[#F8F9FA] py-12 md:py-20">
             <div className="container mx-auto px-4 max-w-4xl">
@@ -19,7 +27,7 @@ export default function TermsOfServicePage() {
                     <p className="text-xl text-slate-500 max-w-2xl mx-auto">
                         התנאים וההגבלות לשימוש בפלטפורמת פרסום המונים.
                         <br/>
-                        <span className="text-sm text-slate-400 mt-2 block">עדכון אחרון: ינואר 2026</span>
+                        <span className="text-sm text-slate-400 mt-2 block">עדכון אחרון: נובמבר 2026</span>
                     </p>
                 </div>
 
@@ -93,6 +101,18 @@ export default function TermsOfServicePage() {
                         <div className="bg-amber-50 border border-amber-100 p-4 rounded-xl text-amber-800 text-sm">
                             השימוש באתר הוא על אחריות המשתמש בלבד. האתר מסופק במתכונת AS-IS.
                         </div>
+                    </div>
+
+                    <div id="price-comparison" className="scroll-mt-24 bg-white p-8 md:p-10 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+                        <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                            <ShoppingCart className="w-6 h-6 text-teal-600" />
+                            5. השוואת מחירים ורשימת קניות
+                        </h2>
+                        <ol className="space-y-4 text-slate-600 leading-relaxed text-lg">
+                            {PRICE_TERMS.map(([title, text], i) => (
+                                <li key={title}><strong>{i + 1}. {title}:</strong> {text}</li>
+                            ))}
+                        </ol>
                     </div>
 
                     {/* Contact CTA */}

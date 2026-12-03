@@ -20,6 +20,23 @@
     "last_indexed": {
       "type": "string",
       "format": "date-time"
+    },
+    "site_summary": {
+      "type": "string",
+      "description": "AI summary (Hebrew) of the business's own website: services, areas, prices, hours"
+    },
+    "site_scanned_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the business website was last scanned"
+    },
+    "site_scan_status": {
+      "type": "string",
+      "description": "ok | no_url | blocked | failed | empty"
+    },
+    "site_scan_url": {
+      "type": "string",
+      "description": "The website URL that was scanned (used to detect URL changes)"
     }
   },
   "required": [

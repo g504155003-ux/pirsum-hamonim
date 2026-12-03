@@ -48,6 +48,18 @@ Deno.serve(async (req: Request) => {
   } else if (body?.action === "cleanup" && CHAINS.includes(body.chain_id) &&
              [...TABLES, "run_products"].includes(body.table)) {
     rpc = "price_v2_cleanup"; args = { p_chain_id: body.chain_id, p_table: body.table };
+  } else if (body?.action === "refresh_categories") {
+    rpc = "price_v2_refresh_categories"; args = {};
+  } else if (body?.action === "refresh_live") {
+    rpc = "price_v2_refresh_live"; args = {};
+  } else if (body?.action === "relay_config") {
+    rpc = "price_v2_relay_config"; args = {};
+  } else if (body?.action === "image_codes") {
+    rpc = "price_v2_image_codes"; args = {};
+  } else if (body?.action === "images_load" && Array.isArray(body.rows) && typeof body.stamp === "string") {
+    rpc = "price_v2_images_load"; args = { p_rows: body.rows, p_stamp: body.stamp };
+  } else if (body?.action === "images_finish" && typeof body.stamp === "string") {
+    rpc = "price_v2_images_finish"; args = { p_stamp: body.stamp };
   } else { return reply({ error: "invalid_action" }, 400); }
 
   const url = Deno.env.get("SUPABASE_URL");

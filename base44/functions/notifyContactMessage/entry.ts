@@ -63,7 +63,7 @@ export default async function(req: Request): Promise<Response> {
             });
         } else {
             const sourceLabel = source === 'landing_page' ? 'מתוך דף נחיתה' : 'באתר';
-            subject = `הודעה חדשה לעסק "${safeBusinessName}" ממתינה לאישור`;
+            subject = `הודעה חדשה לעסק "${safeBusinessName}" מאת ${safeName}`;
             fromName = 'מערכת התראות';
             // גוף בלבד — sendEmailViaResend עוטף אותו במעטפת מ׳חדש
             html = [

@@ -1,0 +1,10 @@
+import React,{useState,useRef} from 'react';
+import {Paperclip,Trash2,Loader2} from 'lucide-react';
+import DocumentPreview from '../../business/DocumentPreview';
+import {safeUrl} from '../richArticle';
+import {base44} from '@/api/base44Client';
+export default function ArticleAttachments({value=[],onChange,onBusyChange}){
+ const input=useRef(null);const [busy,setBusy]=useState(false),[error,setError]=useState('');
+ const upload=async files=>{setBusy(true);onBusyChange?.(true);setError('');const added=[];try{for(const file of [...files].slice(0,10-value.length)){if(file.type!=='application/pdf'||file.size>10*1024*1024){setError('יש לבחור PDF עד 10MB');continue;}try{const {file_url}=await base44.integrations.Core.UploadFile({file});if(!file_url)throw Error('upload');added.push({name:file.name,url:file_url});}catch{setError('העלאת הקובץ נכשלה');}}onChange([...value,...added]);}finally{setBusy(false);onBusyChange?.(false);}};
+ return <div className="space-y-3"><p className="text-xs text-slate-500">קבצים אלו מיועדים לפרסום פומבי. עד 10 קבצים, 10MB לקובץ.</p><button type="button" disabled={busy||value.length>=10} onClick={()=>input.current.click()} className="inline-flex items-center gap-2 border border-teal-200 bg-teal-50 text-teal-700 rounded-xl px-4 py-2 font-bold text-sm">{busy?<Loader2 className="animate-spin w-4 h-4"/>:<Paperclip className="w-4 h-4"/>} צירוף קובץ PDF</button><input ref={input} type="file" multiple accept="application/pdf" className="hidden" onChange={e=>{upload(e.target.files);e.target.value='';}}/>{error&&<p role="alert" className="text-red-700 text-sm">{error}</p>}{value.map((f,i)=><div key={i} className="flex items-center gap-3 border rounded-lg p-3"><Paperclip size={16}/>{safeUrl(f.url,true) ? <DocumentPreview file={f} trigger={<button type="button" className="flex-1 truncate text-start text-sm text-teal-700">{f.name || 'מסמך PDF'}</button>}/> : <span className="flex-1 truncate">{f.name}</span>}<button type="button" disabled={busy} aria-label={'הסרת '+f.name} onClick={()=>onChange(value.filter((_,j)=>i!==j))}><Trash2 size={16}/></button></div>)}</div>;
+}

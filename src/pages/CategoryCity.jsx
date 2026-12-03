@@ -6,7 +6,7 @@ import { Building2, MapPin, Tag, ChevronLeft, Plus, ChevronDown, ChevronUp } fro
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { NEIGHBORHOOD_TO_CITY, CITY_NEIGHBORHOODS, MAIN_CITIES, businessMatchesCategoryCity } from '@/lib/businessLocationUtils';
+import { NEIGHBORHOOD_TO_CITY, CITY_NEIGHBORHOODS, MAIN_CITIES, businessMatchesCategoryCity, businessExplicitlyMatchesCategoryCity } from '@/lib/businessLocationUtils';
 import BusinessCard from '@/components/BusinessCard';
 import { sortBusinessesImagesFirst } from '@/lib/promotionUtils';
 import CategoryCitySeoContent from '@/components/category/CategoryCitySeoContent';
@@ -48,6 +48,14 @@ export default function CategoryCity() {
     const [notFound, setNotFound] = useState(false);
 
     useEffect(() => {
+        // כתובות ישנות /CategoryCity?category=..&city=.. → הכתובת הנקייה /c/:slug (מניעת כפילויות באינדקס)
+        if (!slugFromPath && categoryParam && cityParam && !params.get('slug')) {
+            const cleanSlug = `${categoryParam}-${cityParam}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+            if (cleanSlug) {
+                window.location.replace(`/c/${encodeURIComponent(cleanSlug)}`);
+                return;
+            }
+        }
         const load = async () => {
             setIsLoading(true);
             try {
@@ -140,6 +148,13 @@ export default function CategoryCity() {
                 // Use shared logic — same as CategoryCityLinks menu
                 const filtered = allBusinesses.filter(b => businessMatchesCategoryCity(b, page.category, page.city));
                 setBusinesses(sortBusinessesImagesFirst(filtered));
+
+                // robots: מאנדקסים רק דף שיש בו לפחות עסק אחד שמוגדר במפורש בעיר/שכונה (אותו כלל כמו ב-sitemap).
+                // דף ריק / דף שרק יורש עסקים מעיר-האם או "ארצי" נשאר זמין לגולשים, אך לא נכנס לאינדקס.
+                const hasRealContent = allBusinesses.some(b => businessExplicitlyMatchesCategoryCity(b, page.category, page.city));
+                let robotsTag = document.querySelector('meta[name="robots"]');
+                if (!robotsTag) { robotsTag = document.createElement('meta'); robotsTag.setAttribute('name', 'robots'); document.head.appendChild(robotsTag); }
+                robotsTag.content = hasRealContent ? 'index, follow' : 'noindex, follow';
 
             } catch (err) {
                 console.error(err);

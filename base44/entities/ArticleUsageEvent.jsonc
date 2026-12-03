@@ -1,0 +1,53 @@
+{
+  "name": "ArticleUsageEvent",
+  "type": "object",
+  "properties": {
+    "article_id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "view",
+        "business",
+        "phone",
+        "contact",
+        "share"
+      ]
+    },
+    "day": {
+      "type": "string"
+    },
+    "visitor_key": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "article_id",
+    "kind",
+    "day",
+    "visitor_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

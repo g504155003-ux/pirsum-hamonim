@@ -1,0 +1,96 @@
+.article-quill .ql-editor img { cursor: pointer; }
+.article-quill .ql-editor img[data-image-align] { display: block; }
+.article-quill .ql-editor img[data-image-align="right"] { margin-left: auto; margin-right: 0; }
+.article-quill .ql-editor img[data-image-align="left"] { margin-left: 0; margin-right: auto; }
+.article-quill .ql-editor img[data-image-align="center"] { margin-left: auto; margin-right: auto; }
+
+.article-action-bar {
+  position: sticky;
+  top: var(--article-header-height, 0px);
+  z-index: 22;
+  background: white;
+  padding-block: 4px;
+}
+.article-action-panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: 40vh;
+  overflow: auto;
+  background: white;
+  box-shadow: 0 4px 12px #0f172a24;
+}
+@media (max-width: 700px), (max-height: 550px) {
+  .article-actions { flex-wrap: nowrap; overflow-x: auto; }
+  .article-actions > button { flex: none; white-space: nowrap; }
+  .article-quill .ql-toolbar.ql-snow { gap: 3px; padding: 4px; }
+  .article-quill .ql-toolbar.ql-snow button,
+  .article-quill .ql-toolbar.ql-snow .ql-picker-label { min-height: 28px; padding: 2px 5px; }
+}
+.article-quill .ql-toolbar.ql-snow {
+  position: sticky;
+  top: calc(var(--article-header-height, 0px) + var(--article-actions-height, 0px));
+  z-index: 21;
+  box-shadow: 0 2px 4px #0f172a12;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  direction: rtl;
+}
+.article-quill .ql-toolbar.ql-snow .ql-formats { display: contents; }
+.article-quill .ql-toolbar button,
+.article-quill .ql-toolbar .ql-picker {
+  width: auto;
+  height: auto;
+  float: none;
+  font: inherit;
+}
+.article-quill .ql-toolbar button,
+.article-quill .ql-toolbar .ql-picker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 4px 8px;
+  background: white;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-weight: 500;
+  line-height: 1.3;
+  font-family: inherit;
+  font-size: 13px;
+}
+.article-quill .ql-toolbar button svg,
+.article-quill .ql-toolbar .ql-picker-label svg {
+  position: static;
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+.article-quill .ql-toolbar button::after,
+.article-quill .ql-toolbar .ql-picker-label::after { content: attr(aria-label); white-space: nowrap; }
+.article-quill .ql-toolbar .ql-picker .ql-picker-label::before { display: none; }
+.article-quill .ql-toolbar .ql-picker-item[data-caption]::before { content: attr(data-caption) !important; }
+.article-quill .ql-toolbar .ql-align .ql-picker-item { width: auto; }
+.article-quill .ql-toolbar .ql-align .ql-picker-item svg { display: none; }
+.article-quill .ql-toolbar .ql-picker-options { right: 0; left: auto; min-width: 100%; text-align: right; white-space: nowrap; }
+.article-quill .ql-toolbar .ql-color-picker .ql-picker-options { width: 152px; }
+.article-quill .ql-toolbar .ql-articleIcon.ql-expanded .ql-picker-options {
+  display: grid;
+  grid-template-columns: repeat(4, 2.35rem);
+  gap: 2px;
+  padding: 5px;
+  max-height: min(44vh, 15rem);
+  overflow-y: auto;
+}
+.article-quill .ql-toolbar .ql-articleIcon .ql-picker-item {
+  display: grid;
+  place-items: center;
+  min-height: 2.25rem;
+  border-radius: 5px;
+  font: 20px/1.2 system-ui, sans-serif;
+}
+.article-quill .ql-toolbar .ql-articleIcon .ql-picker-item:is(:hover, :focus-visible) { background: #ccfbf1; }
+.article-quill .ql-toolbar button.ql-active { background: #ccfbf1; border-color: #0f766e; }
+.article-quill .ql-toolbar :focus-visible { outline: 2px solid #0f766e; outline-offset: 1px; }

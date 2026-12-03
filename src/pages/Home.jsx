@@ -26,10 +26,11 @@ export default function HomePage() {
     base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
 
-  // welcome tour (unchanged)
+  // welcome tour
   useEffect(() => {
-    // the tour points at the desktop header, so on phones it only covered the page (25.11.2026)
-    if (window.innerWidth < 1024) return undefined;
+    // סיור היכרות — רק במחשב ובטאבלט: יעדי הסיור קיימים רק בפריסה הרחבה,
+    // ובטלפון אין לפתוח חלון נוסף בכניסה (באנר העוגיות הוא החלון היחיד).
+    if (window.matchMedia('(max-width: 767px)').matches) return undefined;
     const timer = setTimeout(() => {
       startTour('welcome-tour', [
         { target: null, title: 'ברוכים הבאים לפרסום המונים! 👋', content: 'הפלטפורמה המובילה לעסקים חרדיים. בואו נעשה סיור קצר כדי שתכירו את האפשרויות.' },

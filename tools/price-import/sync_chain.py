@@ -15,8 +15,12 @@ from chain_model import ChainModel
 ENDPOINT = "https://cjwaywprzeirpiwdocaj.supabase.co/functions/v1/price-import-v2"
 AUDIENCE = "pirsum-hamonim-price-import"
 MAX_FAILED_SHARE = 0.05          # more missing stores than this: keep yesterday's snapshot
-CHUNK_BYTES = 4_000_000
-TABLES = ("stores", "products", "chain_items", "product_tags", "sets", "prices", "promotions", "item_attrs", "promo_items")
+CHUNK_BYTES = 2_000_000   # smaller requests: the gateway ran out of memory on 4 MB batches (Shufersal, 1.12.2026)
+# A job may spend at most this long waiting on a failing gateway (failed attempts + pauses) before it gives up.
+# Without a cap, 7 attempts of up to 120 s + 30 s pauses kept a job alive for ~18 minutes of billed Actions time
+# for a database that was not answering. The next scheduled run imports the chain again.
+GATEWAY_WAIT_BUDGET = 420
+TABLES =("stores", "products", "chain_items", "product_tags", "sets", "prices", "promotions", "item_attrs", "promo_items")
 UNCOUNTED = ("product_tags",)      # shared across runs, so not part of the run's row check
 
 
@@ -63,6 +67,7 @@ def nothing_new(source, have):
 class Gateway:
     def __init__(self):
         self.token, self.renew_at = None, 0
+        self.wasted = 0.0            # seconds spent on failed attempts and pauses, across all calls of this job
 
     def call(self, body):
         if time.monotonic() >= self.renew_at:
@@ -73,10 +78,12 @@ class Gateway:
                 self.token = json.load(r)["value"]
             self.renew_at = time.monotonic() + 120
         raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
-        last = None
-        for attempt in range(3):
+        last, attempts, slow = None, 3, False
+        attempt = 0
+        while attempt < attempts:
             request = Request(ENDPOINT, data=raw, headers={"Authorization": "Bearer " + self.token,
                                                            "Content-Type": "application/json"})
+            started = time.monotonic()
             try:
                 with urlopen(request, timeout=120) as r:
                     return json.load(r)
@@ -85,9 +92,23 @@ class Gateway:
                 last = RuntimeError("Gateway HTTP " + str(error.code) + ": " + detail)
                 if error.code < 500:
                     break
+                # The database is restarting, reloading its schema (PGRST002) or too busy to answer in time
+                # (database_unavailable): this passes in a minute or two, so wait longer and try more times.
+                # Every gateway action is safe to repeat.
+                if ("PGRST002" in detail or "schema cache" in detail or "database_unavailable" in detail
+                        or "WORKER_RESOURCE_LIMIT" in detail or error.code in (504, 546)):
+                    slow, attempts = True, 7
             except Exception as error:  # noqa: BLE001
                 last = RuntimeError("Gateway " + type(error).__name__)
-            time.sleep(3 * (attempt + 1))
+            attempt += 1
+            self.wasted += time.monotonic() - started
+            if attempt < attempts:
+                pause = 30 if slow else 3 * attempt
+                if self.wasted + pause > GATEWAY_WAIT_BUDGET:
+                    raise RuntimeError("Gateway unavailable for %d s; giving up so the job does not burn Actions "
+                                       "minutes (last error: %s)" % (self.wasted, last))
+                self.wasted += pause
+                time.sleep(pause)
         raise last
 
 
@@ -137,6 +158,10 @@ def main():
     limit = int(sys.argv[sys.argv.index("--max-stores") + 1]) if "--max-stores" in sys.argv else None
     chain = sys.argv[sys.argv.index("--chain") + 1] if "--chain" in sys.argv else "shufersal"
     source = chains.get(chain)
+    if getattr(source, "NEEDS_RELAY", False) and not os.environ.get("IL_RELAY_URL"):
+        relay = Gateway().call({"action": "relay_config"})          # kept in the database, not in the repo
+        if relay.get("url") and relay.get("token"):
+            os.environ["IL_RELAY_URL"], os.environ["IL_RELAY_TOKEN"] = relay["url"], relay["token"]
     if not dry and not limit and "--force" not in sys.argv:
         have = imported_times(source.CHAIN_ID)
         if nothing_new(source, have):

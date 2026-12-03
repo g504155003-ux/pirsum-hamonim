@@ -1,0 +1,248 @@
+{
+  "name": "BusinessArticle",
+  "type": "object",
+  "properties": {
+    "business_id": {
+      "type": "string",
+      "description": "מזהה העסק המפרסם"
+    },
+    "business_name": {
+      "type": "string",
+      "description": "שם העסק המפרסם (מועתק לצורך תצוגה וקישור)"
+    },
+    "business_slug": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "הנתיב לדף העסק, למשל /b/שם-עסק-1a2b3c4d"
+    },
+    "owner_email": {
+      "type": "string",
+      "description": "כתובת המייל של בעל העסק שיצר את התוכן"
+    },
+    "content_type": {
+      "type": "string",
+      "enum": [
+        "article",
+        "tip",
+        "guide",
+        "update"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "gray"
+      ],
+      "default": "article",
+      "description": "סוג התוכן: מאמר מקצועי, טיפ קצר, מדריך או עדכון מקצועי"
+    },
+    "category": {
+      "type": "string",
+      "description": "הקטגוריה של התוכן"
+    },
+    "title": {
+      "type": "string",
+      "description": "כותרת התוכן"
+    },
+    "summary": {
+      "type": "string",
+      "description": "תקציר קצר שמוצג בכרטיס ובעמוד התוכן"
+    },
+    "content": {
+      "type": "string",
+      "description": "גוף התוכן. פסקאות מופרדות בשורה ריקה, כותרת משנה בשורה שמתחילה ב-##, ורשימה בשורות שמתחילות ב-- "
+    },
+    "cover_image_uri": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "מזהה קובץ תמונת השער באחסון הפרטי — מוצג באמצעות קישור חתום"
+    },
+    "gallery_uris": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "תמונות נוספות באחסון הפרטי"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "pending",
+        "published",
+        "rejected",
+        "scheduled"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "draft",
+      "description": "מצב התוכן: טיוטה, ממתין לאישור, פורסם או נדחה"
+    },
+    "rejection_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "נימוק הדחייה שהוזן על ידי המנהל"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "האם התוכן מוצג ב'במוקד השבוע' במרכז הידע"
+    },
+    "reading_minutes": {
+      "type": "number",
+      "default": 3,
+      "description": "זמן קריאה משוער בדקות"
+    },
+    "published_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "מועד הפרסום"
+    },
+    "submitted_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "מועד השליחה האחרונה לאישור"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ]
+      },
+      "default": []
+    },
+    "author_name": {
+      "type": "string",
+      "default": ""
+    },
+    "tags": {
+      "type": "string",
+      "default": ""
+    },
+    "cover_alt": {
+      "type": "string",
+      "default": ""
+    },
+    "show_phone": {
+      "type": "boolean",
+      "default": true
+    },
+    "show_contact": {
+      "type": "boolean",
+      "default": true
+    },
+    "revision_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "scheduled_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "seo_title": {
+      "type": "string",
+      "default": ""
+    },
+    "seo_description": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "required": [
+    "business_id",
+    "owner_email",
+    "content_type",
+    "title",
+    "summary",
+    "content",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}",
+      "data.owner_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.status": "published"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

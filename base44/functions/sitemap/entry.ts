@@ -1,7 +1,16 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 import { makeBusinessSlug, makeLandingPageSlug } from '../../shared/landingPageSlugs.ts';
 
-// רשימת ערים וקטגוריות — אותו נתון כמו ב-bulkCreateCategoryPages
+// ─────────────────────────────────────────────────────────────────────
+// Sitemap — מכיל רק דפים שיש בהם תוכן אמיתי:
+//  • דפי קטגוריה×עיר (/c/...) — רק כשיש לפחות עסק פעיל אחד שמוגדר במפורש בעיר/שכונה
+//  • דפי עסק (/b/...) — כל העסקים הפעילים (עם עימוד, ללא מגבלת 5000)
+//  • דפי נחיתה, ודפים סטטיים
+// לא נכללים (כדי לא להציף את גוגל בדפים כמעט זהים):
+//  • /JoinUs/קטגוריה/עיר
+//  • /עסק/קטגוריה/עיר (BusinessSeoPage) — ה-canonical שלהם מצביע על /b/
+// ─────────────────────────────────────────────────────────────────────
+
 const MAIN_CITIES = ['ירושלים','בני ברק','בית שמש','מודיעין עילית','ביתר עילית','אלעד','רכסים','עמנואל','קריית יערים','תפרח','אשדוד','פתח תקווה','נתניה','חיפה','צפת','טבריה','נתיבות','אופקים','אשקלון','קריית גת','רחובות','רמלה','לוד','בית שאן','ערד','יבנאל','חריש','גבעת זאב','קריית מלאכי','קריית שמונה','חדרה','רעננה','כפר סבא','הרצליה','תל אביב - יפו','בת ים','חולון','ראשון לציון','רמת גן','גבעתיים','פרדס חנה','זכרון יעקב','טירת כרמל','נהריה','עפולה','נצרת עילית','דימונה','שדרות','אילת','גני מודיעין','כוכב יעקב','כפר חב"ד','יד בנימין','מירון','עמוקה','יסוד המעלה'];
 
 const CITY_NEIGHBORHOODS = {
@@ -63,24 +72,80 @@ const CITY_NEIGHBORHOODS = {
     'יבנאל': ['יבנאל המושבה'],
 };
 
-function makeSlug(category, city) {
-    return `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+const NEIGHBORHOOD_TO_CITY = {};
+for (const [city, hoods] of Object.entries(CITY_NEIGHBORHOODS)) {
+    for (const h of hoods) NEIGHBORHOOD_TO_CITY[h] = city;
 }
 
+const BASE_URL = 'https://pirsum-hamonim.com';
+const FUNC_BASE = 'https://pirsum-hamonim.com/api/functions/sitemap';
 
+// אותו פורמט slug כמו ב-CategoryCity.jsx
+function makeSlug(category, city) {
+    return `${category}-${city}`.replace(/\s+/g, '-').replace(/[^֐-׿a-zA-Z0-9\-]/g, '');
+}
 
-function buildAllLocations(extraCities = [], extraNeighborhoods = []) {
-    const allCities = [...new Set([...MAIN_CITIES, ...extraCities])];
-    const locs = [];
-    for (const city of allCities) {
-        locs.push(city);
-        const hardHoods = CITY_NEIGHBORHOODS[city] || [];
-        const extraHoods = extraNeighborhoods.filter(n => n.parent_city === city).map(n => n.name);
-        for (const hood of [...new Set([...hardHoods, ...extraHoods])]) {
-            locs.push(hood);
+// טעינת כל העסקים הפעילים בעימוד (ללא תקרה של 5000)
+async function fetchAllActiveBusinesses(base44) {
+    const PAGE = 1000;
+    const seen = new Set();
+    const all = [];
+    let skip = 0;
+    for (let i = 0; i < 200; i++) {
+        const batch = await base44.asServiceRole.entities.Business.filter({ is_active: true }, '-updated_date', PAGE, skip);
+        if (!Array.isArray(batch) || batch.length === 0) break;
+        let added = 0;
+        for (const b of batch) {
+            if (b && b.id && !seen.has(b.id)) {
+                seen.add(b.id);
+                all.push(b);
+                added++;
+            }
+        }
+        if (added === 0) break; // skip לא נתמך / אין חדשים — מונע לולאה אינסופית
+        skip += batch.length;
+        if (batch.length < PAGE) break;
+    }
+    return all;
+}
+
+// המיקומים שהעסק מוגדר בהם במפורש (ללא "ארצי"); שכונה מוסיפה גם את עיר האם שלה
+function explicitLocations(b) {
+    const raw = new Set();
+    (b.locations || []).forEach(l => { if (typeof l === 'string' && l.trim()) raw.add(l.trim()); });
+    (b.addresses || []).forEach(a => { if (a && typeof a.city === 'string' && a.city.trim()) raw.add(a.city.trim()); });
+    raw.delete('ארצי');
+    const out = new Set(raw);
+    raw.forEach(loc => {
+        const parent = NEIGHBORHOOD_TO_CITY[loc];
+        if (parent) out.add(parent);
+    });
+    return out;
+}
+
+async function loadKnownLocations(base44) {
+    const known = new Set([...MAIN_CITIES, ...Object.values(CITY_NEIGHBORHOODS).flat()]);
+    const menu = await base44.asServiceRole.entities.MenuConfig.filter({ is_active: true }).catch(() => []);
+    (Array.isArray(menu) ? menu : []).forEach(i => {
+        if ((i.type === 'city' || i.type === 'neighborhood') && i.name) known.add(i.name);
+    });
+    return known;
+}
+
+// כל זוגות קטגוריה×מיקום שיש להם לפחות עסק פעיל אחד
+async function buildTaxonomyPairs(base44, businesses) {
+    const known = await loadKnownLocations(base44);
+    const pairs = new Set();
+    for (const b of businesses) {
+        const cats = new Set((b.categories || []).filter(c => typeof c === 'string' && c.trim()).map(c => c.trim()));
+        if (typeof b.main_category === 'string' && b.main_category.trim()) cats.add(b.main_category.trim());
+        if (cats.size === 0) continue;
+        for (const loc of explicitLocations(b)) {
+            if (!known.has(loc)) continue;
+            for (const cat of cats) pairs.add(`${cat}\u0000${loc}`);
         }
     }
-    return locs;
+    return [...pairs].sort().map(k => { const [category, city] = k.split('\u0000'); return { category, city }; });
 }
 
 export default async function(req) {
@@ -93,74 +158,17 @@ export default async function(req) {
         const url = new URL(req.url);
         const type = url.searchParams.get('type');
         const page = parseInt(url.searchParams.get('page') || '0');
-        const baseUrl = "https://pirsum-hamonim.com";
-        const funcBase = "https://pirsum-hamonim.com/api/functions/sitemap";
+        const now = new Date().toISOString();
 
         // ── SITEMAP INDEX ─────────────────────────────────────────────
         if (!type) {
-            // חשב כמה taxonomy pages נדרשים
-            const [categories, menuConfigData] = await Promise.all([
-                base44.asServiceRole.entities.Category.list(),
-                base44.asServiceRole.entities.MenuConfig.filter({ is_active: true }).catch(() => [])
-            ]);
-            const extraCats = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'category').map(i => i.name);
-            const extraCities = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'city').map(i => i.name);
-            const extraNeighborhoods = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'neighborhood');
-            const catNames = [...new Set([...(Array.isArray(categories) ? categories : []).map(c => c.name), ...extraCats])].filter(Boolean);
-            const catCount = catNames.length;
-            const allLocations = buildAllLocations(extraCities, extraNeighborhoods);
-            const totalCombos = catCount * allLocations.length;
-            const PAGE_SIZE = 500;
-            const taxonomyPageCount = Math.ceil(totalCombos / PAGE_SIZE);
-
             let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>${funcBase}?type=static</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${funcBase}?type=businesses</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-  </sitemap>`;
+  <sitemap><loc>${FUNC_BASE}?type=static</loc><lastmod>${now}</lastmod></sitemap>
+  <sitemap><loc>${FUNC_BASE}?type=businesses</loc><lastmod>${now}</lastmod></sitemap>
+  <sitemap><loc>${FUNC_BASE}?type=taxonomy</loc><lastmod>${now}</lastmod></sitemap>`;
 
-            for (let i = 0; i < taxonomyPageCount; i++) {
-                xml += `
-  <sitemap>
-    <loc>${funcBase}?type=taxonomy&amp;page=${i}</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-  </sitemap>`;
-            }
-
-            // דפי JoinUs לפי קטגוריה×עיר (אותן קומבינציות כמו taxonomy)
-            const joinusPageCount = Math.ceil(totalCombos / PAGE_SIZE);
-            for (let i = 0; i < joinusPageCount; i++) {
-                xml += `
-  <sitemap>
-    <loc>${funcBase}?type=joinus&amp;page=${i}</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-  </sitemap>`;
-            }
-
-            // דפי SEO של עסקים (BusinessSeoPage)
-            const seoCount = await base44.asServiceRole.entities.BusinessSeoPage.list('-created_date', 1).then(r => r.length > 0 ? 1 : 0).catch(() => 0);
-            if (seoCount > 0) {
-                const SEO_PAGE_SIZE = 500;
-                const totalSeoPages = await base44.asServiceRole.entities.BusinessSeoPage.filter({ is_active: true }, 'slug', 1).then(() => null).catch(() => null);
-                // נחשב את מספר הדפים מהסה"כ
-                const allSeoPages = await base44.asServiceRole.entities.BusinessSeoPage.filter({ is_active: true }, 'slug', 9999);
-                const totalSeo = Array.isArray(allSeoPages) ? allSeoPages.length : 0;
-                const seoPageCount = Math.ceil(totalSeo / SEO_PAGE_SIZE);
-                for (let i = 0; i < seoPageCount; i++) {
-                    xml += `
-  <sitemap>
-    <loc>${funcBase}?type=business_seo&amp;page=${i}</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-  </sitemap>`;
-                }
-            }
-
-            // דפי נחיתה (LandingPage) — כל דפי הנחיתה שנוצרו
+            // דפי נחיתה (LandingPage)
             const landingSample = await base44.asServiceRole.entities.LandingPage.list('-created_date', 1).catch(() => []);
             if (Array.isArray(landingSample) && landingSample.length > 0) {
                 const LANDING_PAGE_SIZE = 500;
@@ -169,10 +177,7 @@ export default async function(req) {
                 const landingPageCount = Math.ceil(totalLanding / LANDING_PAGE_SIZE);
                 for (let i = 0; i < landingPageCount; i++) {
                     xml += `
-  <sitemap>
-    <loc>${funcBase}?type=landing_pages&amp;page=${i}</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-  </sitemap>`;
+  <sitemap><loc>${FUNC_BASE}?type=landing_pages&amp;page=${i}</loc><lastmod>${now}</lastmod></sitemap>`;
                 }
             }
 
@@ -194,7 +199,7 @@ export default async function(req) {
             ];
             let xml = urlsetOpen();
             staticPages.forEach(p => {
-                xml += urlEntry(`${baseUrl}${p.path}`, null, p.changefreq, p.priority);
+                xml += urlEntry(`${BASE_URL}${p.path}`, null, p.changefreq, p.priority);
             });
             xml += `\n</urlset>`;
             return new Response(xml, { headers: xmlHeaders() });
@@ -202,117 +207,43 @@ export default async function(req) {
 
         // ── BUSINESS PAGES ────────────────────────────────────────────
         if (type === 'businesses') {
-            const businesses = await base44.asServiceRole.entities.Business.filter({ is_active: true }, '-updated_date', 5000);
-            const list = Array.isArray(businesses) ? businesses : [];
+            const list = await fetchAllActiveBusinesses(base44);
             let xml = urlsetOpen();
             list.forEach(b => {
-                const lastMod = b.updated_date ? new Date(b.updated_date).toISOString() : new Date(b.created_date).toISOString();
+                const lastMod = b.updated_date ? new Date(b.updated_date).toISOString() : (b.created_date ? new Date(b.created_date).toISOString() : null);
                 const shortId = (b.id || '').slice(0, 8);
-                const cleanSlug = (b.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '') + '-' + shortId;
+                const cleanSlug = (b.name || '').trim().replace(/\s+/g, '-').replace(/[^֐-׿a-zA-Z0-9\-]/g, '') + '-' + shortId;
                 const hasImage = (b.image_urls || []).length > 0;
                 const hasDesc = !!b.description;
                 const hasPhone = (b.phone_numbers || []).length > 0;
                 const completeness = [hasImage, hasDesc, hasPhone].filter(Boolean).length;
                 const priority = completeness === 3 ? 0.9 : completeness === 2 ? 0.8 : 0.7;
-                xml += urlEntry(`${baseUrl}/b/${encodeURIComponent(cleanSlug)}`, lastMod, 'weekly', priority);
+                xml += urlEntry(`${BASE_URL}/b/${encodeURIComponent(cleanSlug)}`, lastMod, 'weekly', priority);
             });
             xml += `\n</urlset>`;
             return new Response(xml, { headers: xmlHeaders() });
         }
 
-        // ── TAXONOMY PAGES ─────────────────────────────────────────────
+        // ── TAXONOMY PAGES (רק קטגוריה×מיקום עם עסק אחד לפחות) ──────────
         if (type === 'taxonomy') {
-            const PAGE_SIZE = 500;
-
-            const [categories, menuConfigData] = await Promise.all([
-                base44.asServiceRole.entities.Category.list(),
-                base44.asServiceRole.entities.MenuConfig.filter({ is_active: true }).catch(() => [])
-            ]);
-            const extraCats = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'category').map(i => i.name);
-            const extraCities = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'city').map(i => i.name);
-            const extraNeighborhoods = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'neighborhood');
-            const catNames = [...new Set([...(Array.isArray(categories) ? categories : []).map(c => c.name), ...extraCats])].filter(Boolean);
-
-            const allLocations = buildAllLocations(extraCities, extraNeighborhoods);
-
-            // בנה את כל הקומבינציות
-            const allCombos = [];
-            for (const cat of catNames) {
-                for (const loc of allLocations) {
-                    allCombos.push({ category: cat, city: loc });
-                }
+            // קובץ יחיד; כתובות ישנות עם page>0 מחזירות urlset ריק
+            if (page > 0) {
+                return new Response(`${urlsetOpen()}\n</urlset>`, { headers: xmlHeaders() });
             }
-
-            const start = page * PAGE_SIZE;
-            const chunk = allCombos.slice(start, start + PAGE_SIZE);
-
+            const businesses = await fetchAllActiveBusinesses(base44);
+            const pairs = await buildTaxonomyPairs(base44, businesses);
             let xml = urlsetOpen();
-            chunk.forEach(({ category, city }) => {
+            pairs.slice(0, 50000).forEach(({ category, city }) => {
                 const slug = makeSlug(category, city);
-                // Use clean /c/:slug path (canonical) instead of query param
-                const loc = `${baseUrl}/c/${encodeURIComponent(slug)}`;
-                xml += urlEntry(loc, null, 'weekly', 0.6);
+                xml += urlEntry(`${BASE_URL}/c/${encodeURIComponent(slug)}`, null, 'weekly', 0.7);
             });
             xml += `\n</urlset>`;
             return new Response(xml, { headers: xmlHeaders() });
         }
 
-        // ── JOINUS PAGES (קטגוריה×עיר) ────────────────────────────────
-        if (type === 'joinus') {
-            const PAGE_SIZE = 500;
-
-            const [categories, menuConfigData] = await Promise.all([
-                base44.asServiceRole.entities.Category.list(),
-                base44.asServiceRole.entities.MenuConfig.filter({ is_active: true }).catch(() => [])
-            ]);
-            const extraCats = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'category').map(i => i.name);
-            const extraCities = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'city').map(i => i.name);
-            const extraNeighborhoods = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'neighborhood');
-            const catNames = [...new Set([...(Array.isArray(categories) ? categories : []).map(c => c.name), ...extraCats])].filter(Boolean);
-
-            const allLocations = buildAllLocations(extraCities, extraNeighborhoods);
-
-            const allCombos = [];
-            for (const cat of catNames) {
-                for (const loc of allLocations) {
-                    allCombos.push({ category: cat, city: loc });
-                }
-            }
-
-            const start = page * PAGE_SIZE;
-            const chunk = allCombos.slice(start, start + PAGE_SIZE);
-
-            let xml = urlsetOpen();
-            chunk.forEach(({ category, city }) => {
-                const catSlug = category.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
-                const citySlug = city.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
-                const loc = `${baseUrl}/JoinUs/${encodeURIComponent(catSlug)}/${encodeURIComponent(citySlug)}`;
-                xml += urlEntry(loc, null, 'weekly', 0.7);
-            });
-            xml += `\n</urlset>`;
-            return new Response(xml, { headers: xmlHeaders() });
-        }
-
-        // ── BUSINESS SEO PAGES ─────────────────────────────────────────
-        if (type === 'business_seo') {
-            const SEO_PAGE_SIZE = 500;
-            const allSeoPages = await base44.asServiceRole.entities.BusinessSeoPage.filter({ is_active: true }, 'slug', 9999);
-            const list = Array.isArray(allSeoPages) ? allSeoPages : [];
-            const start = page * SEO_PAGE_SIZE;
-            const chunk = list.slice(start, start + SEO_PAGE_SIZE);
-
-            let xml = urlsetOpen();
-            chunk.forEach(p => {
-                if (!p.business_slug || !p.category || !p.city) return;
-                const bizSlug = encodeURIComponent((p.business_slug || '').trim());
-                const catSlug = encodeURIComponent((p.category || '').trim().replace(/\s+/g, '-'));
-                const citySlug = encodeURIComponent((p.city || '').trim().replace(/\s+/g, '-'));
-                const loc = `${baseUrl}/${bizSlug}/${catSlug}/${citySlug}`;
-                const lastMod = p.updated_date ? new Date(p.updated_date).toISOString() : new Date().toISOString();
-                xml += urlEntry(loc, lastMod, 'weekly', 0.8);
-            });
-            xml += `\n</urlset>`;
-            return new Response(xml, { headers: xmlHeaders() });
+        // ── סוגים ישנים — הוצאו מה-sitemap (כפילויות). מחזירים urlset ריק לכתובות שגוגל כבר מכירה.
+        if (type === 'joinus' || type === 'business_seo') {
+            return new Response(`${urlsetOpen()}\n</urlset>`, { headers: xmlHeaders() });
         }
 
         // ── LANDING PAGES ──────────────────────────────────────────────
@@ -320,11 +251,11 @@ export default async function(req) {
             const LANDING_PAGE_SIZE = 500;
             const [allLanding, allBusinesses] = await Promise.all([
                 base44.asServiceRole.entities.LandingPage.list('-updated_date', 9999),
-                base44.asServiceRole.entities.Business.list('-updated_date', 5000)
+                fetchAllActiveBusinesses(base44)
             ]);
             const landingList = (Array.isArray(allLanding) ? allLanding : []).filter(lp => lp.is_indexed !== false);
             const bizMap = new Map();
-            (Array.isArray(allBusinesses) ? allBusinesses : []).forEach(b => bizMap.set(b.id, b));
+            allBusinesses.forEach(b => bizMap.set(b.id, b));
             const start = page * LANDING_PAGE_SIZE;
             const chunk = landingList.slice(start, start + LANDING_PAGE_SIZE);
             let xml = urlsetOpen();
@@ -334,7 +265,7 @@ export default async function(req) {
                 const lpSlug = makeLandingPageSlug(lp.name, lp.id);
                 // נקודת הזחילה מכוונת לפונקציית ה-HTML השרתי כדי שגוגל יקבל את המטא-תגיות מיד;
                 // ה-canonical בתוך ה-HTML מצביע לכתובת הנקייה /lp/...
-                const loc = `${baseUrl}/api/functions/landingPageMeta?b=${encodeURIComponent(bizSlug)}&p=${encodeURIComponent(lpSlug)}`;
+                const loc = `${BASE_URL}/api/functions/landingPageMeta?b=${encodeURIComponent(bizSlug)}&amp;p=${encodeURIComponent(lpSlug)}`;
                 const lastMod = lp.updated_date ? new Date(lp.updated_date).toISOString() : (lp.created_date ? new Date(lp.created_date).toISOString() : new Date().toISOString());
                 xml += urlEntry(loc, lastMod, 'weekly', 0.7);
             });

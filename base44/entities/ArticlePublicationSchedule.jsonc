@@ -1,0 +1,51 @@
+{
+  "name": "ArticlePublicationSchedule",
+  "type": "object",
+  "properties": {
+    "article_id": {
+      "type": "string"
+    },
+    "publish_at": {
+      "type": "string"
+    },
+    "token": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "waiting",
+        "done",
+        "cancelled"
+      ]
+    }
+  },
+  "required": [
+    "article_id",
+    "publish_at",
+    "token",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

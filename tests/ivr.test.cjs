@@ -131,6 +131,9 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.match(await request(),/אירוע בדיקה.*פרטי הבדיקה.*לביטול תזכורת נוספת/);
  assert.match(await request({token:''}),/אינו זמין/);
  assert.doesNotMatch(await request({ApiPhone:'0502222222'}),/אירוע בדיקה/);
+ for (const extension of ['', '/', '/8', '/9']) {
+   assert.match(await request({ApiExtension:extension,IvrC1:'2'}),/^go_to_folder=\/2$/);
+ }
  assert.match(await request({ApiExtension:'',IvrC1:'7'}),/go_to_folder=\/7/);
  reset();assert.match(await request({IvrM1e0:'3'}),/הזן בעוד כמה דקות/);
  assert.match(await request({IvrM1e0:'3',IvrMin2e0:'20'}),/תקבל צינתוק בעוד כ 20/);

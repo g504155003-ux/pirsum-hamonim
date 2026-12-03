@@ -129,6 +129,26 @@ export function getMatchingLocationsForCity(city) {
 }
 
 /**
+ * Returns true only if the business is explicitly defined in this city/neighborhood
+ * (not via the national "ארצי" fallback, and not merely because a neighborhood's parent city
+ * was listed). Used to decide whether a category+city page is worth indexing — same rule as the sitemap.
+ * A neighborhood listing also counts for its parent city.
+ */
+export function businessExplicitlyMatchesCategoryCity(business, category, city) {
+    const hasCategory = (business.categories || []).includes(category) || business.main_category === category;
+    if (!hasCategory) return false;
+    const raw = new Set();
+    (business.locations || []).forEach(l => { if (typeof l === 'string' && l.trim()) raw.add(l.trim()); });
+    (business.addresses || []).forEach(a => { if (a && typeof a.city === 'string' && a.city.trim()) raw.add(a.city.trim()); });
+    raw.delete('ארצי');
+    if (raw.has(city)) return true;
+    for (const loc of raw) {
+        if (NEIGHBORHOOD_TO_CITY[loc] === city) return true;
+    }
+    return false;
+}
+
+/**
  * Returns true if a business should appear on a given category+city page.
  */
 export function businessMatchesCategoryCity(business, category, city) {

@@ -1,0 +1,60 @@
+{
+  "name": "Article publication scheduler",
+  "description": "Publish approved articles at their scheduled time only",
+  "trigger": {
+    "condition": "${ .trigger.data.status == \"waiting\" }",
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "ArticlePublicationSchedule",
+      "events": [
+        "create"
+      ]
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "article_publication_scheduler",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "calculate_delay": {
+          "call": "compute_seconds_until",
+          "with": {
+            "target_iso": "${ .trigger.data.publish_at }"
+          },
+          "then": "wait_for_time",
+          "x-base44": {
+            "title": "חישוב זמן הפרסום"
+          }
+        }
+      },
+      {
+        "wait_for_time": {
+          "wait": "${ \"PT\" + ((.calculate_delay.seconds | ceil) | tostring) + \"S\" }",
+          "then": "publish_article",
+          "x-base44": {
+            "title": "המתנה למועד הפרסום"
+          }
+        }
+      },
+      {
+        "publish_article": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "publishScheduledArticle",
+            "args": {
+              "scheduleId": "${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "פרסום מאמר שאושר"
+          }
+        }
+      }
+    ]
+  }
+}

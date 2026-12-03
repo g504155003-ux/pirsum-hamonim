@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
     Zap, Mail, MessageSquare, CalendarOff, AlertCircle, 
     Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2, Settings, Trophy, Layers,
-    Bell, ArrowUpCircle, Newspaper, SlidersHorizontal, Globe, FileSearch, Megaphone, LayoutTemplate, Trash2, Flame, PhoneCall
+    Bell, ArrowUpCircle, Newspaper, SlidersHorizontal, Globe, FileSearch, Megaphone, LayoutTemplate, Trash2, Flame, PhoneCall, ShoppingBasket
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
@@ -44,6 +44,7 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
         { id: 'email-campaigns', label: 'קמפייני מיילים', icon: Megaphone },
         { id: 'newsletter-manager', label: 'ניוזלטר מבצעים', icon: Newspaper },
         { id: 'promo-businesses', label: 'עסקים עם מבצע', icon: Flame, route: '/AdminPromoBusinesses' },
+        { id: 'product-categories', label: 'תחומי מוצרים (השוואת מחירים)', icon: ShoppingBasket, route: '/AdminProductCategories' },
         { id: 'hero-carousel', label: 'קרוסלת עסקים בבית', icon: SlidersHorizontal },
         { id: 'bulk-category-pages', label: 'עמודי קטגוריה-עיר לגוגל', icon: Globe },
         { id: 'bulk-business-seo-pages', label: 'עמודי עסק-קטגוריה-עיר', icon: FileSearch },
