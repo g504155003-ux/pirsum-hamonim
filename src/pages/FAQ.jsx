@@ -146,20 +146,20 @@ export default function FAQPage() {
     return (
         <div dir="rtl" className="ds-root bg-white">
             <section className="bg-[var(--ds-surface-cream)]">
-                <div className="mx-auto max-w-[1100px] px-4 pb-10 pt-14 lg:pb-12 lg:pt-20">
+                <div className="mx-auto max-w-[1100px] px-4 pb-8 pt-9 sm:pb-10 sm:pt-14 lg:pb-12 lg:pt-20">
                     <h1 className="text-[38px] font-black leading-[1.2] text-[#11457a] sm:text-[48px] lg:text-[56px]">
                         שאלות <Highlight>ותשובות</Highlight>
                     </h1>
-                    <p className="mt-5 max-w-[860px] text-[17px] leading-relaxed text-[var(--ds-ink-subtle)] lg:text-[19px]">
+                    <p className="mt-3 max-w-[860px] text-[16px] leading-relaxed sm:mt-5 sm:text-[17px] text-[var(--ds-ink-subtle)] lg:text-[19px]">
                         כל מה שעסקים ועצמאיים צריכים לדעת על מ'חדש
                     </p>
-                    {/* topic tabs: one row that scrolls sideways on phones */}
+                    {/* topic tabs: wrap on every width, so all five topics are visible on a phone too */}
                     <div role="tablist" aria-label="נושאים"
-                        className="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+                        className="mt-6 flex flex-wrap gap-2 sm:mt-8">
                         {faqData.map((c, i) => (
                             <button key={c.category} type="button" role="tab" id={`faq-tab-${i}`} aria-selected={tab === i} aria-controls="faq-panel"
                                 onClick={() => pick(i)}
-                                className={cn('inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-5 text-[15px] font-bold transition-colors',
+                                className={cn('inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[14px] font-bold sm:h-11 sm:px-5 sm:text-[15px] transition-colors',
                                     tab === i
                                         ? 'border-[#11457a] bg-[#11457a] text-white'
                                         : 'border-[rgba(17,69,122,0.15)] bg-white text-[#11457a] hover:border-[#11457a]')}>
@@ -170,9 +170,10 @@ export default function FAQPage() {
                 </div>
             </section>
 
-            <div id="faq-panel" role="tabpanel" aria-labelledby={`faq-tab-${tab}`} className="mx-auto max-w-[1100px] px-4 py-12 lg:py-16">
-                <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
-                    <div className="lg:sticky lg:top-28 lg:self-start">
+            <div id="faq-panel" role="tabpanel" aria-labelledby={`faq-tab-${tab}`} className="mx-auto max-w-[1100px] px-4 py-8 sm:py-12 lg:py-16">
+                <div className="grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
+                    {/* on phones the selected tab already names the topic */}
+                    <div className="sr-only lg:not-sr-only lg:sticky lg:top-28 lg:self-start">
                         <h2 className="text-[24px] font-black text-[#11457a] lg:text-[28px]">{cat.category}</h2>                    </div>
                     <div className="flex flex-col gap-3">
                         {cat.items.map((item, ii) => {
@@ -184,9 +185,9 @@ export default function FAQPage() {
             </div>
 
             <section className="px-4 pb-16 lg:pb-24">
-                <div className="mx-auto flex max-w-[1100px] flex-col items-start justify-between gap-6 rounded-[24px] bg-[#11457a] p-8 text-white md:flex-row md:items-center md:p-10">
+                <div className="mx-auto flex max-w-[1100px] flex-col items-start justify-between gap-6 rounded-[24px] bg-[#11457a] p-6 text-white sm:p-8 md:flex-row md:items-center md:p-10">
                     <div>
-                        <h3 className="text-[26px] font-black leading-tight lg:text-[30px]">יש לך שאלה נוספת?</h3>
+                        <h3 className="text-[24px] font-black leading-tight sm:text-[26px] lg:text-[30px]">יש לך שאלה נוספת?</h3>
                         <p className="mt-2 text-[16px] text-white/80">אנחנו כאן לעזור! צור איתנו קשר ונשמח לענות על כל שאלה.</p>
                     </div>
                     <Link to={createPageUrl('Contact')}
