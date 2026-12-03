@@ -146,20 +146,20 @@ export default function FAQPage() {
     return (
         <div dir="rtl" className="ds-root bg-white">
             <section className="bg-[var(--ds-surface-cream)]">
-                <div className="mx-auto max-w-[1100px] px-4 pb-8 pt-9 sm:pb-10 sm:pt-14 lg:pb-12 lg:pt-20">
-                    <h1 className="text-[38px] font-black leading-[1.2] text-[#11457a] sm:text-[48px] lg:text-[56px]">
+                <div className="mx-auto max-w-[1100px] px-4 pb-6 pt-6 sm:pb-8 sm:pt-10 lg:pb-10 lg:pt-12">
+                    <h1 className="text-[32px] font-black leading-[1.2] text-[#11457a] sm:text-[42px] lg:text-[48px]">
                         שאלות <Highlight>ותשובות</Highlight>
                     </h1>
-                    <p className="mt-3 max-w-[860px] text-[16px] leading-relaxed sm:mt-5 sm:text-[17px] text-[var(--ds-ink-subtle)] lg:text-[19px]">
+                    <p className="mt-2 max-w-[860px] text-[15px] leading-relaxed sm:mt-3 sm:text-[17px] text-[var(--ds-ink-subtle)] lg:text-[19px]">
                         כל מה שעסקים ועצמאיים צריכים לדעת על מ'חדש
                     </p>
                     {/* topic tabs: wrap on every width, so all five topics are visible on a phone too */}
                     <div role="tablist" aria-label="נושאים"
-                        className="mt-6 flex flex-wrap gap-2 sm:mt-8">
+                        className="mt-4 flex flex-wrap gap-1.5 sm:mt-6 sm:gap-2">
                         {faqData.map((c, i) => (
                             <button key={c.category} type="button" role="tab" id={`faq-tab-${i}`} aria-selected={tab === i} aria-controls="faq-panel"
                                 onClick={() => pick(i)}
-                                className={cn('inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[14px] font-bold sm:h-11 sm:px-5 sm:text-[15px] transition-colors',
+                                className={cn('inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-[13.5px] font-bold sm:h-11 sm:px-5 sm:text-[15px] transition-colors',
                                     tab === i
                                         ? 'border-[#11457a] bg-[#11457a] text-white'
                                         : 'border-[rgba(17,69,122,0.15)] bg-white text-[#11457a] hover:border-[#11457a]')}>
