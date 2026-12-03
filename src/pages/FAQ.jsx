@@ -173,9 +173,7 @@ export default function FAQPage() {
             <div id="faq-panel" role="tabpanel" aria-labelledby={`faq-tab-${tab}`} className="mx-auto max-w-[1100px] px-4 py-12 lg:py-16">
                 <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
                     <div className="lg:sticky lg:top-28 lg:self-start">
-                        <h2 className="text-[24px] font-black text-[#11457a] lg:text-[28px]">{cat.category}</h2>
-                        <p className="mt-1 text-[14px] text-[#5b7593]">{cat.items.length === 1 ? 'שאלה אחת' : `${cat.items.length} שאלות`}</p>
-                    </div>
+                        <h2 className="text-[24px] font-black text-[#11457a] lg:text-[28px]">{cat.category}</h2>                    </div>
                     <div className="flex flex-col gap-3">
                         {cat.items.map((item, ii) => {
                             const key = `${tab}-${ii}`;
