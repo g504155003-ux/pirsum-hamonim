@@ -1,312 +1,111 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Plus, Minus, MessageCircle, HelpCircle, Rocket, Mail, TrendingUp, Building, Calendar, Users, Shield, Star } from 'lucide-react';
+import { Plus, Minus, MessageCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Highlight } from '@/components/ds';
 
-// FAQ in the מ'חדש language (24.11.2026). The answers' text is unchanged; their leading emoji markers
-// are rendered as typographic list items / tip notes instead of being shown as emoji.
+// FAQ for businesses and freelancers, one tab per topic. Content from her Google Doc
+// "דף שו"ת לעסקים ועצמאיים" (03.12.2026). An answer is a string, or a list of blocks:
+// a string is a paragraph, { title, text } a labelled item.
 
 const faqData = [
     {
-        category: "מידע כללי",
+        category: 'לייקים ותחרויות',
         items: [
             {
-                icon: Rocket,
-                question: "מה זה 'פרסום המונים'?",
-                answer: `"פרסום המונים" היא פלטפורמה ייחודית לעסקים חרדיים עם שני מסלולי פרסום:
-
-✅ מסלול חינמי — הצטרפות ופרסום ללא עלות, וללא חובה לשלוח מיילים. העסק מופיע באתר ומקבל חשיפה. מי שרוצה לשפר את מיקומו — יכול לשלוח מיילים פרסומיים או בקשות המלצה מעוצבים דרך האתר, וכל שליחה מקדמת את הדירוג.
-
-💜 מסלול פרמיום — בתשלום חודשי קבוע. מיקום מועדף בעמוד הבית וחשיפה גבוהה יותר, ללא צורך בשום פעולה נוספת.
-
-🖼️ פרסום בבאנר — אפשרות נוספת לרכוש באנר בולט בעמוד הבית, בתשלום חודשי, לבידול מקסימלי.`
+                question: 'איך עובדות תחרויות הלייקים?',
+                answer: 'עסקים מתחרים מדי שבוע וחודש לפי תחומים ואזורים. הלייקים מקדמים את הדירוג, והזוכים מקבלים חשיפה נוספת. לצד התחרויות, העסק יכול לבנות נוכחות וקידום לאורך זמן.',
             },
             {
-                icon: Building,
-                question: "למי מיועד האתר?",
-                answer: `האתר מיועד לשני סוגי משתמשים:
-
-🏪 בעלי עסקים חרדיים - שרוצים לפרסם את העסק שלהם ולקבל חשיפה
-👥 צרכנים - שמחפשים עסקים ונותני שירות מהציבור החרדי
-
-כל סוג של עסק יכול להצטרף: חנויות, נותני שירות, בעלי מקצוע, יועצים, מלמדים ועוד.`
+                question: 'איך גם עסק קטן יכול להצליח?',
+                answer: "במ'חדש לא חייבים להיות הכי גדולים. עסק שמציע משהו מיוחד בתחום, באזור או בקהילה שלו יכול להתבלט, לצבור לייקים ולקבל פניות איכותיות מהקהל המתאים לו.",
             },
             {
-                icon: Star,
-                question: "כמה עולה להשתתף?",
-                answer: `יש כמה אפשרויות:
-
-🟢 מסלול חינמי — חינם לחלוטין, ללא שום תנאי. העסק מופיע באתר מבלי לשלוח ולו מייל אחד. שליחת מיילים היא אופציונלית בלבד — ומי ששולח משפר את מיקומו בתוצאות האתר.
-
-💜 מסלול פרמיום — בתשלום חודשי (מחיר מעודכן בשלב בחירת המסלול). מיקום מועדף בעמוד הבית וחשיפה גבוהה יותר.
-
-🖼️ פרסום בבאנר (אופציונלי) — באנר ראשי או משני בעמוד הבית, לחודש אחד בתשלום נפרד.`
-            }
-        ]
+                question: 'האם כל מבצע יכול להצליח בפני עצמו?',
+                answer: 'כן. לצד הדירוג המתמשך של העסק, כל מוצר, שירות או מבצע חדש ומעניין יכול לצבור תאוצה בפני עצמו, בלי קשר לגודל העסק או לוותק שלו.',
+            },
+            {
+                question: 'איך נותנים לפרסום דחיפה ראשונית?',
+                answer: 'משתפים את החידוש עם חברים, לקוחות ואנשי קשר ומעודדים אותם להיכנס ולתת לייק. כך אפשר לצבור עניין ראשוני ולהתקדם בתחרות.',
+            },
+        ],
     },
     {
-        category: "איך זה עובד",
+        category: 'חשיפה וגילוי',
         items: [
             {
-                icon: Mail,
-                question: "כיצד שליחת מיילים מקדמת את העסק?",
-                answer: `הפרסום חינמי ללא שום צורך בשליחת מיילים. אבל מי שרוצה לשפר את מיקומו בתוצאות האתר — שליחת מיילים היא הדרך לעשות זאת.
-
-כל מייל שנשלח — אפילו אחד בודד — תורם לדירוג העסק. אין מינימום. יש שתי אפשרויות:
-
-📢 מייל פרסומי — מציג את העסק שלך לאנשי קשר חדשים. מעוצב, כולל מידע על העסק וקישור ישיר לדף שלו.
-
-⭐ בקשת המלצה — מיועד ללקוחות קיימים ומרוצים. מכיל בקשה מעוצבת לכתוב המלצה עם קישור לטופס.
-
-💡 אתה רק מזין כתובת ובוחר את הסוג — המערכת שולחת מייל מעוצב בלחיצה אחת!`
+                question: "למה כדאי לפרסם במ'חדש?",
+                answer: "במ'חדש לא מחכים שהלקוחות יחפשו אתכם. מעלים מבצע, מוצר או שירות חדש, צוברים לייקים ומתקדמים בתחרויות שמעניקות חשיפה אורגנית בתוך הפלטפורמה ומחוצה לה. מבצע מוצלח יכול להביא פניות כבר מהפרסום הראשון, גם לעסק קטן.",
             },
             {
-                icon: Calendar,
-                question: "האם שליחת מיילים היא חובה?",
-                answer: `לא. הפרסום חינמי ולא מחייב שליחת מיילים כלל. העסק יופיע באתר ללא שום פעולה נוספת לאחר ההרשמה.
-
-שליחת מיילים היא כלי אופציונלי לקידום — כל מייל שנשלח מוסיף לדירוג העסק בתוצאות האתר. כמה שיותר — כך תופיע גבוה יותר.
-
-💡 אפשר לשלוח מייל אחד, חמישה, או עשרה — כל אחד תורם. אין מינימום ואין חובה.`
+                question: "במה מ'חדש שונה מאינדקס עסקים?",
+                answer: "אינדקס עוזר למצוא עסק שכבר מחפשים. מ'חדש מאפשרת ללקוחות לגלות חידושים שלא הכירו, ולעסקים להגיע לקהל הנכון לפי תחום, מיקום וקהילה, עוד לפני שהלקוחות מתחילים לחפש.",
             },
-            {
-                icon: Shield,
-                question: "האם אפשר לשלוח לאותם אנשים כל חודש?",
-                answer: `לא, יש הגבלה של 3 חודשים.
-
-לא ניתן לשלוח לאותה כתובת מייל יותר מפעם אחת ב-3 חודשים. המערכת בודקת אוטומטית ומונעת שליחה כפולה.
-
-הסיבה: אנחנו רוצים להבטיח שכל נמען מקבל תוכן רלוונטי ולא ספאם.
-
-💡 טיפ: בנה רשימה של אנשי קשר שונים - משפחה, חברים, קולגות, לקוחות - כך תמיד יהיו לך כתובות חדשות.`
-            },
-            {
-                icon: Users,
-                question: "מה זה 'נמענים שמורים לחודש הבא'?",
-                answer: `כשאתה שולח מיילים, יש לך שתי אפשרויות לגבי ניצול הנמענים:
-
-1️⃣ שמירה לחודש הבא — הנמענים ייחשבו כיתרה שתורם לדירוג בחודש הבא.
-
-2️⃣ שימוש לקידום מיידי — הנמענים ישמשו לקידום הדירוג שלך כבר עכשיו (דירוג גבוה יותר באתר).
-
-⚠️ שים לב: לאחר שבחרת, לא ניתן לשנות את ההחלטה.`
-            }
-        ]
+        ],
     },
     {
-        category: "קידום ודירוג",
+        category: 'מיני סייט והמלצות',
         items: [
             {
-                icon: TrendingUp,
-                question: "איך הדירוג באתר עובד?",
-                answer: `העסקים מדורגים לפי מספר הנמענים הכולל שנשלח אליהם פרסום לאורך כל תקופת הפעילות.
-
-כל מייל שנשלח — פרסומי או בקשת המלצה — נספר ומשפיע על הדירוג. אין הבדל בין שליחת מייל אחד לעשרה — כל אחד תורם.
-
-ככל שתהיה פעיל יותר לאורך זמן, כך העסק שלך יופיע גבוה יותר בתוצאות ויקבל חשיפה רחבה יותר.
-
-💡 הפרסום חינמי גם ללא שליחה — אבל שליחה היא הדרך לבלוט מעל השאר.`
+                question: 'מה זה מיני סייט מקצועי?',
+                answer: 'אתר מקצועי בדף אחד, שמציג את העסק בצורה ברורה ומרשימה: מה אתם מציעים, מה מיוחד בכם, תמונות, סרטונים, קטלוג, המלצות ודרכי התקשרות.',
             },
             {
-                icon: Star,
-                question: "מה הסימונים שמופיעים על כרטיס העסק?",
-                answer: `על כל כרטיס עסק מופיעים שלושה סימונים:
-
-👁️ מספר הצפיות - כמה אנשים לחצו לצפות בפרטי העסק
-
-📈 מספר הנמענים - כמה מיילים בעל העסק שלח סה"כ (משפיע על הדירוג)
-
-⭐ מספר ההמלצות - כמה המלצות מאושרות יש לעסק מלקוחות מרוצים
-
-הסימונים עוזרים למבקרים להבין איזה עסקים פופולריים, פעילים ובעלי מוניטין טוב.`
-            }
-        ]
+                question: 'למה צריך מיני סייט אם כבר מפרסמים מודעות?',
+                answer: 'מודעה מושכת תשומת לב. המיני סייט מאפשר ללקוח להבין בדיוק מה אתם מציעים, לראות עבודות ומוצרים, לקבל ביטחון ולפנות אליכם. אפשר גם לשתף אותו ישירות עם לקוחות.',
+            },
+            {
+                question: 'איך המלצות עוזרות לעסק?',
+                answer: 'המלצות מלקוחות קודמים מחזקות את האמון ועוזרות ללקוחות חדשים לבחור בכם. אפשר לבקש המלצות ולהציג אותן במיני סייט.',
+            },
+        ],
     },
     {
-        category: "ניהול העסק",
+        category: 'מסלולים ותשלום',
         items: [
             {
-                icon: Building,
-                question: "אילו פרטים אני יכול להציג על העסק שלי?",
-                answer: `תוכל להציג מגוון רחב של פרטים:
-
-📝 מידע בסיסי:
-• שם העסק
-• תיאור קצר (מוצג בכרטיס)
-• תיאור מפורט עם עיצוב טקסט עשיר
-
-📍 מיקום:
-• אזורים גיאוגרפיים (מרכז, צפון, דרום וכו')
-• ערים ספציפיות
-• כתובות פיזיות מלאות
-
-🏷️ קטגוריות:
-• בחירה מרשימת קטגוריות קיימות
-• אפשרות להוסיף קטגוריה חדשה
-
-📸 תמונות:
-• העלאת מספר תמונות
-• התמונה הראשונה היא הראשית
-
-📞 פרטי התקשרות:
-• מספרי טלפון
-• אתר אינטרנט
-• אפשרות לקבלת פניות דרך האתר`
+                question: "כמה עולה להצטרף למ'חדש?",
+                answer: [
+                    'אפשר להצטרף בחינם, לשדרג לפרמיום או לרכוש פרסום בבאנר.',
+                    { title: 'מסלול חינמי', text: 'הצטרפות ופרסום ללא עלות וללא חובה לשלוח מיילים. העסק מופיע באתר ומקבל חשיפה. לשיפור הדירוג אפשר לשלוח דרך האתר מיילים פרסומיים או בקשות המלצה מעוצבות. כל שליחה מקדמת את המיקום.' },
+                    { title: 'מסלול פרמיום', text: 'בתשלום חודשי קבוע מקבלים מיקום מועדף בעמוד הבית וחשיפה גבוהה יותר, ללא צורך בפעולות נוספות.' },
+                    { title: 'פרסום בבאנר', text: 'אפשר לרכוש באנר בולט בעמוד הבית בתשלום חודשי, לקבלת נראות מרבית.' },
+                ],
             },
-            {
-                icon: Shield,
-                question: "האם הפרטים שלי מאובטחים?",
-                answer: `כן, הפרטיות שלך מוגנת:
-
-🔒 כתובות המייל של הנמענים:
-• נשמרות באופן מוצפן
-• לא גלויות לאף אחד
-• משמשות רק למניעת שליחה כפולה
-
-📧 המייל האישי שלך:
-• לא מוצג באתר
-• אם בחרת לקבל פניות, הן נשלחות דרך המערכת
-• המבקרים לא רואים את הכתובת שלך
-
-✅ כל עסק חדש עובר אישור מנהל לפני פרסום.`
-            },
-            {
-                icon: HelpCircle,
-                question: "מה קורה אם אני רוצה לערוך את פרטי העסק?",
-                answer: `אם העסק שלך כבר מאושר ופעיל:
-• תוכל לערוך את הפרטים בכל עת
-• השינויים יישלחו לאישור המנהל
-• בזמן ההמתנה, העסק ימשיך להופיע עם הפרטים הקודמים
-• לאחר האישור, הפרטים החדשים יעודכנו
-
-אם העסק עדיין בשלב הטיוטה (לפני אישור):
-• תוכל לערוך את הפרטים חופשי
-• השינויים יישמרו מיד`
-            }
-        ]
+        ],
     },
     {
-        category: "המלצות",
+        category: 'מעצב המיילים החדשני',
         items: [
             {
-                icon: Star,
-                question: "איך עובד מערך ההמלצות?",
-                answer: `מערך ההמלצות מאפשר לבעלי עסקים לקבל חוות דעת אמיתיות מלקוחות:
-
-1️⃣ בעל העסק יכול לשלוח מייל ללקוחות מרוצים בבקשה להמליץ עליו
-
-2️⃣ הלקוח לוחץ על הקישור במייל ומגיע לדף העסק באתר
-
-3️⃣ הלקוח כותב המלצה, נותן דירוג (1-5 כוכבים) ובוחר אם לאפשר קבלת הודעות
-
-4️⃣ ההמלצה נשלחת תחילה לאישור בעל העסק
-
-5️⃣ לאחר מכן, ההמלצה עוברת לאישור המנהל
-
-6️⃣ רק לאחר שני האישורים, ההמלצה מתפרסמת באתר
-
-זה מבטיח שההמלצות אמיתיות, רלוונטיות ובעלות איכות גבוהה.`
+                question: 'מהו מעצב המיילים החדשני?',
+                answer: 'כלי ליצירת מיילים פרסומיים ובקשות המלצה מעוצבות, גם בלי ידע בעיצוב.',
             },
             {
-                icon: Shield,
-                question: "למה צריך אישור כפול להמלצות?",
-                answer: `תהליך האישור הכפול מגן על כולם:
-
-🔒 אישור בעל העסק:
-• מאפשר לבעל העסק לסנן תוכן לא הולם או לא רלוונטי
-• מונע פרסום ביקורת שלילית ללא הזדמנות לתקן תחילה את הבעיה
-• מאפשר לבעל העסק לשמור על תדמית נאותה
-
-🔒 אישור המנהל:
-• מונע פרסום המלצות פיקטיביות או משופרות
-• בודק שההמלצה אמיתית ועומדת בתקנון האתר
-• שומר על איכות ואמינות המלצות באתר
-
-התוצאה: לקוחות יכולים לסמוך על ההמלצות שהם רואים!`
+                question: 'מה אפשר לעשות בו?',
+                answer: 'ליצור מיילים מקצועיים, להשתמש בתבניות, לשמור טיוטות ולנהל אנשי קשר ושליחות.',
             },
             {
-                icon: Mail,
-                question: "האם מייל בקשת המלצה גם תורם לדירוג?",
-                answer: `כן! בקשת המלצה תורמת לדירוג בדיוק כמו מייל פרסומי רגיל.
-
-כל מייל שנשלח — מכל סוג — נספר ומשפר את מיקום העסק בתוצאות האתר.
-
-💡 אסטרטגיה מומלצת:
-• שלח מיילים פרסומיים לאנשי קשר חדשים — לחשיפה לקהל רחב
-• שלח בקשות המלצה ללקוחות מרוצים — לבניית מוניטין ואמינות
-• כל שליחה, בכל כמות, תורמת!`
-            }
-        ]
+                question: 'איך הוא עוזר לקידום העסק?',
+                answer: 'במסלול החינמי, כל שליחת מייל פרסומי או בקשת המלצה דרך האתר מקדמת את דירוג העסק, בלי לשלם על קידום.',
+            },
+        ],
     },
-    {
-        category: "רישום עסק חדש",
-        items: [
-            {
-                icon: Rocket,
-                question: "איך אני מתחיל לפרסם את העסק שלי?",
-                answer: `התהליך פשוט ומהיר:
-
-1️⃣ הרשמה — לחץ על "פרסם עסק" והתחבר למערכת
-
-2️⃣ מילוי פרטי העסק — שם, תיאור, מיקום, תמונות ועוד
-
-3️⃣ בחירת מסלול — חינמי (ללא תנאים) או פרמיום (בתשלום, עם מיקום מועדף בעמוד הבית)
-
-4️⃣ אישור מנהל — העסק יישלח לאישור ויופיע באתר
-
-5️⃣ רוצה לשפר את המיקום? — שלח מיילים פרסומיים או בקשות המלצה מעוצבים דרך האתר בכל עת
-
-💡 ניתן גם לרכוש באנר בולט בעמוד הבית לחשיפה מקסימלית.`
-            },
-            {
-                icon: Mail,
-                question: "מה קורה אם כתובת מייל לא תקינה?",
-                answer: `המערכת בודקת כל כתובת מייל לפני השליחה:
-
-✅ אם הכתובת תקינה — המייל נשלח ותורם לדירוג העסק
-
-❌ אם הכתובת לא תקינה — תקבל הודעה ותצטרך להזין כתובת אחרת
-
-המערכת משתמשת בשירות אימות מיילים מתקדם כדי לוודא שהמיילים באמת מגיעים ליעד.
-
-💡 טיפ: ודא שהכתובות שאתה מזין נכונות ופעילות.`
-            }
-        ]
-    }
 ];
 
-
-const EMOJI_LEAD = /^(?:[0-9]️?⃣|\p{Extended_Pictographic})(?:️|‍\p{Extended_Pictographic})*\s*/u;
-
-function Answer({ text }) {
-    const blocks = text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+function Answer({ answer }) {
+    const blocks = Array.isArray(answer) ? answer : [answer];
     return (
         <div className="flex flex-col gap-3 text-[15.5px] leading-[1.75] text-[#2b3f55]">
-            {blocks.map((block, i) => {
-                const m = block.match(EMOJI_LEAD);
-                if (!m) return <p key={i} className="whitespace-pre-line">{block}</p>;
-                const mark = m[0].trim();
-                const body = block.slice(m[0].length);
-                if (mark.startsWith('💡') || mark.startsWith('⚠')) {
-                    return (
-                        <div key={i} className="ds-notice px-4 py-3 text-[14.5px]">
-                            <span className="font-bold">{mark.startsWith('💡') ? 'טיפ: ' : 'שימו לב: '}</span>
-                            <span className="whitespace-pre-line">{body.replace(/^(טיפ|שים לב|שימו לב)\s*:\s*/, '')}</span>
-                        </div>
-                    );
-                }
-                const num = mark.match(/^[0-9]/)?.[0];
-                return (
+            {blocks.map((b, i) => (typeof b === 'string'
+                ? <p key={i}>{b}</p>
+                : (
                     <div key={i} className="flex gap-3">
-                        {num
-                            ? <span className="mt-[3px] flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#11457a] text-[12px] font-bold text-white">{num}</span>
-                            : <span className="mt-[11px] h-2 w-2 shrink-0 rounded-full bg-[#fbc403]" />}
-                        <p className="min-w-0 whitespace-pre-line">{body}</p>
+                        <span className="mt-[11px] h-2 w-2 shrink-0 rounded-full bg-[#fbc403]" />
+                        <p className="min-w-0"><span className="font-bold text-[#11457a]">{b.title}: </span>{b.text}</p>
                     </div>
-                );
-            })}
+                )))}
         </div>
     );
 }
@@ -326,7 +125,7 @@ function FAQItem({ question, answer, isOpen, onToggle, id }) {
             {isOpen && (
                 <div id={id} className="px-5 pb-6 sm:px-6">
                     <div className="mb-5 h-px bg-[rgba(17,69,122,0.1)]" />
-                    <Answer text={answer} />
+                    <Answer answer={answer} />
                 </div>
             )}
         </div>
@@ -334,25 +133,36 @@ function FAQItem({ question, answer, isOpen, onToggle, id }) {
 }
 
 export default function FAQPage() {
+    const [tab, setTab] = useState(0);
     const [openItems, setOpenItems] = useState({ '0-0': true });
     const toggle = (key) => setOpenItems((p) => ({ ...p, [key]: !p[key] }));
-    const goTo = (i) => document.getElementById(`faq-cat-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // first question of a tab opens on its first visit
+    const pick = (i) => {
+        setTab(i);
+        setOpenItems((p) => (Object.keys(p).some((k) => k.startsWith(`${i}-`)) ? p : { ...p, [`${i}-0`]: true }));
+    };
+    const cat = faqData[tab];
 
     return (
         <div dir="rtl" className="ds-root bg-white">
             <section className="bg-[var(--ds-surface-cream)]">
-                <div className="mx-auto max-w-[1100px] px-4 py-14 lg:py-20">
+                <div className="mx-auto max-w-[1100px] px-4 pb-10 pt-14 lg:pb-12 lg:pt-20">
                     <h1 className="text-[38px] font-black leading-[1.2] text-[#11457a] sm:text-[48px] lg:text-[56px]">
                         שאלות <Highlight>ותשובות</Highlight>
                     </h1>
                     <p className="mt-5 max-w-[860px] text-[17px] leading-relaxed text-[var(--ds-ink-subtle)] lg:text-[19px]">
-                        כל מה שצריך לדעת על "פרסום המונים" - איך זה עובד, איך מצטרפים, ואיך מקדמים את העסק שלכם
+                        כל מה שעסקים ועצמאיים צריכים לדעת על מ'חדש
                     </p>
-                    <div className="mt-8 flex flex-wrap gap-2">
+                    {/* topic tabs: one row that scrolls sideways on phones */}
+                    <div role="tablist" aria-label="נושאים"
+                        className="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
                         {faqData.map((c, i) => (
-                            <button key={c.category} type="button" onClick={() => goTo(i)}
-                                className="inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(17,69,122,0.15)] bg-white px-4 text-[14.5px] font-bold text-[#11457a] transition-colors hover:border-[#11457a]">
-                                <span className="text-[12px] text-[#9fb2c8]">{String(i + 1).padStart(2, '0')}</span>
+                            <button key={c.category} type="button" role="tab" id={`faq-tab-${i}`} aria-selected={tab === i} aria-controls="faq-panel"
+                                onClick={() => pick(i)}
+                                className={cn('inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-5 text-[15px] font-bold transition-colors',
+                                    tab === i
+                                        ? 'border-[#11457a] bg-[#11457a] text-white'
+                                        : 'border-[rgba(17,69,122,0.15)] bg-white text-[#11457a] hover:border-[#11457a]')}>
                                 {c.category}
                             </button>
                         ))}
@@ -360,22 +170,19 @@ export default function FAQPage() {
                 </div>
             </section>
 
-            <div className="mx-auto flex max-w-[1100px] flex-col gap-14 px-4 py-14 lg:gap-20 lg:py-20">
-                {faqData.map((cat, ci) => (
-                    <section key={cat.category} id={`faq-cat-${ci}`} className="grid scroll-mt-28 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
-                        <div className="lg:sticky lg:top-28 lg:self-start">
-                            <div className="text-[44px] font-black leading-none text-[#fbc403] lg:text-[56px]">{String(ci + 1).padStart(2, '0')}</div>
-                            <h2 className="mt-2 text-[24px] font-black text-[#11457a] lg:text-[28px]">{cat.category}</h2>
-                            <p className="mt-1 text-[14px] text-[#5b7593]">{cat.items.length} שאלות</p>
-                        </div>
-                        <div className="flex flex-col gap-3">
-                            {cat.items.map((item, ii) => {
-                                const key = `${ci}-${ii}`;
-                                return <FAQItem key={key} id={`faq-${key}`} question={item.question} answer={item.answer} isOpen={openItems[key]} onToggle={() => toggle(key)} />;
-                            })}
-                        </div>
-                    </section>
-                ))}
+            <div id="faq-panel" role="tabpanel" aria-labelledby={`faq-tab-${tab}`} className="mx-auto max-w-[1100px] px-4 py-12 lg:py-16">
+                <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
+                    <div className="lg:sticky lg:top-28 lg:self-start">
+                        <h2 className="text-[24px] font-black text-[#11457a] lg:text-[28px]">{cat.category}</h2>
+                        <p className="mt-1 text-[14px] text-[#5b7593]">{cat.items.length === 1 ? 'שאלה אחת' : `${cat.items.length} שאלות`}</p>
+                    </div>
+                    <div className="flex flex-col gap-3">
+                        {cat.items.map((item, ii) => {
+                            const key = `${tab}-${ii}`;
+                            return <FAQItem key={key} id={`faq-${key}`} question={item.question} answer={item.answer} isOpen={openItems[key]} onToggle={() => toggle(key)} />;
+                        })}
+                    </div>
+                </div>
             </div>
 
             <section className="px-4 pb-16 lg:pb-24">
