@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/page-dialog';
 import { Mail, MessageCircle, Megaphone, Star, Copy, Check, ArrowRight, MousePointerClick } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
 
-export default function SendMethodDialog({ open, onOpenChange, business, landingPages = [], onChooseEmail }) {
-    const [whatsappStep, setWhatsappStep] = useState(false);
+export default function SendMethodDialog({ open, onOpenChange, business, landingPages = [], onChooseEmail, initialWhatsapp = false }) {
+    const [whatsappStep, setWhatsappStep] = useState(initialWhatsapp);
     const [copied, setCopied] = useState(null);
     // יעד הקישור בשליחת WhatsApp — נדרשת בחירה מפורשת ברשימה לפני שאר החלון (רק כשקיימים דפי נחיתה)
     const [waTarget, setWaTarget] = useState(null);

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/page-dialog';
 import { Button } from '@/components/ui/button';
 import { Star, Check, X, Loader2, MessageSquare, ShieldCheck } from 'lucide-react';
 import { format } from 'date-fns';

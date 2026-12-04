@@ -1,21 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Send, BarChart2, Flame, LayoutTemplate, Mail, Star, Bell, Crown, Check, ChevronLeft, PenLine } from 'lucide-react';
-import BusinessMessagesModal from './BusinessMessagesModal';
-import BusinessRecommendationsModal from './BusinessRecommendationsModal';
-import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
-import PromoImageModal from './PromoImageModal';
-import SendMethodDialog from './SendMethodDialog';
-import LandingPageManager from '@/components/landing/LandingPageManager';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import PlanSelectionStep from '@/components/PlanSelectionStep';
-import TranzilaPayment from '@/components/TranzilaPayment';
 import RecipientsHistory from '@/components/RecipientsHistory';
 import PromotionStatusCard from '@/components/dashboard/PromotionStatusCard';
-import NotificationPreferencesModal from '@/components/dashboard/NotificationPreferencesModal';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { requestBusinessDeletion } from '@/functions/requestBusinessDeletion';
 import { toast } from 'sonner';
@@ -31,39 +21,15 @@ import {
   AlertDialogTrigger } from
 "@/components/ui/alert-dialog";
 
-export default function BusinessExpandedView({ businessId, initialData, onEdit, onPromote, reopenSendMethod = 0, freeWithoutEmailsEnabled = false }) {
+export default function BusinessExpandedView({ businessId, initialData }) {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [showPlanDialog, setShowPlanDialog] = useState(false);
-  const [showPayment, setShowPayment] = useState(false);
-  const [initialBanner, setInitialBanner] = useState('none');
-  const [showInsights, setShowInsights] = useState(false);
-  const [showPromoModal, setShowPromoModal] = useState(false);
-  const [showLandingManager, setShowLandingManager] = useState(false);
-  const [showSendMethod, setShowSendMethod] = useState(false);
-  const [showMessages, setShowMessages] = useState(false);
-  const [showRecommendations, setShowRecommendations] = useState(false);
-  const [showNotifPrefs, setShowNotifPrefs] = useState(false);
-
-  // פתיחה מחדש של חלון בחירת אופן השליחה כשהמשתמש חוזר מחלון שליחת הפרסום
-  useEffect(() => {
-    if (reopenSendMethod) setShowSendMethod(true);
-  }, [reopenSendMethod]);
 
   const { data: currentUser } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
     staleTime: 60000
   });
-
-  const { data: paymentSettings } = useQuery({
-    queryKey: ['systemSettings', 'enable_payment_plan'],
-    queryFn: async () => {
-      const settings = await base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' });
-      return settings && settings.length > 0 ? settings[0] : { is_enabled: false };
-    },
-    staleTime: 60000
-  });
-  const paymentEnabled = paymentSettings?.is_enabled === true;
 
   const { data: business, isLoading } = useQuery({
     queryKey: ['business', businessId],
@@ -98,17 +64,6 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
   });
   const recsCount = recsList.length;
   const pendingRecsCount = recsList.filter(r => !r.business_owner_approved && !r.admin_approved).length;
-
-  // דפי נחיתה של העסק — לבחירת יעד הקישור המצורף למייל/WhatsApp
-  const { data: landingPages = [] } = useQuery({
-    queryKey: ['businessLandingPages', businessId],
-    queryFn: async () => {
-      const res = await base44.entities.LandingPage.filter({ business_id: businessId });
-      return res || [];
-    },
-    enabled: !!businessId,
-    staleTime: 30000
-  });
 
   const handleDeactivateBusiness = async () => {
     try {
@@ -149,129 +104,30 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
   if (!business) return null;
 
-  // חלון אמצעי השליחה נפתח תמיד ראשון — בחירת יעד הקישור מתבצעת בתוך חלונות השליחה
-  const handleSendClick = () => {
-    setShowSendMethod(true);
-  };
-
   return (
     <div className="border-t border-slate-100 bg-slate-50/30 p-6 md:p-8 animate-in slide-in-from-top-2 duration-200">
             {/* (her review 24.11.2026) the plan is its own block; the functions below are grouped by subject */}
-            <PlanBanner business={business} onChoose={() => {setShowPayment(false);setShowPlanDialog(true);}} />
+            <PlanBanner business={business} onChoose={() => navigate(`/my-business/${businessId}/plan`)} />
 
             <div className="mb-8">
                 <h3 className="mb-4 text-[20px] font-black text-[#11457a]">מה אפשר לעשות עם העסק</h3>
                 <div className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-3">
                     <ActionGroup title="קידום העסק">
-                        <ActionTile icon={Send} title="שליחת פרסום / בקשת המלצה" text="קדם את העסק" onClick={handleSendClick} />
-                        <ActionTile icon={Flame} title="פרסם מבצע / הנחה מיוחדת" text="העלה תמונה ותפורסם בניוזלטר המבצעים" onClick={() => setShowPromoModal(true)} />
+                        <ActionTile icon={Send} title="שליחת פרסום / בקשת המלצה" text="קדם את העסק" onClick={() => navigate(`/my-business/${businessId}/send`)} />
+                        <ActionTile icon={Flame} title="פרסם מבצע / הנחה מיוחדת" text="העלה תמונה ותפורסם בניוזלטר המבצעים" onClick={() => navigate(`/my-business/${businessId}/promo`)} />
                         <ActionTile icon={PenLine} title="כתיבת מאמרים וטיפים" text="שתפו מהידע שלכם ויחשפו אתכם הגולשים" to={`/MyArticles?businessId=${businessId}`} />
                     </ActionGroup>
                     <ActionGroup title="דפים והגדרות">
-                        <ActionTile icon={LayoutTemplate} title="ניהול דפי נחיתה" text="תבניות מוכנות ודפים מרובים" onClick={() => setShowLandingManager(true)} />
-                        <ActionTile icon={Bell} title="התראות מערכת" text="בחר איזה מיילים לקבל מהמערכת" onClick={() => setShowNotifPrefs(true)} />
+                        <ActionTile icon={LayoutTemplate} title="ניהול דפי נחיתה" text="תבניות מוכנות ודפים מרובים" onClick={() => navigate(`/my-business/${businessId}/landing-pages`)} />
+                        <ActionTile icon={Bell} title="התראות מערכת" text="בחר איזה מיילים לקבל מהמערכת" onClick={() => navigate(`/my-business/${businessId}/notifications`)} />
                     </ActionGroup>
                     <ActionGroup title="לקוחות ונתונים">
-                        <ActionTile icon={Mail} title="הודעות מלקוחות" text="פניות שהתקבלו דרך האתר" count={messagesCount} onClick={() => setShowMessages(true)} />
-                        <ActionTile icon={Star} title="המלצות העסק" text="אשר או דחה המלצות" count={recsCount} extra={pendingRecsCount > 0 ? `${pendingRecsCount} ממתינות` : null} onClick={() => setShowRecommendations(true)} />
-                        <ActionTile icon={BarChart2} title="נתוני חשיפה" text="צפיות, קליקים וסטטיסטיקות" onClick={() => setShowInsights(true)} />
+                        <ActionTile icon={Mail} title="הודעות מלקוחות" text="פניות שהתקבלו דרך האתר" count={messagesCount} onClick={() => navigate(`/my-business/${businessId}/messages`)} />
+                        <ActionTile icon={Star} title="המלצות העסק" text="אשר או דחה המלצות" count={recsCount} extra={pendingRecsCount > 0 ? `${pendingRecsCount} ממתינות` : null} onClick={() => navigate(`/my-business/${businessId}/recommendations`)} />
+                        <ActionTile icon={BarChart2} title="נתוני חשיפה" text="צפיות, קליקים וסטטיסטיקות" onClick={() => navigate(`/my-business/${businessId}/stats`)} />
                     </ActionGroup>
                 </div>
             </div>
-
-            <SendMethodDialog
-        open={showSendMethod}
-        onOpenChange={setShowSendMethod}
-        business={business}
-        landingPages={landingPages}
-        onChooseEmail={() => onPromote(business, null)} />
-
-            <BusinessMessagesModal
-        open={showMessages}
-        onClose={() => setShowMessages(false)}
-        business={business} />
-
-            <BusinessRecommendationsModal
-        open={showRecommendations}
-        onClose={() => setShowRecommendations(false)}
-        business={business} />
-
-            <NotificationPreferencesModal
-        open={showNotifPrefs}
-        onClose={() => setShowNotifPrefs(false)}
-        business={business} />
-      
-
-            <PromoImageModal
-        open={showPromoModal}
-        onClose={() => setShowPromoModal(false)}
-        business={business}
-        onSaved={() => {
-          queryClient.invalidateQueries(['business', businessId]);
-          queryClient.invalidateQueries(['userBusinesses']);
-        }} />
-      
-
-            <LandingPageManager
-        business={business}
-        open={showLandingManager}
-        onClose={() => setShowLandingManager(false)} />
-      
-
-            <BusinessInsightsModal
-        open={showInsights}
-        onClose={() => setShowInsights(false)}
-        businessId={business.id}
-        businessName={business.name}
-        viewCount={business.view_count || 0} />
-      
-
-            <Dialog open={showPlanDialog} onOpenChange={(open) => {setShowPlanDialog(open);if (!open) setShowPayment(false);}}>
-                <DialogContent className="max-w-[1000px] max-h-[94vh] overflow-y-auto" dir="rtl">
-                    <DialogHeader>
-                        <DialogTitle>בחירת מסלול פרסום — {business?.name}</DialogTitle>
-                    </DialogHeader>
-                    {!showPayment ?
-          <PlanSelectionStep
-            paymentEnabled={paymentEnabled}
-            freeWithoutEmails={freeWithoutEmailsEnabled}
-            lockedToPremium={true}
-            onSelectPlan={(plan, opts) => {
-              if (plan === 'premium') {
-                setInitialBanner(opts?.banner || 'none');
-                setShowPayment(true);
-              } else {
-                // community — reset payment plan
-                base44.entities.Business.update(businessId, { payment_plan: 'community', payment_status: null });
-                queryClient.invalidateQueries(['userBusinesses']);
-                queryClient.invalidateQueries(['business', businessId]);
-                setShowPlanDialog(false);
-              }
-            }}
-            onBack={() => setShowPlanDialog(false)} /> :
-
-
-          <TranzilaPayment
-            business={business}
-            user={currentUser}
-            initialBanner={initialBanner}
-            onPaymentComplete={async ({ months, price }) => {
-              const existingMonths = business.payment_months || 0;
-              await base44.entities.Business.update(businessId, {
-                payment_plan: 'premium',
-                payment_months: existingMonths + months,
-                payment_amount: price,
-                payment_date: new Date().toISOString(),
-                payment_status: 'paid'
-              });
-              queryClient.invalidateQueries(['userBusinesses']);
-              queryClient.invalidateQueries(['business', businessId]);
-            }}
-            onCancel={() => setShowPayment(false)} />
-
-          }
-                </DialogContent>
-            </Dialog>
 
             <PromotionStatusCard business={business} />
 
