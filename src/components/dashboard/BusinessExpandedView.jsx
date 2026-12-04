@@ -84,9 +84,9 @@ export default function BusinessExpandedView({ businessId, initialData }) {
     <div className="border-t border-slate-100 bg-slate-50/30 p-6 md:p-8 animate-in slide-in-from-top-2 duration-200">
             <PendingPanel business={business} />
 
-            <div id="sec-status"><PromotionStatusCard business={business} /></div>
+            <div id="sec-status" className="scroll-mt-[calc(var(--area-side-top,5rem)+3.5rem)] md:scroll-mt-[var(--area-side-top,5rem)]"><PromotionStatusCard business={business} /></div>
 
-            <div id="sec-history" className="bg-white border border-slate-100 rounded-xl p-6 mb-8">
+            <div id="sec-history" className="scroll-mt-[calc(var(--area-side-top,5rem)+3.5rem)] md:scroll-mt-[var(--area-side-top,5rem)] bg-white border border-slate-100 rounded-xl p-6 mb-8">
                 <h4 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
                     <Activity className="w-4 h-4 text-teal-500" />
                     פעילות והיסטוריה

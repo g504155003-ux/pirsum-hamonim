@@ -8,7 +8,7 @@ import { areaLink } from './BusinessAreaNav';
 
 function List({ id, title, empty, items, tone }) {
   return (
-    <section id={id} className={`rounded-xl border p-5 ${tone}`}>
+    <section id={id} className={`scroll-mt-[calc(var(--area-side-top,5rem)+3.5rem)] rounded-xl border p-5 md:scroll-mt-[var(--area-side-top,5rem)] ${tone}`}>
       <h3 className="mb-3 text-lg font-black text-slate-900">{title}</h3>
       {items.length === 0 ? <p className="text-sm text-slate-500">{empty}</p> : (
         <ul className="space-y-2">

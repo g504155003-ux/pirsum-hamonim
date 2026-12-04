@@ -7,13 +7,9 @@ export default function MyArticlesArea() {
   const [params] = useSearchParams();
   const businessId = params.get('businessId');
   return (
-    <>
-      {businessId && (
-        <div className="max-w-6xl mx-auto px-4 pt-8">
-          <BusinessAreaNav businessId={businessId} active="articles" />
-        </div>
-      )}
+    <div>
+      {businessId && <BusinessAreaNav businessId={businessId} active="articles" className="mx-auto max-w-6xl px-4" />}
       <MyArticles key={businessId || 'all'} />
-    </>
+    </div>
   );
 }

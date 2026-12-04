@@ -351,6 +351,18 @@ export default function Dashboard() {
                     )}
                 </div>
                 
+                {gmailForPromotionEnabled && businesses.length > 0 && !showNewBusinessWizard && !showAiWizard && (
+                             <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5">
+                                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                                     <div>
+                                         <h3 className="font-bold text-blue-900">📧 שליחת מיילים דרך Gmail האישי שלך</h3>
+                                         <p className="text-sm text-blue-700 mt-1">חבר את חשבון ה-Gmail שלך כדי שמיילי הפרסום יישלחו ממנך ישירות</p>
+                                     </div>
+                                     <GmailConnectButton />
+                                 </div>
+                             </div>
+                         )}
+
                 {selectedBusiness && !showNewBusinessWizard && !showAiWizard && (
                     <BusinessAreaNav businessId={selectedBusiness.id} active="home" />
                 )}
@@ -493,18 +505,6 @@ export default function Dashboard() {
                 
                 {businesses.length > 0 && !showNewBusinessWizard && !showAiWizard && (
                     <div className="space-y-8">
-                         {gmailForPromotionEnabled && (
-                             <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5">
-                                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                                     <div>
-                                         <h3 className="font-bold text-blue-900">📧 שליחת מיילים דרך Gmail האישי שלך</h3>
-                                         <p className="text-sm text-blue-700 mt-1">חבר את חשבון ה-Gmail שלך כדי שמיילי הפרסום יישלחו ממנך ישירות</p>
-                                     </div>
-                                     <GmailConnectButton />
-                                 </div>
-                             </div>
-                         )}
-
                          <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                                       <div className="bg-slate-100 p-2 rounded-lg">
                                           <Building className="w-5 h-5 text-slate-700" />
