@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import BusinessAreaNav from '@/components/dashboard/BusinessAreaNav';
+import AreaSideMenu from '@/components/dashboard/AreaSideMenu';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -116,6 +118,7 @@ export default function Dashboard() {
     // איתות לפתיחה מחדש של חלון בחירת אופן השליחה (מייל / WhatsApp) בעסק המדובר
     const [sendMethodSignal, setSendMethodSignal] = useState(0);
     const [expandedBusinesses, setExpandedBusinesses] = useState({});
+    const [searchParams] = useSearchParams();
 
     const { data: user, isLoading: isUserLoading, error: userError } = useQuery({
         queryKey: ['currentUser'],
@@ -177,6 +180,8 @@ export default function Dashboard() {
     // טיוטה = עסק שטרם הוגש (is_draft) ולא פעיל — עסקים פעילים/ממתינים לא יופיעו בטיוטות
     const draftBusiness = businessesArray.find(b => b.is_draft === true && !b.is_active) || null;
     const businesses = businessesArray.filter(b => !b.is_draft || b.is_active);
+    const selectedBusiness = businesses.find(b => b.id === searchParams.get('business')) || businesses[0] || null;
+    const goToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     useEffect(() => {
         if (!isLoading && !error && businessesArray.length === 0) {
@@ -346,6 +351,10 @@ export default function Dashboard() {
                     )}
                 </div>
                 
+                {selectedBusiness && !showNewBusinessWizard && !showAiWizard && (
+                    <BusinessAreaNav businessId={selectedBusiness.id} active="home" />
+                )}
+
                 {user && !showNewBusinessWizard && !showAiWizard && (
                     <PendingRecommendations userEmail={user.email} />
                 )}
@@ -502,8 +511,14 @@ export default function Dashboard() {
                             </div>
                             <h2 className="text-2xl font-bold text-slate-900">העסקים שלי</h2>
                          </div>
+                         <AreaSideMenu title="ראשי" items={[
+                             { label: 'ממתין לטיפולך', onClick: () => goToSection('sec-mine') },
+                             { label: 'ממתין לאישור מנהל', onClick: () => goToSection('sec-admin') },
+                             { label: 'מצב הפרסום', onClick: () => goToSection('sec-status') },
+                             { label: 'היסטוריית שליחות', onClick: () => goToSection('sec-history') },
+                         ]}>
                          <div className="grid gap-6">
-                            {businesses.map(business => {
+                            {[selectedBusiness].map(business => {
                                      const isExpanded = expandedBusinesses[business.id] !== false;
                                      return (
                                          <div key={business.id} className="border border-slate-100 rounded-3xl bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
@@ -567,6 +582,7 @@ export default function Dashboard() {
                                      );
                                  })}
                               </div>
+                         </AreaSideMenu>
                     </div>
                 )}
                 

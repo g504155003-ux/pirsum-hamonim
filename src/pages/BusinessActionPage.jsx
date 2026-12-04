@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { PageMode } from '@/components/ui/page-dialog';
 import BusinessForm from '@/components/BusinessForm';
@@ -17,9 +17,11 @@ import PlanPanel from '@/components/dashboard/PlanPanel';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
 import LandingPageManager from '@/components/landing/LandingPageManager';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
+import BusinessAreaNav from '@/components/dashboard/BusinessAreaNav';
+import AreaSideMenu from '@/components/dashboard/AreaSideMenu';
 
 const ACTIONS = ['plan', 'send', 'edit', 'stats', 'landing-pages', 'messages', 'recommendations', 'notifications', 'promo'];
-const panel = 'max-w-3xl mx-auto rounded-2xl border border-slate-100 bg-white p-5 sm:p-8';
+const panel = 'w-full mx-auto rounded-2xl border border-slate-100 bg-white p-5 sm:p-8';
 const noop = () => {};
 
 const Spinner = () => (
@@ -31,6 +33,7 @@ export default function BusinessActionPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [sendTarget, setSendTarget] = useState(null);
+  useEffect(() => { setSendTarget(null); }, [businessId]);
 
   // private page: keep it out of search engines
   useEffect(() => {
@@ -105,7 +108,6 @@ export default function BusinessActionPage() {
       case 'edit':
         return (
           <div className={panel}>
-            <h1 className="text-xl font-bold mb-4">עריכת העסק: {business.name}</h1>
             <BusinessForm business={business} onSave={() => { refresh(); goBack(); }} />
           </div>
         );
@@ -165,14 +167,20 @@ export default function BusinessActionPage() {
 
   return (
     <div className="container mx-auto px-4 py-8" dir="rtl">
-      <div className="max-w-3xl mx-auto mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link to="/Dashboard" className="inline-flex items-center gap-2 text-teal-700 font-bold hover:underline">
-          <ArrowRight className="w-4 h-4" />
-          חזרה לאזור האישי
-        </Link>
-        <span className="text-sm text-slate-500">{business.name}</span>
+      <div className="max-w-6xl mx-auto">
+        <BusinessAreaNav businessId={businessId} active={action} />
+        {action === 'send' ? (
+          <AreaSideMenu title="שליחת פרסום / המלצה" items={[['', 'בחירת אופן השליחה'], ['email', 'שליחה במייל'], ['whatsapp', 'שליחה בוואטסאפ']].map(([m, label]) => ({
+            label,
+            active: (method || '') === m,
+            onClick: () => navigate(`/my-business/${businessId}/send${m ? `/${m}` : ''}`)
+          }))}>
+            <PageMode key={`${businessId}-${action}`}>{renderAction()}</PageMode>
+          </AreaSideMenu>
+        ) : (
+          <PageMode key={`${businessId}-${action}`}>{renderAction()}</PageMode>
+        )}
       </div>
-      <PageMode key={`${businessId}-${action}`}>{renderAction()}</PageMode>
     </div>
   );
 }
