@@ -1,21 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame, LayoutTemplate, Mail, Star, Bell, PenLine } from 'lucide-react';
-import BusinessMessagesModal from './BusinessMessagesModal';
-import BusinessRecommendationsModal from './BusinessRecommendationsModal';
-import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
-import PromoImageModal from './PromoImageModal';
-import SendMethodDialog from './SendMethodDialog';
-import LandingPageManager from '@/components/landing/LandingPageManager';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import PlanSelectionStep from '@/components/PlanSelectionStep';
-import TranzilaPayment from '@/components/TranzilaPayment';
 import RecipientsHistory from '@/components/RecipientsHistory';
 import PromotionStatusCard from '@/components/dashboard/PromotionStatusCard';
-import NotificationPreferencesModal from '@/components/dashboard/NotificationPreferencesModal';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { requestBusinessDeletion } from '@/functions/requestBusinessDeletion';
 import { toast } from 'sonner';
@@ -31,38 +21,15 @@ import {
   AlertDialogTrigger } from
 "@/components/ui/alert-dialog";
 
-export default function BusinessExpandedView({ businessId, initialData, onEdit, onPromote, reopenSendMethod = 0, freeWithoutEmailsEnabled = false }) {
+export default function BusinessExpandedView({ businessId, initialData }) {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [showPlanDialog, setShowPlanDialog] = useState(false);
-  const [showPayment, setShowPayment] = useState(false);
-  const [showInsights, setShowInsights] = useState(false);
-  const [showPromoModal, setShowPromoModal] = useState(false);
-  const [showLandingManager, setShowLandingManager] = useState(false);
-  const [showSendMethod, setShowSendMethod] = useState(false);
-  const [showMessages, setShowMessages] = useState(false);
-  const [showRecommendations, setShowRecommendations] = useState(false);
-  const [showNotifPrefs, setShowNotifPrefs] = useState(false);
-
-  // פתיחה מחדש של חלון בחירת אופן השליחה כשהמשתמש חוזר מחלון שליחת הפרסום
-  useEffect(() => {
-    if (reopenSendMethod) setShowSendMethod(true);
-  }, [reopenSendMethod]);
 
   const { data: currentUser } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
     staleTime: 60000
   });
-
-  const { data: paymentSettings } = useQuery({
-    queryKey: ['systemSettings', 'enable_payment_plan'],
-    queryFn: async () => {
-      const settings = await base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' });
-      return settings && settings.length > 0 ? settings[0] : { is_enabled: false };
-    },
-    staleTime: 60000
-  });
-  const paymentEnabled = paymentSettings?.is_enabled === true;
 
   const { data: business, isLoading } = useQuery({
     queryKey: ['business', businessId],
@@ -97,17 +64,6 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
   });
   const recsCount = recsList.length;
   const pendingRecsCount = recsList.filter(r => !r.business_owner_approved && !r.admin_approved).length;
-
-  // דפי נחיתה של העסק — לבחירת יעד הקישור המצורף למייל/WhatsApp
-  const { data: landingPages = [] } = useQuery({
-    queryKey: ['businessLandingPages', businessId],
-    queryFn: async () => {
-      const res = await base44.entities.LandingPage.filter({ business_id: businessId });
-      return res || [];
-    },
-    enabled: !!businessId,
-    staleTime: 30000
-  });
 
   const handleDeactivateBusiness = async () => {
     try {
@@ -148,16 +104,11 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
   if (!business) return null;
 
-  // חלון אמצעי השליחה נפתח תמיד ראשון — בחירת יעד הקישור מתבצעת בתוך חלונות השליחה
-  const handleSendClick = () => {
-    setShowSendMethod(true);
-  };
-
   return (
     <div className="border-t border-slate-100 bg-slate-50/30 p-6 md:p-8 animate-in slide-in-from-top-2 duration-200">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
                 <Button
-          onClick={() => {setShowPayment(false);setShowPlanDialog(true);}}
+          onClick={() => navigate(`/my-business/${businessId}/plan`)}
           className="h-auto py-6 px-6 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
           
                     <CreditCard className="w-5 h-5" />
@@ -168,7 +119,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-          onClick={handleSendClick}
+          onClick={() => navigate(`/my-business/${businessId}/send`)}
           className="h-auto py-6 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
           
                     <Send className="w-5 h-5" />
@@ -179,7 +130,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-          onClick={() => onEdit({ ...business })}
+          onClick={() => navigate(`/my-business/${businessId}/edit`)}
           className="h-auto py-6 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
 
                     <Edit className="w-5 h-5" />
@@ -190,7 +141,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-          onClick={() => setShowInsights(true)}
+          onClick={() => navigate(`/my-business/${businessId}/stats`)}
           className="h-auto py-6 px-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
 
                     <BarChart2 className="w-5 h-5" />
@@ -201,7 +152,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-          onClick={() => setShowLandingManager(true)}
+          onClick={() => navigate(`/my-business/${businessId}/landing-pages`)}
           className="h-auto py-6 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
 
                     <LayoutTemplate className="w-5 h-5" />
@@ -224,7 +175,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Link>
 
                 <Button
-          onClick={() => setShowMessages(true)}
+          onClick={() => navigate(`/my-business/${businessId}/messages`)}
           className="h-auto py-6 px-6 bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
 
                     <Mail className="w-5 h-5" />
@@ -238,7 +189,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-          onClick={() => setShowRecommendations(true)}
+          onClick={() => navigate(`/my-business/${businessId}/recommendations`)}
           className="h-auto py-6 px-6 bg-rose-500 hover:bg-rose-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
 
                     <Star className="w-5 h-5" />
@@ -255,7 +206,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-          onClick={() => setShowNotifPrefs(true)}
+          onClick={() => navigate(`/my-business/${businessId}/notifications`)}
           className="h-auto py-6 px-6 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
 
                     <Bell className="w-5 h-5" />
@@ -266,7 +217,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-          onClick={() => setShowPromoModal(true)}
+          onClick={() => navigate(`/my-business/${businessId}/promo`)}
           className="h-auto py-6 px-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
 
                     <Flame className="w-5 h-5" />
@@ -276,98 +227,6 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                     </div>
                 </Button>
             </div>
-
-            <SendMethodDialog
-        open={showSendMethod}
-        onOpenChange={setShowSendMethod}
-        business={business}
-        landingPages={landingPages}
-        onChooseEmail={() => onPromote(business, null)} />
-
-            <BusinessMessagesModal
-        open={showMessages}
-        onClose={() => setShowMessages(false)}
-        business={business} />
-
-            <BusinessRecommendationsModal
-        open={showRecommendations}
-        onClose={() => setShowRecommendations(false)}
-        business={business} />
-
-            <NotificationPreferencesModal
-        open={showNotifPrefs}
-        onClose={() => setShowNotifPrefs(false)}
-        business={business} />
-      
-
-            <PromoImageModal
-        open={showPromoModal}
-        onClose={() => setShowPromoModal(false)}
-        business={business}
-        onSaved={() => {
-          queryClient.invalidateQueries(['business', businessId]);
-          queryClient.invalidateQueries(['userBusinesses']);
-        }} />
-      
-
-            <LandingPageManager
-        business={business}
-        open={showLandingManager}
-        onClose={() => setShowLandingManager(false)} />
-      
-
-            <BusinessInsightsModal
-        open={showInsights}
-        onClose={() => setShowInsights(false)}
-        businessId={business.id}
-        businessName={business.name}
-        viewCount={business.view_count || 0} />
-      
-
-            <Dialog open={showPlanDialog} onOpenChange={(open) => {setShowPlanDialog(open);if (!open) setShowPayment(false);}}>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
-                    <DialogHeader>
-                        <DialogTitle>בחירת מסלול פרסום — {business?.name}</DialogTitle>
-                    </DialogHeader>
-                    {!showPayment ?
-          <PlanSelectionStep
-            paymentEnabled={paymentEnabled}
-            freeWithoutEmails={freeWithoutEmailsEnabled}
-            lockedToPremium={true}
-            onSelectPlan={(plan) => {
-              if (plan === 'premium') {
-                setShowPayment(true);
-              } else {
-                // community — reset payment plan
-                base44.entities.Business.update(businessId, { payment_plan: 'community', payment_status: null });
-                queryClient.invalidateQueries(['userBusinesses']);
-                queryClient.invalidateQueries(['business', businessId]);
-                setShowPlanDialog(false);
-              }
-            }}
-            onBack={() => setShowPlanDialog(false)} /> :
-
-
-          <TranzilaPayment
-            business={business}
-            user={currentUser}
-            onPaymentComplete={async ({ months, price }) => {
-              const existingMonths = business.payment_months || 0;
-              await base44.entities.Business.update(businessId, {
-                payment_plan: 'premium',
-                payment_months: existingMonths + months,
-                payment_amount: price,
-                payment_date: new Date().toISOString(),
-                payment_status: 'paid'
-              });
-              queryClient.invalidateQueries(['userBusinesses']);
-              queryClient.invalidateQueries(['business', businessId]);
-            }}
-            onCancel={() => setShowPayment(false)} />
-
-          }
-                </DialogContent>
-            </Dialog>
 
             <PromotionStatusCard business={business} />
 

@@ -18,10 +18,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { usePageMode } from '@/components/ui/page-dialog';
 import TemplatePickerModal from './TemplatePickerModal';
 import { createLandingPageFullUrl, createLandingPageSlug } from '@/lib/landingPageSlug';
 
 export default function LandingPageManager({ business, open, onClose }) {
+  const asPage = usePageMode();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
@@ -121,14 +123,14 @@ export default function LandingPageManager({ business, open, onClose }) {
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={onClose}>
-        <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()} dir="rtl">
-          <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10">
+      <div className={asPage ? "" : "fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"} onClick={asPage ? undefined : onClose}>
+        <div className={asPage ? "bg-white rounded-2xl border border-slate-100 max-w-2xl w-full mx-auto" : "bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto"} onClick={(e) => e.stopPropagation()} dir="rtl">
+          <div className={`${asPage ? "rounded-t-2xl" : "sticky top-0"} bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10`}>
             <div>
               <h2 className="text-xl font-bold text-slate-900">דפי נחיתה</h2>
               <p className="text-sm text-slate-500 mt-0.5">{business?.name} — נהלו דפי נחיתה מרובים</p>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5" /></button>
+            {!asPage && <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5" /></button>}
           </div>
 
           <div className="p-6">
