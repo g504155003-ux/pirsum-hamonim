@@ -4,7 +4,6 @@ import BusinessAreaNav from '@/components/dashboard/BusinessAreaNav';
 import AreaHeader from '@/components/dashboard/AreaHeader';
 import useAreaSettings from '@/hooks/useAreaSettings';
 import AreaSideMenu from '@/components/dashboard/AreaSideMenu';
-import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
