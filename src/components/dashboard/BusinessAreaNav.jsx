@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import keepAreaScroll from '@/lib/keepAreaScroll';
 
 const ITEMS = [
   ['home', 'ראשי'], ['plan', 'מסלול פרסום'], ['send', 'שליחת פרסום / המלצה'], ['promo', 'פרסום מבצע'],
@@ -56,13 +57,13 @@ export default function BusinessAreaNav({ businessId, active, className = '' }) 
   if (!user || !businessId) return null;
 
   return (
-    <div ref={setBar} className={`sticky top-[var(--area-nav-top,4rem)] z-40 mb-4 border-b border-slate-200 bg-white pt-2 ${className}`} dir="rtl">
+    <div ref={setBar} data-area-nav className={`sticky top-[var(--area-nav-top,4rem)] z-40 mb-4 border-b border-slate-200 bg-white pt-2 ${className}`} dir="rtl">
       {businesses.length > 1 && (
         <label className="mb-3 flex flex-wrap items-center gap-2 text-sm font-bold text-slate-700">
           העסק:
           <select
             value={businessId}
-            onChange={(e) => navigate(areaLink(e.target.value, active || 'home'))}
+            onChange={(e) => { keepAreaScroll(); navigate(areaLink(e.target.value, active || 'home')); }}
             className="h-11 max-w-full rounded-lg border border-slate-300 bg-white px-3">
             {businesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
@@ -73,6 +74,7 @@ export default function BusinessAreaNav({ businessId, active, className = '' }) 
           <Link
             key={key}
             to={areaLink(businessId, key)}
+            onClick={keepAreaScroll}
             aria-current={active === key ? 'page' : undefined}
             className={`flex min-h-[44px] flex-none items-center justify-center gap-2 rounded-lg border px-4 text-sm font-bold md:flex-auto ${active === key ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:bg-teal-50'}`}>
             {label}

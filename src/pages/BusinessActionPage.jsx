@@ -20,6 +20,7 @@ import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
 import AreaHeader from '@/components/dashboard/AreaHeader';
 import BusinessAreaNav from '@/components/dashboard/BusinessAreaNav';
 import AreaSideMenu from '@/components/dashboard/AreaSideMenu';
+import keepAreaScroll from '@/lib/keepAreaScroll';
 
 const ACTIONS = ['plan', 'send', 'edit', 'stats', 'landing-pages', 'messages', 'recommendations', 'notifications', 'promo'];
 const panel = 'w-full mx-auto rounded-2xl border border-slate-100 bg-white p-5 sm:p-8';
@@ -144,7 +145,7 @@ export default function BusinessActionPage() {
                     }} />
                 </div>
                 <div className="border-t border-slate-100 pt-6"><BusinessRankingBoard /></div>
-                <Link to={`/my-business/${businessId}/send`} className="block text-center text-teal-700 font-bold underline">
+                <Link to={`/my-business/${businessId}/send`} onClick={keepAreaScroll} className="block text-center text-teal-700 font-bold underline">
                   חזרה לבחירת אופן השליחה (מייל / WhatsApp)
                 </Link>
               </div>
@@ -159,7 +160,7 @@ export default function BusinessActionPage() {
             business={business}
             landingPages={landingPages}
             initialWhatsapp={method === 'whatsapp'}
-            onChooseEmail={() => navigate(`/my-business/${businessId}/send/email`)} />
+            onChooseEmail={() => { keepAreaScroll(); navigate(`/my-business/${businessId}/send/email`); }} />
         );
       default:
         return null;
@@ -176,7 +177,7 @@ export default function BusinessActionPage() {
           <AreaSideMenu title="שליחת פרסום / המלצה" items={[['', 'בחירת אופן השליחה'], ['email', 'שליחה במייל'], ['whatsapp', 'שליחה בוואטסאפ']].map(([m, label]) => ({
             label,
             active: (method || '') === m,
-            onClick: () => navigate(`/my-business/${businessId}/send${m ? `/${m}` : ''}`)
+            onClick: () => { keepAreaScroll(); navigate(`/my-business/${businessId}/send${m ? `/${m}` : ''}`); }
           }))}>
             <PageMode key={`${businessId}-${action}`}>{renderAction()}</PageMode>
           </AreaSideMenu>

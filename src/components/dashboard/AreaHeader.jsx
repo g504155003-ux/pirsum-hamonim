@@ -67,7 +67,7 @@ export default function AreaHeader({ inWizard = false, onAddBusiness, onAddAi, s
   const addAi = onAddAi || (() => navigate('/Dashboard', { state: { wizard: 'ai' } }));
 
   return (
-    <div ref={ref} className={`space-y-12 ${className}`} dir="rtl">
+    <div ref={ref} data-area-header className={`space-y-12 ${className}`} dir="rtl">
       <div className="flex flex-col gap-4 pb-8 border-b border-slate-100">
                     {/* Top row: Title + Buttons */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
