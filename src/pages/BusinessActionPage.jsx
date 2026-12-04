@@ -17,6 +17,7 @@ import PlanPanel from '@/components/dashboard/PlanPanel';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
 import LandingPageManager from '@/components/landing/LandingPageManager';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
+import AreaHeader from '@/components/dashboard/AreaHeader';
 import BusinessAreaNav from '@/components/dashboard/BusinessAreaNav';
 import AreaSideMenu from '@/components/dashboard/AreaSideMenu';
 
@@ -167,8 +168,10 @@ export default function BusinessActionPage() {
 
   return (
     <div className="container mx-auto px-4 py-8" dir="rtl">
-      <div className="max-w-6xl mx-auto">
+      <div>
+        <AreaHeader scrollPast className="mb-12" />
         <BusinessAreaNav businessId={businessId} active={action} />
+        <div className="mx-auto min-h-[calc(100vh-10rem)] max-w-6xl">
         {action === 'send' ? (
           <AreaSideMenu title="שליחת פרסום / המלצה" items={[['', 'בחירת אופן השליחה'], ['email', 'שליחה במייל'], ['whatsapp', 'שליחה בוואטסאפ']].map(([m, label]) => ({
             label,
@@ -180,6 +183,7 @@ export default function BusinessActionPage() {
         ) : (
           <PageMode key={`${businessId}-${action}`}>{renderAction()}</PageMode>
         )}
+        </div>
       </div>
     </div>
   );
