@@ -60,7 +60,7 @@ import PriceComparisonGuide from './pages/PriceComparisonGuide';
 import ServiceFinder from './pages/ServiceFinder';
 import Articles from './pages/Articles';
 import ArticlePage from './pages/ArticlePage';
-import MyArticles from './pages/MyArticles';
+import MyArticlesArea from './pages/MyArticlesArea';
 import BusinessActionPage from './pages/BusinessActionPage';
 import AdminArticles from './pages/AdminArticles';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
@@ -155,7 +155,7 @@ const AuthenticatedApp = () => {
       <Route path="/articles" element={<LayoutWrapper currentPageName="Articles"><Articles /></LayoutWrapper>} />
       <Route path="/articles/:id" element={<LayoutWrapper currentPageName="ArticlePage"><ArticlePage /></LayoutWrapper>} />
       <Route path="/my-business/:businessId/:action/:method?" element={<LayoutWrapper currentPageName="BusinessAction"><BusinessActionPage /></LayoutWrapper>} />
-      <Route path="/MyArticles" element={<LayoutWrapper currentPageName="MyArticles"><MyArticles /></LayoutWrapper>} />
+      <Route path="/MyArticles" element={<LayoutWrapper currentPageName="MyArticles"><MyArticlesArea /></LayoutWrapper>} />
       <Route path="/AdminArticles" element={<LayoutWrapper currentPageName="AdminArticles"><AdminArticles /></LayoutWrapper>} />
       <Route path="/EmailDesigner" element={<LayoutWrapper currentPageName="EmailDesigner"><EmailDesigner /></LayoutWrapper>} />
       <Route path="/EmailDesignerHome" element={<LayoutWrapper currentPageName="EmailDesignerHome"><EmailDesignerHome /></LayoutWrapper>} />

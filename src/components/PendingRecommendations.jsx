@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { notifyAdminOwnerApproved } from '@/lib/notifyAdminOwnerApproved';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Star, Check, X, Loader2 } from 'lucide-react';
@@ -44,41 +44,7 @@ export default function PendingRecommendations({ userEmail }) {
             return;
         }
 
-        // שלח מייל למנהל — כישלון כאן לא יחזיר את האישור
-        try {
-            await sendEmailViaResend({
-                to: 'info@pirsum-hamonim.com',
-                subject: `המלצה על "${recommendation.business_name}" אושרה על ידי בעל העסק - ממתינה לאישורך`,
-                html: `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #8b5cf6;">המלצה ממתינה לאישור סופי שלך</h2>
-                        <p>בעל העסק <strong>"${recommendation.business_name}"</strong> אישר את ההמלצה הבאה:</p>
-                        
-                        <div style="background: #f3f4f6; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                            <div style="margin-bottom: 10px;">
-                                <strong>ממליץ:</strong> ${recommendation.display_name}
-                            </div>
-                            <div style="margin-bottom: 10px;">
-                                <strong>דירוג:</strong> ${'⭐'.repeat(recommendation.rating)}
-                            </div>
-                            <div>
-                                <strong>תוכן ההמלצה:</strong>
-                                <p style="margin-top: 8px; color: #1f2937;">${recommendation.comment}</p>
-                            </div>
-                        </div>
-                        
-                        <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}/Admin" style="background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
-                                אשר את ההמלצה בעמוד הניהול
-                            </a>
-                        </div>
-                    </div>
-                `,
-                from_name: 'מערכת מ׳חדש'
-            });
-        } catch (emailError) {
-            console.error('Failed to send notification email (approval still saved):', emailError);
-        }
+        await notifyAdminOwnerApproved(recommendation);
 
         alert('✅ ההמלצה אושרה ונשלחה למנהל האתר לאישור סופי');
         loadPendingRecommendations();

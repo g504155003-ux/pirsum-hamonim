@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Send, BarChart2, Flame, LayoutTemplate, Mail, Star, Bell, Crown, Check, ChevronLeft, PenLine } from 'lucide-react';
+import PendingPanel from './PendingPanel';
+import { Send, BarChart2, Flame, LayoutTemplate, Mail, Star, Bell, Crown, Check, ChevronLeft, PenLine, Activity } from 'lucide-react';
 import RecipientsHistory from '@/components/RecipientsHistory';
 import PromotionStatusCard from '@/components/dashboard/PromotionStatusCard';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
@@ -109,6 +110,8 @@ export default function BusinessExpandedView({ businessId, initialData }) {
             {/* (her review 24.11.2026) the plan is its own block; the functions below are grouped by subject */}
             <PlanBanner business={business} onChoose={() => navigate(`/my-business/${businessId}/plan`)} />
 
+            <PendingPanel business={business} />
+
             <div className="mb-8">
                 <h3 className="mb-4 text-[20px] font-black text-[#11457a]">מה אפשר לעשות עם העסק</h3>
                 <div className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-3">
@@ -129,10 +132,13 @@ export default function BusinessExpandedView({ businessId, initialData }) {
                 </div>
             </div>
 
-            <PromotionStatusCard business={business} />
+            <div id="sec-status" className="scroll-mt-[calc(var(--area-side-top,5rem)+3.5rem)] md:scroll-mt-[var(--area-side-top,5rem)]"><PromotionStatusCard business={business} /></div>
 
-            <div className="mb-8">
-                <h3 className="mb-4 text-[20px] font-black text-[#11457a]">היסטוריית שליחות</h3>
+            <div id="sec-history" className="scroll-mt-[calc(var(--area-side-top,5rem)+3.5rem)] md:scroll-mt-[var(--area-side-top,5rem)] bg-white border border-slate-100 rounded-xl p-6 mb-8">
+                <h4 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-teal-500" />
+                    פעילות והיסטוריה
+                </h4>
                 <RecipientsHistory business={business} />
             </div>
 
@@ -253,5 +259,3 @@ function ActionTile({ icon: Icon, title, text, onClick, to, count, extra }) {
     ? <Link to={to} className={cls}>{body}</Link>
     : <button type="button" onClick={onClick} className={cls}>{body}</button>;
 }
-
-// 8-step setup (21.11.2026)

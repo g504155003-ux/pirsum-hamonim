@@ -1,15 +1,16 @@
 import { coverOf } from '@/lib/topicCovers';
-import React, { useState, useEffect, useCallback, Suspense } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
+import React, { useState, useEffect, Suspense } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import BusinessAreaNav from '@/components/dashboard/BusinessAreaNav';
+import AreaHeader from '@/components/dashboard/AreaHeader';
+import useAreaSettings from '@/hooks/useAreaSettings';
+import AreaSideMenu from '@/components/dashboard/AreaSideMenu';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import PendingRecommendations from '@/components/PendingRecommendations';
-import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
-import { getGmailPromotionSetting } from '@/functions/getGmailPromotionSetting';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
-import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot, PlayCircle, Gift, MessageCircle, PhoneCall, Pencil } from 'lucide-react';
+import { AlertCircle, Plus, Building, Trash2, ChevronDown, ArrowRight, Loader2, Bot, PlayCircle, MessageCircle, PhoneCall, Pencil } from 'lucide-react';
 import HelpRequestDialog from '@/components/HelpRequestDialog';
 import { differenceInDays } from 'date-fns';
 import { getBusinessMonthEnd } from '@/lib/businessSubscriptionUtils';
@@ -112,7 +113,7 @@ export default function Dashboard() {
     const continueDraft = urlAction === 'continue-draft';
     const initialWizardStep = continueDraft && urlStep ? parseFloat(urlStep) : null;
     const [showNewBusinessWizard, setShowNewBusinessWizard] = useState(urlAction === 'new' || continueDraft);
-    const [showAiWizard, setShowAiWizard] = useState(false);
+    const [showAiWizard, setShowAiWizard] = useState(window.history.state?.usr?.wizard === 'ai');
     // the header's "add business" link may be clicked while already on the dashboard: open the flow then too
     const location = useLocation();
     useEffect(() => {
@@ -129,6 +130,7 @@ export default function Dashboard() {
     // איתות לפתיחה מחדש של חלון בחירת אופן השליחה (מייל / WhatsApp) בעסק המדובר
     const [sendMethodSignal, setSendMethodSignal] = useState(0);
     const [expandedBusinesses, setExpandedBusinesses] = useState({});
+    const [searchParams] = useSearchParams();
 
     const { data: user, isLoading: isUserLoading, error: userError } = useQuery({
         queryKey: ['currentUser'],
@@ -150,30 +152,9 @@ export default function Dashboard() {
         retry: 2,
     });
 
-    const { data: systemSettings, isLoading: isSettingsLoading } = useQuery({
-        queryKey: ['allSystemSettings'],
-        queryFn: async () => {
-            const keys = ['enable_ai_onboarding', 'enable_payment_plan', 'enable_free_without_emails'];
-            const results = await Promise.all(keys.map(key => base44.entities.SystemSetting.filter({ key }).catch(() => [])));
-            // use_gmail_for_promotion נקרא דרך backend function (עוקף RLS) כדי שכל משתמש יקבל תשובה זהה למנהל
-            let gmailPromotionEnabled = false;
-            try {
-                const res = await getGmailPromotionSetting({});
-                gmailPromotionEnabled = res?.data?.is_enabled === true;
-            } catch (_) { gmailPromotionEnabled = false; }
-            return {
-                ai_onboarding: results[0]?.[0],
-                payment_plan: results[1]?.[0],
-                gmail_promotion: { is_enabled: gmailPromotionEnabled },
-                free_without_emails: results[2]?.[0],
-            };
-        },
-        staleTime: 1000 * 60 * 5,
-        refetchOnWindowFocus: true,
-    });
+    const { data: systemSettings } = useAreaSettings();
 
     const aiOnboardingEnabled = systemSettings ? systemSettings.ai_onboarding?.is_enabled !== false : null;
-    const gmailForPromotionEnabled = systemSettings?.gmail_promotion?.is_enabled === true;
     const paymentEnabled = systemSettings?.payment_plan?.is_enabled === true;
     // פרסום חינמי ללא שליחת מיילים פעיל תמיד — המתג בהגדרות המערכת הוא תצוגה בלבד ואינו משפיע על הלוגיקה
     const freeWithoutEmailsEnabled = true;
@@ -190,6 +171,8 @@ export default function Dashboard() {
     // טיוטה = עסק שטרם הוגש (is_draft) ולא פעיל — עסקים פעילים/ממתינים לא יופיעו בטיוטות
     const draftBusiness = businessesArray.find(b => b.is_draft === true && !b.is_active) || null;
     const businesses = businessesArray.filter(b => !b.is_draft || b.is_active);
+    const selectedBusiness = businesses.find(b => b.id === searchParams.get('business')) || businesses[0] || null;
+    const goToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     useEffect(() => {
         if (!isLoading && !error && businessesArray.length === 0) {
@@ -287,102 +270,44 @@ export default function Dashboard() {
         <div className="min-h-screen bg-white pb-12">
             <HelpRequestDialog open={showHelpRequest} onOpenChange={setShowHelpRequest} user={user} />
             <div className="container mx-auto px-4 py-8 md:py-12 space-y-12">
-                <div className="ds-root relative isolate flex flex-col gap-6 overflow-hidden rounded-[28px] border border-[rgba(251,196,3,0.45)] bg-[#fef3cd] p-6 md:p-8">
-                    <div aria-hidden className="absolute -left-20 -top-24 -z-10 h-64 w-64 rounded-full bg-white/40" />
-                    {/* Top row: Title + Buttons */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="flex-shrink-0">
-                            <h1 className="relative inline-flex items-center gap-3 text-4xl font-black tracking-tight text-[var(--ds-blue)] md:text-5xl">
-                                לוח הבקרה
-                                <span aria-hidden className="ds-dot ds-dot--pulse" />
-                            </h1>
-                            <p className="mt-2 text-lg font-medium text-[var(--ds-ink-subtle)]">ניהול העסקים והפרסומים שלך</p>
+                <AreaHeader
+                    inWizard={showNewBusinessWizard || showAiWizard}
+                    onAddBusiness={() => setShowNewBusinessWizard(true)}
+                    onAddAi={() => setShowAiWizard(true)}
+                />
+
+                {/* help while registering (moved here from the wizard) */}
+                {showNewBusinessWizard && !showAiWizard && (
+                    <div className="flex flex-col gap-3 rounded-[20px] border border-[rgba(251,196,3,0.45)] bg-white px-5 py-4 shadow-[0_6px_20px_rgba(17,69,122,0.08)] sm:max-w-[420px]">
+                        <div>
+                            <div className="text-[15px] font-black text-[#11457a]">נתקעתם בהרשמה?</div>
+                            <div className="mt-0.5 text-[13px] leading-snug text-[#5b7593]">אנחנו כאן. מענה מיידי בוואטסאפ, או שיחה חוזרת בזמן שנוח לכם.</div>
                         </div>
-
-                        {/* help while adding a business (was a box inside the wizard) */}
-                        {showNewBusinessWizard && (
-                            <div className="flex flex-col gap-3 rounded-[20px] bg-white px-5 py-4 shadow-[0_6px_20px_rgba(17,69,122,0.08)] sm:max-w-[420px]">
-                                <div>
-                                    <div className="text-[15px] font-black text-[var(--ds-blue)]">נתקעתם בהרשמה?</div>
-                                    <div className="mt-0.5 text-[13px] leading-snug text-[var(--ds-ink-subtle)]">אנחנו כאן. מענה מיידי בוואטסאפ, או שיחה חוזרת בזמן שנוח לכם.</div>
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                    <a
-                                        href={`https://wa.me/972535220700?text=${encodeURIComponent('אני מנסה להירשם אני צריך עזרה')}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--ds-green)] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#45a821]"
-                                    >
-                                        <MessageCircle className="h-4 w-4" />
-                                        וואטסאפ
-                                    </a>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowHelpRequest(true)}
-                                        className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--ds-border-soft)] bg-white px-4 text-[14px] font-bold text-[var(--ds-blue)] transition-colors hover:border-[var(--ds-blue)]"
-                                    >
-                                        <PhoneCall className="h-4 w-4" />
-                                        שיחה חוזרת
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Add business buttons */}
-                        {!showNewBusinessWizard && !showAiWizard && (businesses.length > 0 || draftBusiness) && (
-                            <div className="flex gap-2 flex-shrink-0 flex-wrap">
-                                {aiOnboardingEnabled && user?.role === 'admin' ? (
-                                    <>
-                                        <Button onClick={() => setShowAiWizard(true)} className="ds-btn-clouds h-auto rounded-[var(--ds-r-sm)] bg-[var(--ds-blue)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--ds-blue)]">
-                                            <Bot className="w-5 h-5 ml-2" />
-                                            <span>הוסף עם נציג AI</span>
-                                        </Button>
-                                        <Button onClick={() => setShowNewBusinessWizard(true)} className="ds-btn-clouds h-auto rounded-[var(--ds-r-sm)] bg-[var(--ds-blue)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--ds-blue)]">
-                                            <Plus className="w-5 h-5 ml-2" />
-                                            <span>הוסף עסק בחינם !</span>
-                                        </Button>
-                                    </>
-                                ) : (
-                                    <Button onClick={() => setShowNewBusinessWizard(true)} className="ds-btn-clouds h-auto rounded-[var(--ds-r-sm)] bg-[var(--ds-blue)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--ds-blue)]">
-                                        <Plus className="w-5 h-5 ml-2" />
-                                        <span>הוספת עסק חדש</span>
-                                    </Button>
-                                )}
-                                <Button asChild variant="outline" className="h-auto rounded-[var(--ds-r-sm)] border-0 bg-white px-6 py-3 text-base font-bold text-[var(--ds-blue)] shadow-[0_4px_14px_rgba(17,69,122,0.08)] hover:bg-white hover:text-[var(--ds-blue)] ds-btn-clouds ds-btn-clouds--white">
-                                    <Link to="/VideoGuide">
-                                        <PlayCircle className="w-5 h-5 ml-2" />
-                                        עמוד ההדרכות
-                                    </Link>
-                                </Button>
-                            </div>
-                        )}
+                        <div className="flex flex-wrap gap-2">
+                            <a
+                                href={`https://wa.me/972535220700?text=${encodeURIComponent('אני מנסה להירשם אני צריך עזרה')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#4fbf26] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#45a821]"
+                            >
+                                <MessageCircle className="h-4 w-4" />
+                                וואטסאפ
+                            </a>
+                            <button
+                                type="button"
+                                onClick={() => setShowHelpRequest(true)}
+                                className="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-[14px] font-bold text-[#11457a] transition-colors hover:border-[#11457a]"
+                            >
+                                <PhoneCall className="h-4 w-4" />
+                                שיחה חוזרת
+                            </button>
+                        </div>
                     </div>
+                )}
 
-                    {/* Banner - full width below title */}
-                    {!showNewBusinessWizard && !showAiWizard && (
-                        <Link to={createPageUrl("Dashboard")} className="group flex w-full items-center gap-4 rounded-[20px] bg-white px-5 py-4 shadow-[0_6px_20px_rgba(17,69,122,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(17,69,122,0.12)] md:gap-5 md:px-6">
-                            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[var(--ds-yellow)] text-[var(--ds-blue)] transition-transform duration-300 group-hover:scale-105 md:h-14 md:w-14">
-                                <Gift className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.4} />
-                                <span aria-hidden className="absolute -left-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-[var(--ds-green)]" />
-                            </div>
-                            <div className="flex-1 text-right">
-                                <div className="mb-1 flex flex-wrap items-center gap-2">
-                                    <span className="text-base font-black text-[var(--ds-blue)] md:text-[17px]">בעל עסק? הצטרף אלינו!</span>
-                                    <span className="rounded-full bg-[#fef3cd] px-2.5 py-0.5 text-xs font-black text-[var(--ds-blue)] ring-1 ring-[var(--ds-yellow)]">מבצע השקה</span>
-                                </div>
-                                <p className="text-sm text-[var(--ds-ink-subtle)]">
-                                    <span className="font-bold text-[var(--ds-blue)]">3 חודשים חינם!</span>
-                                    <span> · ללא התחייבות להמשיך</span>
-                                </p>
-                                <p className="mt-1 text-sm font-semibold text-[#3a9a19]">
-                                    ואח"כ רק ב־228 ₪ לשנה (₪19×12) במקום 276 ₪ לשנה
-                                </p>
-                            </div>
-                            <span aria-hidden className="hidden text-xl font-black text-[var(--ds-blue)] transition-transform group-hover:-translate-x-1 md:block">←</span>
-                        </Link>
-                    )}
-                </div>
-                
+                {selectedBusiness && !showNewBusinessWizard && !showAiWizard && (
+                    <BusinessAreaNav businessId={selectedBusiness.id} active="home" />
+                )}
                 {user && !showNewBusinessWizard && !showAiWizard && (
                     <PendingRecommendations userEmail={user.email} />
                 )}
@@ -457,24 +382,18 @@ export default function Dashboard() {
                 
                 {(businesses.length > 0 || draftBusiness) && !showNewBusinessWizard && !showAiWizard && (
                     <div className="space-y-8">
-                         {gmailForPromotionEnabled && (
-                             <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5">
-                                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                                     <div>
-                                         <h3 className="font-bold text-blue-900">📧 שליחת מיילים דרך Gmail האישי שלך</h3>
-                                         <p className="text-sm text-blue-700 mt-1">חבר את חשבון ה-Gmail שלך כדי שמיילי הפרסום יישלחו ממנך ישירות</p>
-                                     </div>
-                                     <GmailConnectButton />
-                                 </div>
-                             </div>
-                         )}
-
                          <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                                       <div className="bg-slate-100 p-2 rounded-lg">
                                           <Building className="w-5 h-5 text-slate-700" />
                             </div>
                             <h2 className="text-2xl font-bold text-slate-900">העסקים שלי</h2>
                          </div>
+                         <AreaSideMenu title="ראשי" items={[
+                             { label: 'ממתין לטיפולך', onClick: () => goToSection('sec-mine') },
+                             { label: 'ממתין לאישור מנהל', onClick: () => goToSection('sec-admin') },
+                             { label: 'מצב הפרסום', onClick: () => goToSection('sec-status') },
+                             { label: 'היסטוריית שליחות', onClick: () => goToSection('sec-history') },
+                         ]}>
                          <div className="grid gap-6">
                             {/* a business whose registration wasn't finished: first in "my businesses", light yellow, orange button (her call, 24.11.2026) */}
                             {draftBusiness && (
@@ -543,7 +462,7 @@ export default function Dashboard() {
                                     </div>
                                 </div>
                             )}
-                            {businesses.map(business => {
+                            {[selectedBusiness].filter(Boolean).map(business => {
                                      const isExpanded = expandedBusinesses[business.id] !== false;
                                      return (
                                          <div key={business.id} className="border border-slate-100 rounded-3xl bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
@@ -616,6 +535,7 @@ export default function Dashboard() {
                                      );
                                  })}
                               </div>
+                         </AreaSideMenu>
                     </div>
                 )}
                 

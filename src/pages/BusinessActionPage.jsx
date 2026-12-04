@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { PageMode } from '@/components/ui/page-dialog';
+import BusinessForm from '@/components/BusinessForm';
 import PromotionSender from '@/components/PromotionSender';
 import PromotionTargetSelector from '@/components/dashboard/PromotionTargetSelector';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
@@ -16,9 +17,13 @@ import PlanPanel from '@/components/dashboard/PlanPanel';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
 import LandingPageManager from '@/components/landing/LandingPageManager';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
+import AreaHeader from '@/components/dashboard/AreaHeader';
+import BusinessAreaNav from '@/components/dashboard/BusinessAreaNav';
+import AreaSideMenu from '@/components/dashboard/AreaSideMenu';
+import keepAreaScroll from '@/lib/keepAreaScroll';
 
 const ACTIONS = ['plan', 'send', 'edit', 'stats', 'landing-pages', 'messages', 'recommendations', 'notifications', 'promo'];
-const panel = 'max-w-3xl mx-auto rounded-2xl border border-slate-100 bg-white p-5 sm:p-8';
+const panel = 'w-full mx-auto rounded-2xl border border-slate-100 bg-white p-5 sm:p-8';
 const noop = () => {};
 
 const Spinner = () => (
@@ -30,6 +35,7 @@ export default function BusinessActionPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [sendTarget, setSendTarget] = useState(null);
+  useEffect(() => { setSendTarget(null); }, [businessId]);
 
   // private page: keep it out of search engines
   useEffect(() => {
@@ -102,7 +108,11 @@ export default function BusinessActionPage() {
       case 'plan':
         return <PlanPanel business={business} currentUser={user} freeWithoutEmailsEnabled={true} onDone={goBack} />;
       case 'edit':
-        return <Navigate to={`/BusinessPageEditor?id=${business.id}`} replace />;
+        return (
+          <div className={panel}>
+            <BusinessForm business={business} onSave={() => { refresh(); goBack(); }} />
+          </div>
+        );
       case 'stats':
         return <BusinessInsightsModal open={true} onClose={goBack} businessId={business.id} businessName={business.name} viewCount={business.view_count || 0} />;
       case 'landing-pages':
@@ -135,7 +145,7 @@ export default function BusinessActionPage() {
                     }} />
                 </div>
                 <div className="border-t border-slate-100 pt-6"><BusinessRankingBoard /></div>
-                <Link to={`/my-business/${businessId}/send`} className="block text-center text-teal-700 font-bold underline">
+                <Link to={`/my-business/${businessId}/send`} onClick={keepAreaScroll} className="block text-center text-teal-700 font-bold underline">
                   חזרה לבחירת אופן השליחה (מייל / WhatsApp)
                 </Link>
               </div>
@@ -150,7 +160,7 @@ export default function BusinessActionPage() {
             business={business}
             landingPages={landingPages}
             initialWhatsapp={method === 'whatsapp'}
-            onChooseEmail={() => navigate(`/my-business/${businessId}/send/email`)} />
+            onChooseEmail={() => { keepAreaScroll(); navigate(`/my-business/${businessId}/send/email`); }} />
         );
       default:
         return null;
@@ -159,14 +169,23 @@ export default function BusinessActionPage() {
 
   return (
     <div className="container mx-auto px-4 py-8" dir="rtl">
-      <div className="max-w-3xl mx-auto mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link to="/Dashboard" className="inline-flex items-center gap-2 text-teal-700 font-bold hover:underline">
-          <ArrowRight className="w-4 h-4" />
-          חזרה לאזור האישי
-        </Link>
-        <span className="text-sm text-slate-500">{business.name}</span>
+      <div>
+        <AreaHeader scrollPast className="mb-12" />
+        <BusinessAreaNav businessId={businessId} active={action} />
+        <div className="mx-auto min-h-[calc(100vh-10rem)] max-w-6xl">
+        {action === 'send' ? (
+          <AreaSideMenu title="שליחת פרסום / המלצה" items={[['', 'בחירת אופן השליחה'], ['email', 'שליחה במייל'], ['whatsapp', 'שליחה בוואטסאפ']].map(([m, label]) => ({
+            label,
+            active: (method || '') === m,
+            onClick: () => { keepAreaScroll(); navigate(`/my-business/${businessId}/send${m ? `/${m}` : ''}`); }
+          }))}>
+            <PageMode key={`${businessId}-${action}`}>{renderAction()}</PageMode>
+          </AreaSideMenu>
+        ) : (
+          <PageMode key={`${businessId}-${action}`}>{renderAction()}</PageMode>
+        )}
+        </div>
       </div>
-      <PageMode key={`${businessId}-${action}`}>{renderAction()}</PageMode>
     </div>
   );
 }

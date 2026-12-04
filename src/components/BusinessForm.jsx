@@ -1,5 +1,5 @@
 import { isTopicCover, topicCoverFor } from '@/lib/topicCovers';
-import React, { useState, useEffect, useMemo, useImperativeHandle } from 'react';
+import React, { useState, useEffect, useImperativeHandle } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles, X, Star, Download, Eye, EyeOff, ZoomIn, ChevronRight } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, AlertCircle, Building2, FileText, Info, MapPinned, Tag, PhoneCall, Clock, MessageCircle, FileImage, Contact, Sparkles, X, Download, Eye, EyeOff, ZoomIn, ChevronRight } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -24,7 +24,7 @@ import {
   DialogDescription,
   DialogFooter } from
 "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -882,7 +882,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             
             <form onSubmit={embedded ? (e) => e.preventDefault() : handleSubmit} className="flex flex-col md:flex-row gap-6 items-start h-full text-right" dir="rtl">
                 {/* Sidebar Navigation */}
-                <div hidden={embedded} className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-4 z-10 md:max-h-[calc(90vh-2rem)] md:overflow-y-auto md:overscroll-contain">
+                <div hidden={embedded} className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-[var(--area-side-top,1rem)] z-10 md:max-h-[calc(90vh-var(--area-side-top,2rem))] md:overflow-y-auto md:overscroll-contain">
                     <div className="hidden md:block">
                         <Accordion type="multiple" defaultValue={["general"]} className="w-full bg-white border border-slate-200 rounded-xl p-2">
                             <AccordionItem value="general" className="border-none">
