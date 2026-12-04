@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { notifyAdminOwnerApproved } from '@/lib/notifyAdminOwnerApproved';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/page-dialog';
 import { Button } from '@/components/ui/button';
 import { Star, Check, X, Loader2, MessageSquare, ShieldCheck } from 'lucide-react';
@@ -32,6 +33,7 @@ export default function BusinessRecommendationsModal({ open, onClose, business }
                 business_owner_approved: true,
                 business_owner_approved_date: new Date().toISOString()
             });
+            await notifyAdminOwnerApproved(rec);
             refresh();
         } catch (error) {
             console.error('Failed to approve recommendation:', error);
