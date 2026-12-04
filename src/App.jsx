@@ -1,3 +1,4 @@
+// App shell: providers, router and every page route
 import './App.css'
 import { Toaster } from "@/components/ui/toaster"
 import { Toaster as SonnerToaster } from "@/components/ui/sonner"
