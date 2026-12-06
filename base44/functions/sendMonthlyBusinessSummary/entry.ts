@@ -1,10 +1,31 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.41';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
+import { isAdminOrService } from '../../shared/authGuards.ts';
 
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         const now = new Date();
+
+        // מייל לדוגמא: שולח מייל סיכום עם נתוני דוגמה לכתובת אחת בלבד (מנהל/מערכת בלבד), בלי לגעת בעסקים
+        const body = await req.clone().json().catch(() => ({}));
+        if (body?.sample_to) {
+            if (!(await isAdminOrService(base44))) return Response.json({ error: 'Unauthorized' }, { status: 403 });
+            const sampleHtml = buildSummaryHtml({
+                businessName: 'העסק לדוגמה',
+                businessId: String(body.sample_business_id || 'SAMPLE_BUSINESS_ID'),
+                monthlyViews: 1234, totalViews: 9876, recCount: 5, hasLanding: false,
+                dashboardUrl: 'https://pirsum-hamonim.com/Dashboard'
+            });
+            const sent = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                to: String(body.sample_to),
+                subject: '[דוגמה] 📊 סיכום חודשי: הביצועים של "העסק לדוגמה" בפרסום המונים',
+                html: sampleHtml,
+                from_name: 'פרסום המונים - סיכום חודשי'
+            });
+            return Response.json({ success: true, sample: true, result: sent?.data ?? null });
+        }
+
         const todayStr = now.toISOString().split('T')[0];
 
         // בדיקה מרכזית של ימי איסור שליחה (ימי שבוע קבועים, תאריכים חד-פעמיים, חגים חוזרים)
