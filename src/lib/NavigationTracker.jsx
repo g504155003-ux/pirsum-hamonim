@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { base44 } from '@/api/base44Client';
 import { pagesConfig } from '@/pages.config';
+import { recordPageView } from '@/lib/pageViewTracking';
 
 export default function NavigationTracker() {
     const location = useLocation();
@@ -45,6 +46,11 @@ export default function NavigationTracker() {
             });
         }
     }, [location, isAuthenticated, Pages, mainPageKey]);
+
+    // רישום צפייה בעמוד בכל מעבר עמוד — נספר רק לאחר אישור עוגיות אנליטיות
+    useEffect(() => {
+        recordPageView(location.pathname);
+    }, [location.pathname]);
 
     return null;
 }

@@ -1,0 +1,99 @@
+{
+  "name": "SitePageView",
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "\u05d4\u05e0\u05ea\u05d9\u05d1 \u05e9\u05e0\u05e6\u05e4\u05d4, \u05dc\u05de\u05e9\u05dc /articles \u05d0\u05d5 /b/\u05e9\u05dd-\u05e2\u05e1\u05e7"
+    },
+    "visitor_key": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d0\u05e0\u05d5\u05e0\u05d9\u05de\u05d9 \u05e9\u05dc \u05d4\u05d2\u05d5\u05dc\u05e9 (\u05e0\u05e9\u05de\u05e8 \u05d1\u05d3\u05e4\u05d3\u05e4\u05df) \u2014 \u05dc\u05e1\u05e4\u05d9\u05e8\u05ea \u05de\u05d1\u05e7\u05e8\u05d9\u05dd \u05d9\u05d9\u05d7\u05d5\u05d3\u05d9\u05d9\u05dd"
+    },
+    "session_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d1\u05d9\u05e7\u05d5\u05e8 \u05d0\u05e0\u05d5\u05e0\u05d9\u05de\u05d9 \u05dc\u05e1\u05e9\u05df \u05d4\u05e0\u05d5\u05db\u05d7\u05d9"
+    },
+    "referrer": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05de\u05d0\u05d9\u05e4\u05d4 \u05d4\u05d2\u05d9\u05e2 \u05d4\u05d2\u05d5\u05dc\u05e9"
+    },
+    "user_agent": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "User-Agent \u05e9\u05dc \u05d4\u05d3\u05e4\u05d3\u05e4\u05df \u2014 \u05de\u05e9\u05de\u05e9 \u05dc\u05d6\u05d9\u05d4\u05d5\u05d9 \u05d1\u05d5\u05d8\u05d9\u05dd \u05d5\u05dc\u05e1\u05d5\u05d2 \u05de\u05db\u05e9\u05d9\u05e8"
+    },
+    "is_bot": {
+      "type": "boolean",
+      "default": false,
+      "description": "\u05d4\u05d0\u05dd \u05d4\u05d0\u05d9\u05e8\u05d5\u05e2 \u05d6\u05d5\u05d4\u05d4 \u05db\u05d1\u05d5\u05d8 \u05d0\u05d5 \u05e1\u05d5\u05e8\u05e7"
+    },
+    "device_type": {
+      "type": "string",
+      "enum": [
+        "mobile",
+        "tablet",
+        "desktop",
+        "bot",
+        "unknown"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "gray",
+        "red",
+        "gray"
+      ],
+      "default": "unknown",
+      "description": "\u05e1\u05d5\u05d2 \u05d4\u05de\u05db\u05e9\u05d9\u05e8 \u05e9\u05dc \u05d4\u05d2\u05d5\u05dc\u05e9"
+    },
+    "country": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05e7\u05d5\u05d3 \u05de\u05d3\u05d9\u05e0\u05d4 \u05d3\u05d5-\u05d0\u05d5\u05ea\u05d9 (\u05dc\u05de\u05e9\u05dc IL). null = \u05dc\u05d0 \u05d6\u05d5\u05d4\u05d4"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05e6\u05e4\u05d9\u05d9\u05d4"
+    }
+  },
+  "required": [
+    "path",
+    "visitor_key",
+    "is_bot",
+    "occurred_at"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Cookie, X, Settings } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { recordPageView } from '@/lib/pageViewTracking';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const COOKIE_KEY = 'pirsum_hamonim_cookie_consent';
@@ -21,6 +22,7 @@ export default function CookieBanner() {
 
     const accept = () => {
         localStorage.setItem(COOKIE_KEY, 'accepted');
+        recordPageView(window.location.pathname);
         setVisible(false);
     };
 
