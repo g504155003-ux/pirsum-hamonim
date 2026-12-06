@@ -7,6 +7,7 @@ import HomePreloader from '@/components/layout/HomePreloader';
 import CategorySidebar from '@/components/home/CategorySidebar';
 import MobileCategoryRail from '@/components/home/MobileCategoryRail';
 import RankedSection from '@/components/home/RankedSection';
+import HomeArticlesSection from '@/components/home/HomeArticlesSection';
 import ToolsSection from '@/components/home/ToolsSection';
 import CategoriesGrid from '@/components/home/CategoriesGrid';
 import ListPromoStrip from '@/components/home/ListPromoStrip';
@@ -196,6 +197,7 @@ export default function HomePage() {
                                             isLoading={isLoading}
                                             rotatePromo={s.key === 'promos'}
                                         />
+                                        {idx === 0 && <HomeArticlesSection />}
                                         {idx < sections.length - 1 && (
                                             <ListPromoStrip
                                                 variant={stripVariant}
@@ -206,6 +208,8 @@ export default function HomePage() {
                                     </React.Fragment>
                                 );
                             })}
+
+                            {sections.length === 0 && <HomeArticlesSection />}
 
                             {/* הכלים שלנו */}
                             <ToolsSection />
