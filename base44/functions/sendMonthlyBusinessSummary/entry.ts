@@ -105,6 +105,7 @@ Deno.serve(async (req) => {
 
             const html = buildSummaryHtml({
                 businessName: business.name,
+                businessId: business.id,
                 monthlyViews,
                 totalViews,
                 recCount,
@@ -171,6 +172,7 @@ Deno.serve(async (req) => {
 
 interface SummaryArgs {
     businessName: string;
+    businessId: string;
     monthlyViews: number;
     totalViews: number;
     recCount: number;
@@ -178,7 +180,12 @@ interface SummaryArgs {
     dashboardUrl: string;
 }
 
-function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, hasLanding, dashboardUrl }: SummaryArgs): string {
+function buildSummaryHtml({ businessName, businessId, monthlyViews, totalViews, recCount, hasLanding, dashboardUrl }: SummaryArgs): string {
+    const esc = (v: string) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+    businessName = esc(businessName);
+    const areaUrl = (path: string) => `https://pirsum-hamonim.com/my-business/${encodeURIComponent(businessId)}/${path}`;
+    const btn = (href: string, label: string, color: string) =>
+        `<div style="text-align:center; margin-top:14px;"><a href="${href}" style="display:inline-block; background:${color}; color:#ffffff; padding:12px 28px; border-radius:50px; text-decoration:none; font-weight:700; font-size:15px;">${label}</a></div>`;
     const videoGuideUrl = 'https://pirsum-hamonim.com/VideoGuide';
     // תמונת הפתיחה של סרטון ההדרכה — זהה לכרטיס הוידאו במייל האוטומטי שאחרי אישור עסק חדש
     const GUIDE_VIDEO_POSTER_URL = 'https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/f73415a93_Screenshot2026-09-15021042.png';
@@ -219,11 +226,13 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
             <p style="margin:0 0 10px 0; font-size:14px; color:#9f1239; line-height:1.5;">צרכנים אוהבים מבצעים. מילה אחת טובה על מחיר, מתנה או הטבה — ומי שגלש בלי מטרה פתאום עוצר, מתעניין ומרים טלפון. מבצע הוא לא הנחה, הוא סיבה טובה לפנות אליך דווקא עכשיו.</p>
             <p style="margin:0 0 10px 0; font-size:14px; color:#9f1239; line-height:1.5;">וכאן זה נהיה עוד יותר שווה: <strong>עסק שמפרסם מבצע מופיע ראשון בעמוד הבית</strong> — לפני כולם, בעין של כל הגולשים. בנוסף, המבצע שלך נכנס ל<strong>ניוזלטר המבצעים</strong> היוצא לקהילה, כך שההטבה שלך מגיעה ישר לתיבת המייל של לקוחות פוטנציאליים.</p>
             <p style="margin:0; font-size:14px; color:#9f1239; line-height:1.5;">הכל מתנהל מתוך לוח הבקרה שלך בקלות — הוסף מבצע קצר וקולע, עם תמונה ותאריך סיום, ותן לקהילה סיבה לבחור בך.</p>
+            ${btn(areaUrl('promo'), 'פרסם מבצע עכשיו ←', '#be123c')}
         </div>
 
         <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:16px; margin-bottom:12px;">
             <h3 style="color:#15803d; margin:0 0 6px 0; font-size:16px;">⭐ קבל המלצות מלקוחות מרוצים</h3>
             <p style="margin:0; font-size:14px; color:#166534; line-height:1.5;">ככל שתצבר יותר המלצות, העסק יופיע גבוה יותר בתוצאות החיפוש. בקש מלקוחות מרוצים להוסיף המלצה דרך דף העסק.</p>
+            ${btn(areaUrl('send'), 'בקש המלצה מלקוחות ←', '#15803d')}
         </div>
 
         <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:16px; margin-bottom:12px;">
@@ -236,16 +245,19 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
                 </div>
             </a>
             <p style="text-align:center; color:#475569; font-size:13px; margin:10px 0 0;">🎬 לחיצה על התמונה תפתח את סרטון ההדרכה באתר</p>
+            ${btn(areaUrl('send/email'), 'שלח פרסום עכשיו ←', '#1d4ed8')}
         </div>
 
         <div style="background:#faf5ff; border:1px solid #c4b5fd; border-radius:10px; padding:16px; margin-bottom:24px;">
             <h3 style="color:#6d28d9; margin:0 0 6px 0; font-size:16px;">📄 הוספת דף נחיתה אישי</h3>
             <p style="margin:0; font-size:14px; color:#5b21b6; line-height:1.5;">דף נחיתה אישי מאפשר לך להציג את העסק בעיצוב ייחודי ומותאם. ניתן להשתמש בו כדף העסק הראשי או כדף נוסף למבצעים וקמפיינים.</p>
+            ${btn(areaUrl('landing-pages'), 'צור דף נחיתה ←', '#6d28d9')}
         </div>
 
         <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:16px; margin-bottom:24px;">
             <h3 style="color:#b45309; margin:0 0 8px 0; font-size:16px;">💡 יש לך טיפ, רעיון או מאמר לשתף?</h3>
-            <p style="margin:0 0 10px 0; font-size:14px; color:#92400e; line-height:1.5;">אנו פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים, שיעשירו את הידע של הגולשים ויחשפו את המקצועיות שלך לעיני כולם. חושב שיש לך מה לכתוב? <strong>השב למייל הזה</strong> ונפנה אותך בדיוק לאן לכתוב את מה שיש לך.</p>
+            <p style="margin:0 0 10px 0; font-size:14px; color:#92400e; line-height:1.5;">אנו פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים, שיעשירו את הידע של הגולשים ויחשפו את המקצועיות שלך לעיני כולם. חושב שיש לך מה לכתוב? כתוב את המאמר או הטיפ שלך ישירות באזור האישי.</p>
+            ${btn(`https://pirsum-hamonim.com/MyArticles?businessId=${encodeURIComponent(businessId)}`, 'כתוב מאמר או טיפ ←', '#b45309')}
         </div>
 
         <div style="text-align:center;">
