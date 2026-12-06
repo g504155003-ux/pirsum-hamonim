@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Clock, ArrowRight, Phone, MessageCircle, Share2, Loader2, ExternalLink, Pencil } from 'lucide-react';
+import { Clock, ArrowRight, Phone, MessageCircle, Share2, Loader2, ExternalLink, Pencil, Eye } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import ArticleReadingContent from '@/components/articles/ArticleReadingContent';
 import ArticleImage from '@/components/articles/ArticleImage';
@@ -141,6 +141,12 @@ export default function ArticlePage() {
               <Clock className="w-3 h-3" />
               {article.reading_minutes || 3} דקות קריאה
             </span>
+            {(article.view_count || 0) > 0 && (
+              <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                <Eye className="w-3 h-3" />
+                {article.view_count} צפיות
+              </span>
+            )}
             {article.status !== 'published' && (
               <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
                 תצוגה מקדימה — טרם פורסם
