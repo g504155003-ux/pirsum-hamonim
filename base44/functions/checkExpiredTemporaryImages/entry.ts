@@ -54,7 +54,7 @@ function expiredEmail(business, links) {
         <h1 style="color: #ef4444; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">הפרסום של המבצע שפרסמת הוסר מהאתר</h1>
         <p>שלום,</p>
         <p>תוקף המבצע שפרסמת בעסק <strong>"${name}"</strong> פג, והפרסום הוסר מהאתר.</p>
-        ${extendBlock(links, 'כן, אני רוצה להחזיר את המבצע שפרסמתי', 'לחץ על אחד הכפתורים ונחזיר את המבצע שפרסמת לאתר בשבילך. התמונה נשמרה אצלנו.')}
+        ${extendBlock(links, 'כן, אני רוצה להחזיר את המבצע שפרסמתי', 'לחץ על אחד הכפתורים ונחזיר בשבילך לאתר את המבצע שפרסמת. התמונה נשמרה אצלנו.')}
         ${promoBenefitsBlock}
         ${dashboardCta(business)}
         <p>בהצלחה,<br>צוות פרסום המונים</p>
