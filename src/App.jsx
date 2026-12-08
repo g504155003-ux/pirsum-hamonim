@@ -36,6 +36,7 @@ import AdminNotificationMatrix from './pages/AdminNotificationMatrix';
 import LandingPageEditor from './pages/LandingPageEditor';
 import JoinUsPage from './pages/JoinUs';
 import NotificationPreferencesPage from './pages/NotificationPreferencesPage';
+import ExtendPromo from './pages/ExtendPromo';
 import StandaloneLandingPage from './pages/StandaloneLandingPage';
 import LandingPageLegacyRedirect from './components/landing/LandingPageLegacyRedirect';
 import EmailDesigner from './pages/EmailDesigner';
@@ -125,6 +126,7 @@ const AuthenticatedApp = () => {
       <Route path="/Alephon" element={<LayoutWrapper currentPageName="Alephon"><Alephon /></LayoutWrapper>} />
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/oauth/consent" element={<OAuthConsent />} />
+      <Route path="/extend-promo" element={<LayoutWrapper currentPageName="ExtendPromo"><ExtendPromo /></LayoutWrapper>} />
       <Route path="/notification-preferences" element={<LayoutWrapper currentPageName="NotificationPreferencesPage"><NotificationPreferencesPage /></LayoutWrapper>} />
       <Route path="/verify-newsletter" element={<VerifyNewsletter />} />
       <Route path="/wa/:shortId" element={<WhatsAppTrack />} />
