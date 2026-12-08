@@ -1,0 +1,44 @@
+{
+  "name": "\u05d3\u05d5\u05d2\u05de\u05d0\u05d5\u05ea \u05de\u05d9\u05d9\u05dc\u05d9 \u05d4\u05d0\u05e8\u05db\u05ea \u05de\u05d1\u05e6\u05e2 (\u05d7\u05d3 \u05e4\u05e2\u05de\u05d9)",
+  "description": "\u05e9\u05dc\u05d9\u05d7\u05d4 \u05d7\u05d3 \u05e4\u05e2\u05de\u05d9\u05ea \u05e9\u05dc \u05d3\u05d5\u05d2\u05de\u05d0\u05d5\u05ea \u05dc\u05de\u05e0\u05d4\u05dc",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "one_time",
+      "cron_expression": null,
+      "one_time_date": "2027-12-01T05:00:00Z",
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "do": [
+      {
+        "run_function": {
+          "call": "invoke_backend_function",
+          "then": "end",
+          "with": {
+            "args": {
+              "business_id": "6b0f672890e0f65b69117a80",
+              "sample_to": "perli.ga@gmail.com"
+            },
+            "function_name": "checkExpiredTemporaryImages"
+          }
+        }
+      }
+    ],
+    "document": {
+      "dsl": "1.0.0",
+      "name": "promo_extend_samples",
+      "namespace": "base44",
+      "version": "1.0"
+    }
+  }
+}
