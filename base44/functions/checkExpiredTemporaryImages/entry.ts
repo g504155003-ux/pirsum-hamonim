@@ -1,4 +1,6 @@
-import { createClient } from 'npm:@base44/sdk@0.8.23';
+import { createClient, createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { isAdminOrService } from '../../shared/authGuards.ts';
+import { createPromoExtendLinks } from '../../shared/promoExtendToken.ts';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 // בלוק הסבר על התועלת של פרסום מבצע — משותף לשני המיילים
@@ -13,54 +15,75 @@ const promoBenefitsBlock = `
     </div>
 `;
 
-const dashboardCta = `
+const dashboardCta = (business) => `
     <div style="text-align: center; margin: 28px 0;">
-        <a href="https://pirsum-hamonim.com/Dashboard" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3);">
-            כניסה להאיזור האישי
+        <a href="https://pirsum-hamonim.com/my-business/${encodeURIComponent(business.id)}/promo" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3);">
+            כניסה לעמוד פרסום המבצע
         </a>
     </div>
 `;
 
+// כותרת הוראה + שלושה כפתורי הארכה (7/14/30 ימים) — לחיצה מאריכה את המבצע בלי התחברות
+const extendBlock = (links, title, intro) => `
+    <div style="background-color: #f0fdfa; border-right: 4px solid #14b8a6; border-radius: 12px; padding: 18px; margin: 24px 0; text-align: center;">
+        <p style="margin: 0 0 6px; font-weight: 800; font-size: 18px; color: #0f766e;">${title}</p>
+        <p style="margin: 0 0 14px; color: #334155;">${intro}</p>
+        ${[7, 14, 30].map((d) => `<a href="${links[d]}" style="display: inline-block; background-color: #0d9488; color: white; padding: 12px 22px; margin: 4px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 16px;">עוד ${d} ימים</a>`).join('')}
+    </div>
+`;
+
+
 // התראה ראשונה — נשלחת פעם אחת בערך 24 שעות לפני פקיעת המבצע
-function preExpiryEmail(business) {
+function preExpiryEmail(business, links) {
     const name = escapeHtml(business.name);
     return `
         <h1 style="color: #f59e0b; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">⏳ המבצע שלך מסתיים בעוד פחות מיממה</h1>
         <p>שלום,</p>
         <p>המבצע/ההנחה המיוחדת של העסק <strong>"${name}"</strong> עומדת להסתיים — בעוד פחות מ-24 שעות תוקף הפרסום יפוג והמבצע יוסר מהאתר.</p>
         ${promoBenefitsBlock}
-        <div style="background-color: #f0fdfa; border-right: 4px solid #14b8a6; border-radius: 12px; padding: 18px; margin: 24px 0;">
-            <p style="margin: 0 0 6px; font-weight: 700; color: #0f766e;">רוצה להאריך את המבצע?</p>
-            <p style="margin: 0; color: #334155;">כנס ל<strong>"האיזור האישי"</strong> ← לחץ על הכפתור <strong>"פרסם מבצע/הנחה מיוחדת"</strong> ← הארך את תקופת המבצע בכמה לחיצות. התמונה נשמרה אצלך, אין צורך להעלות אותה מחדש.</p>
-        </div>
-        ${dashboardCta}
+        ${extendBlock(links, 'כן, אני רוצה להאריך את המבצע', 'לחץ על אחד הכפתורים ונאריך את המבצע בשבילך. התמונה נשמרה, אין צורך להעלות אותה מחדש.')}
+        ${dashboardCta(business)}
         <p>בהצלחה,<br>צוות פרסום המונים</p>
     `;
 }
 
 // התראה שנייה — נשלחת פעם אחת לאחר שהמבצע הוסר
-function expiredEmail(business) {
+function expiredEmail(business, links) {
     const name = escapeHtml(business.name);
     return `
         <h1 style="color: #ef4444; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">הפרסום של המבצע הוסר מהאתר</h1>
         <p>שלום,</p>
         <p>תוקף המבצע של העסק <strong>"${name}"</strong> פג, והפרסום הוסר מהאתר.</p>
-        <div style="background-color: #f0fdf4; border-right: 4px solid #16a34a; border-radius: 12px; padding: 18px; margin: 24px 0;">
-            <p style="margin: 0; color: #14532d;"><strong>הכל לא אבוד — את המבצע ניתן להחזיר בכמה לחיצות:</strong></p>
-            <ol style="margin: 10px 0 0 0; padding-right: 18px; line-height: 1.9; color: #166534;">
-                <li>כנס ל<strong>"האיזור האישי"</strong> (לוח הבקרה)</li>
-                <li>לחץ על הכפתור <strong>"פרסם מבצע/הנחה מיוחדת"</strong></li>
-                <li>התמונה נשמרה אצלך — פשוט הארך את התוקף, או העלה מבצע חדש</li>
-            </ol>
-        </div>
+        ${extendBlock(links, 'כן, אני רוצה להחזיר את המבצע', 'לחץ על אחד הכפתורים ונחזיר את המבצע לאתר בשבילך. התמונה נשמרה אצלנו.')}
         ${promoBenefitsBlock}
-        ${dashboardCta}
+        ${dashboardCta(business)}
         <p>בהצלחה,<br>צוות פרסום המונים</p>
     `;
 }
 
 Deno.serve(async (req) => {
     try {
+        // מייל דוגמה: שני המיילים לעסק מסוים, לכתובת אחת בלבד (מנהל/מערכת בלבד)
+        const reqBody = await req.clone().json().catch(() => ({}));
+        if (reqBody?.sample_to) {
+            const sb = createClientFromRequest(req);
+            if (!(await isAdminOrService(sb))) return Response.json({ error: 'Unauthorized' }, { status: 403 });
+            const found = await sb.asServiceRole.entities.Business.filter({ id: String(reqBody.business_id || '') });
+            const biz = found[0] || { id: 'SAMPLE_BUSINESS_ID', name: 'העסק לדוגמה' };
+            const links = await createPromoExtendLinks(biz.id);
+            const out = [];
+            for (const [i, mail] of [
+                ['[דוגמה 1/2] ⏳ המבצע של "' + biz.name + '" מסתיים מחר — כך מאריכים אותו', preExpiryEmail(biz, links)],
+                ['[דוגמה 2/2] הפרסום של המבצע בעסק "' + biz.name + '" הוסר — כך מחזירים אותו', expiredEmail(biz, links)]
+            ].entries()) {
+                const r = await sb.asServiceRole.functions.invoke('sendEmailViaResend', {
+                    to: String(reqBody.sample_to), subject: mail[0], html: mail[1], from_name: 'פרסום המונים - התראת מבצע'
+                });
+                out.push({ n: i + 1, ok: r?.data?.success ?? null });
+            }
+            return Response.json({ success: true, sample: true, out });
+        }
+
         // Build client manually — avoids createClientFromRequest parsing the truncated
         // host header sent by EventBridge automations ("-49282e0d.base44.app")
         const appId = Deno.env.get('BASE44_APP_ID');
@@ -104,7 +127,7 @@ Deno.serve(async (req) => {
                     const res = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.owner_email,
                         subject: `⏳ המבצע של "${business.name}" מסתיים מחר — כך מאריכים אותו`,
-                        html: preExpiryEmail(business),
+                        html: preExpiryEmail(business, await createPromoExtendLinks(business.id)),
                         from_name: 'פרסום המונים - התראת מבצע',
                         reply_to: 'info@pirsum-hamonim.com',
                         business_id: business.id,
@@ -138,7 +161,7 @@ Deno.serve(async (req) => {
                     const res = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.owner_email,
                         subject: `הפרסום של המבצע בעסק "${business.name}" הוסר — כך מחזירים אותו`,
-                        html: expiredEmail(business),
+                        html: expiredEmail(business, await createPromoExtendLinks(business.id)),
                         from_name: 'פרסום המונים - התראת מבצע',
                         reply_to: 'info@pirsum-hamonim.com',
                         business_id: business.id,
