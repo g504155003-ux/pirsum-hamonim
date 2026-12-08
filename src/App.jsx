@@ -26,6 +26,7 @@ import WhatsAppTrack from './pages/WhatsAppTrack';
 import AdminAnalytics from './pages/AdminAnalytics';
 import AdminSearchLab from './pages/AdminSearchLab';
 import GoogleAnalytics from './pages/GoogleAnalytics';
+import TrafficReport from './pages/TrafficReport';
 import CommunicationLog from './pages/CommunicationLog';
 import GmailConnectors from './pages/GmailConnectors';
 import AdminPromoBusinesses from './pages/AdminPromoBusinesses';
@@ -137,6 +138,7 @@ const AuthenticatedApp = () => {
       <Route path="/AdminAnalytics" element={<LayoutWrapper currentPageName="AdminAnalytics"><AdminAnalytics /></LayoutWrapper>} />
       <Route path="/AdminSearchLab" element={<LayoutWrapper currentPageName="AdminSearchLab"><AdminSearchLab /></LayoutWrapper>} />
       <Route path="/GoogleAnalytics" element={<LayoutWrapper currentPageName="GoogleAnalytics"><GoogleAnalytics /></LayoutWrapper>} />
+      <Route path="/TrafficReport" element={<LayoutWrapper currentPageName="TrafficReport"><TrafficReport /></LayoutWrapper>} />
       <Route path="/CommunicationLog" element={<LayoutWrapper currentPageName="CommunicationLog"><CommunicationLog /></LayoutWrapper>} />
       <Route path="/GmailConnectors" element={<LayoutWrapper currentPageName="GmailConnectors"><GmailConnectors /></LayoutWrapper>} />
       <Route path="/AdminPromoBusinesses" element={<LayoutWrapper currentPageName="AdminPromoBusinesses"><AdminPromoBusinesses /></LayoutWrapper>} />

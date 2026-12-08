@@ -17,6 +17,11 @@ function headerCountry(req: Request): string | null {
     return null;
 }
 
+/** מדינה מכותרות ה-CDN בלבד — ללא קריאת רשת, לשימוש בזרימות תדירות. */
+export function countryFromHeaders(req: Request): string | null {
+    return headerCountry(req);
+}
+
 export function clientIp(req: Request): string | null {
     const forwarded = req.headers.get('x-forwarded-for');
     if (forwarded) {

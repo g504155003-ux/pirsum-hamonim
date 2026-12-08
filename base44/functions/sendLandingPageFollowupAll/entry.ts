@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
           p('שלום,'),
           p(`אנו שמחים להכיר לך כלי חדש באתר מ׳חדש, שיכול לקדם את העסק <strong>"${business.name}"</strong>:`),
           notice('כעת תוכל לערוך את דף העסק כ<strong>דף נחיתה מעוצב</strong> — עם <strong>תבניות מוכנות</strong> או מהתחלה. אפשר גם להשתמש בו כ<strong>דף נחיתה עצמאי</strong>, ללא קשר לאתר.', 'עריכת דף נחיתה לעסק שלך'),
-          button(`${origin}/Dashboard`, 'כניסה לעריכת דף הנחיתה'),
+          button(`${origin}/my-business/${encodeURIComponent(business.id)}/landing-pages`, 'כניסה לעריכת דף הנחיתה'),
           signature('בהצלחה,<br>צוות מ׳חדש'),
           notice('יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר.', undefined, 'blue'),
         ].join(''),

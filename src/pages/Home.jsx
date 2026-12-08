@@ -5,8 +5,9 @@ import HomePreloader from '@/components/layout/HomePreloader';
 import PromoColumn, { usePromoColumn } from '@/components/home-new/PromoColumn';
 import { useOnboarding } from '@/components/onboarding/OnboardingContext';
 import { useHomeFeed } from '@/components/home-new/useHomeFeed';
+import HomeArticlesSection from '@/components/home/HomeArticlesSection';
 import {
-  HomeHero, WhatsNew, BotQuiz, DealsSection, ProductsSection, ToolsBlock, NewsSection, CategoriesSection, JoinBanner,
+  Shell, HomeHero, WhatsNew, BotQuiz, DealsSection, ProductsSection, ToolsBlock, NewsSection, CategoriesSection, JoinBanner,
 } from '@/components/home-new/sections';
 
 // Home page in the מ'חדש language (Figma 331:243) — "בכל כניסה — יש חדש".
@@ -66,6 +67,9 @@ export default function HomePage() {
         <WhatsNew feed={feed} user={user} />
         <BotQuiz feed={feed} />
         <DealsSection feed={feed} user={user} />
+        <Shell>
+          <HomeArticlesSection />
+        </Shell>
         <ProductsSection feed={feed} />
         <ToolsBlock user={user} />
         <NewsSection feed={feed} />

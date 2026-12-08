@@ -1,11 +1,32 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.41';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 import { kicker, h1, h2, p, stats, notice, card, button, C } from '../../shared/mchadashEmail.ts';
+import { isAdminOrService } from '../../shared/authGuards.ts';
 
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         const now = new Date();
+
+        // מייל לדוגמא: שולח מייל סיכום עם נתוני דוגמה לכתובת אחת בלבד (מנהל/מערכת בלבד), בלי לגעת בעסקים
+        const body = await req.clone().json().catch(() => ({}));
+        if (body?.sample_to) {
+            if (!(await isAdminOrService(base44))) return Response.json({ error: 'Unauthorized' }, { status: 403 });
+            const sampleHtml = buildSummaryHtml({
+                businessName: 'העסק לדוגמה',
+                businessId: String(body.sample_business_id || 'SAMPLE_BUSINESS_ID'),
+                monthlyViews: 1234, totalViews: 9876, recCount: 5, hasLanding: false,
+                dashboardUrl: 'https://pirsum-hamonim.com/Dashboard'
+            });
+            const sent = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                to: String(body.sample_to),
+                subject: '[דוגמה] 📊 סיכום חודשי: הביצועים של "העסק לדוגמה" בפרסום המונים',
+                html: sampleHtml,
+                from_name: 'פרסום המונים - סיכום חודשי'
+            });
+            return Response.json({ success: true, sample: true, result: sent?.data ?? null });
+        }
+
         const todayStr = now.toISOString().split('T')[0];
 
         // בדיקה מרכזית של ימי איסור שליחה (ימי שבוע קבועים, תאריכים חד-פעמיים, חגים חוזרים)
@@ -106,6 +127,7 @@ Deno.serve(async (req) => {
 
             const html = buildSummaryHtml({
                 businessName: business.name,
+                businessId: business.id,
                 monthlyViews,
                 totalViews,
                 recCount,
@@ -172,6 +194,7 @@ Deno.serve(async (req) => {
 
 interface SummaryArgs {
     businessName: string;
+    businessId: string;
     monthlyViews: number;
     totalViews: number;
     recCount: number;
@@ -179,7 +202,12 @@ interface SummaryArgs {
     dashboardUrl: string;
 }
 
-function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, hasLanding, dashboardUrl }: SummaryArgs): string {
+function buildSummaryHtml({ businessName, businessId, monthlyViews, totalViews, recCount, hasLanding, dashboardUrl }: SummaryArgs): string {
+    const esc = (v: string) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+    businessName = esc(businessName);
+    const areaUrl = (path: string) => `https://pirsum-hamonim.com/my-business/${encodeURIComponent(businessId)}/${path}`;
+    const btn = (href: string, label: string, color: string) =>
+        `<div style="text-align:center; margin-top:14px;"><a href="${href}" style="display:inline-block; background:${color}; color:#ffffff; padding:12px 28px; border-radius:50px; text-decoration:none; font-weight:700; font-size:15px;">${label}</a></div>`;
     const videoGuideUrl = 'https://pirsum-hamonim.com/VideoGuide';
     // תמונת הפתיחה של סרטון ההדרכה — זהה לכרטיס הוידאו במייל האוטומטי שאחרי אישור עסק חדש
     const GUIDE_VIDEO_POSTER_URL = 'https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/f73415a93_Screenshot2026-09-15021042.png';
@@ -205,19 +233,22 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
         notice(
             p('צרכנים אוהבים מבצעים. מילה אחת טובה על מחיר, מתנה או הטבה — ומי שגלש בלי מטרה פתאום עוצר, מתעניין ומרים טלפון. מבצע הוא לא הנחה, הוא סיבה טובה לפנות אליך דווקא עכשיו.', { small: true }) +
             p('וכאן זה נהיה עוד יותר שווה: <strong>עסק שמפרסם מבצע מופיע ראשון בעמוד הבית</strong> — לפני כולם, בעין של כל הגולשים. בנוסף, המבצע שלך נכנס ל<strong>ניוזלטר המבצעים</strong> היוצא לקהילה, כך שההטבה שלך מגיעה ישר לתיבת המייל של לקוחות פוטנציאליים.', { small: true }) +
-            p('הכל מתנהל מתוך לוח הבקרה שלך בקלות — הוסף מבצע קצר וקולע, עם תמונה ותאריך סיום, ותן לקהילה סיבה לבחור בך.', { small: true }),
+            p('הכל מתנהל מתוך לוח הבקרה שלך בקלות — הוסף מבצע קצר וקולע, עם תמונה ותאריך סיום, ותן לקהילה סיבה לבחור בך.', { small: true }) +
+            button(areaUrl('promo'), 'פרסם מבצע עכשיו ←', 'yellow'),
             'הוספת מבצע — הדרך המהירה לתפוס את העין',
             'yellow'
         ),
 
         notice(
-            'ככל שתצבר יותר המלצות, העסק יופיע גבוה יותר בתוצאות החיפוש. בקש מלקוחות מרוצים להוסיף המלצה דרך דף העסק.',
+            p('ככל שתצבר יותר המלצות, העסק יופיע גבוה יותר בתוצאות החיפוש. בקש מלקוחות מרוצים להוסיף המלצה דרך דף העסק.', { small: true }) +
+            button(areaUrl('send'), 'בקש המלצה מלקוחות ←', 'green'),
             'קבל המלצות מלקוחות מרוצים',
             'green'
         ),
 
         notice(
-            'שלח את כרטיס העסק לחברים ומכרים או בקש מהם המלצה — כל שליחה מקדמת את העסק בדירוג ומרחיבה את חשיפתו.',
+            p('שלח את כרטיס העסק לחברים ומכרים או בקש מהם המלצה — כל שליחה מקדמת את העסק בדירוג ומרחיבה את חשיפתו.', { small: true }) +
+            button(areaUrl('send/email'), 'שלח פרסום עכשיו ←', 'blue'),
             'שליחת מיילים פרסומיים / קבלת המלצה',
             'blue'
         ),
@@ -227,13 +258,15 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
         ),
 
         notice(
-            'דף נחיתה אישי מאפשר לך להציג את העסק בעיצוב ייחודי ומותאם. ניתן להשתמש בו כדף העסק הראשי או כדף נוסף למבצעים וקמפיינים.',
+            p('דף נחיתה אישי מאפשר לך להציג את העסק בעיצוב ייחודי ומותאם. ניתן להשתמש בו כדף העסק הראשי או כדף נוסף למבצעים וקמפיינים.', { small: true }) +
+            button(areaUrl('landing-pages'), 'צור דף נחיתה ←', 'blue'),
             'הוספת דף נחיתה אישי',
             'blue'
         ),
 
         notice(
-            'אנו פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים, שיעשירו את הידע של הגולשים ויחשפו את המקצועיות שלך לעיני כולם. חושב שיש לך מה לכתוב? <strong>השב למייל הזה</strong> ונפנה אותך בדיוק לאן לכתוב את מה שיש לך.',
+            p('אנו פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים, שיעשירו את הידע של הגולשים ויחשפו את המקצועיות שלך לעיני כולם. חושב שיש לך מה לכתוב? כתוב את המאמר או הטיפ שלך ישירות באזור האישי.', { small: true }) +
+            button(`https://pirsum-hamonim.com/MyArticles?businessId=${encodeURIComponent(businessId)}`, 'כתוב מאמר או טיפ ←', 'yellow'),
             'יש לך טיפ, רעיון או מאמר לשתף?',
             'yellow'
         ),

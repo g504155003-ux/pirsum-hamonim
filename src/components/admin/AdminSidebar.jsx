@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
     Zap, Mail, MessageSquare, CalendarOff, AlertCircle, 
     Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2, Settings, Trophy, Layers,
-    Bell, ArrowUpCircle, Newspaper, SlidersHorizontal, Globe, FileSearch, Megaphone, LayoutTemplate, Trash2, Flame, PhoneCall, ShoppingBasket
+    Bell, ArrowUpCircle, Newspaper, SlidersHorizontal, Globe, FileSearch, Megaphone, LayoutTemplate, Trash2, Flame, PhoneCall, ShoppingBasket, BarChart3
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
@@ -24,6 +24,7 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
 
     const menuItems = [
         { id: 'system-settings', label: 'הגדרות מערכת', icon: Settings },
+        { id: 'traffic-report', label: 'דוח תנועה אמיתית', icon: BarChart3, route: '/TrafficReport' },
         { id: 'quick-actions', label: 'פעולות מהירות', icon: Zap },
         { id: 'invite-sender', label: 'שליחת הזמנות', icon: Mail },
         { id: 'designer-invites', label: 'הזמנות לגרפיקאים', icon: Palette },

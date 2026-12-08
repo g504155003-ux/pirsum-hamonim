@@ -42,7 +42,10 @@ def parse_row(row):
 def files():
     global _rows
     if _rows is None:
-        _rows = [f for f in (parse_row(r) for r in json.loads(_get(LIST_URL, 5_000_000))) if f]
+        listing = json.loads(_get(LIST_URL, 5_000_000))
+        if isinstance(listing, dict):  # since Dec 2026 the service wraps the list: {"data": [...]}
+            listing = listing.get("data") or listing.get("files") or []
+        _rows = [f for f in (parse_row(r) for r in listing if isinstance(r, dict)) if f]
     return _rows
 
 

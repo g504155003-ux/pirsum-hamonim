@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, ArrowLeft, FileText } from 'lucide-react';
+import { Clock, ArrowLeft, Eye } from 'lucide-react';
 import { getTypeMeta } from './articleTypes';
-import ArticleImage from './ArticleImage';
+import ArticleCover from './ArticleCover';
 import {createBusinessUrl} from '@/components/business/businessSlug';
 
 export default function ArticleCard({ article }) {
@@ -10,17 +10,12 @@ export default function ArticleCard({ article }) {
   return (
     <article className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:border-teal-100 transition-all overflow-hidden flex flex-col">
       <Link to={`/articles/${article.id}`} className="relative block aspect-[16/9] overflow-hidden bg-slate-100">
-        {article.cover_image_uri ? (
-          <ArticleImage
-            uri={article.cover_image_uri}
-            alt={article.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-50 to-slate-100 text-teal-500">
-            <FileText className="w-10 h-10" />
-          </div>
-        )}
+        <ArticleCover
+          uri={article.cover_image_uri}
+          businessId={article.business_id}
+          alt={article.title}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
         <span className={`absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full border bg-white/95 ${type.className}`}>
           {type.label}
         </span>
@@ -33,6 +28,15 @@ export default function ArticleCard({ article }) {
             <Clock className="w-3 h-3" />
             {article.reading_minutes || 3} דקות קריאה
           </span>
+          {(article.view_count || 0) > 0 && (
+            <>
+              <span>·</span>
+              <span className="flex items-center gap-1">
+                <Eye className="w-3 h-3" />
+                {article.view_count} צפיות
+              </span>
+            </>
+          )}
         </div>
         <Link to={`/articles/${article.id}`}>
           <h3 className="text-lg font-black text-slate-900 leading-snug group-hover:text-teal-700 transition-colors line-clamp-2">
