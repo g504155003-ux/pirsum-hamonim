@@ -37,11 +37,11 @@ const extendBlock = (links, title, intro) => `
 function preExpiryEmail(business, links) {
     const name = escapeHtml(business.name);
     return `
-        <h1 style="color: #f59e0b; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">⏳ המבצע שלך מסתיים בעוד פחות מיממה</h1>
+        <h1 style="color: #f59e0b; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">⏳ המבצע שפרסמת מסתיים בעוד פחות מיממה</h1>
         <p>שלום,</p>
-        <p>המבצע/ההנחה המיוחדת של העסק <strong>"${name}"</strong> עומדת להסתיים — בעוד פחות מ-24 שעות תוקף הפרסום יפוג והמבצע יוסר מהאתר.</p>
+        <p>המבצע שפרסמת בעסק <strong>"${name}"</strong> עומד להסתיים — בעוד פחות מ-24 שעות תוקף הפרסום יפוג, והוא יוסר מהאתר.</p>
         ${promoBenefitsBlock}
-        ${extendBlock(links, 'כן, אני רוצה להאריך את המבצע', 'לחץ על אחד הכפתורים ונאריך את המבצע בשבילך. התמונה נשמרה, אין צורך להעלות אותה מחדש.')}
+        ${extendBlock(links, 'כן, אני רוצה להאריך את המבצע שפרסמתי', 'לחץ על אחד הכפתורים ונאריך את המבצע שפרסמת בשבילך. התמונה נשמרה, אין צורך להעלות אותה מחדש.')}
         ${dashboardCta(business)}
         <p>בהצלחה,<br>צוות פרסום המונים</p>
     `;
@@ -51,10 +51,10 @@ function preExpiryEmail(business, links) {
 function expiredEmail(business, links) {
     const name = escapeHtml(business.name);
     return `
-        <h1 style="color: #ef4444; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">הפרסום של המבצע הוסר מהאתר</h1>
+        <h1 style="color: #ef4444; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">הפרסום של המבצע שפרסמת הוסר מהאתר</h1>
         <p>שלום,</p>
-        <p>תוקף המבצע של העסק <strong>"${name}"</strong> פג, והפרסום הוסר מהאתר.</p>
-        ${extendBlock(links, 'כן, אני רוצה להחזיר את המבצע', 'לחץ על אחד הכפתורים ונחזיר את המבצע לאתר בשבילך. התמונה נשמרה אצלנו.')}
+        <p>תוקף המבצע שפרסמת בעסק <strong>"${name}"</strong> פג, והפרסום הוסר מהאתר.</p>
+        ${extendBlock(links, 'כן, אני רוצה להחזיר את המבצע שפרסמתי', 'לחץ על אחד הכפתורים ונחזיר את המבצע שפרסמת לאתר בשבילך. התמונה נשמרה אצלנו.')}
         ${promoBenefitsBlock}
         ${dashboardCta(business)}
         <p>בהצלחה,<br>צוות פרסום המונים</p>
@@ -73,8 +73,8 @@ Deno.serve(async (req) => {
             const links = await createPromoExtendLinks(biz.id);
             const out = [];
             for (const [i, mail] of [
-                ['[דוגמה 1/2] ⏳ המבצע של "' + biz.name + '" מסתיים מחר — כך מאריכים אותו', preExpiryEmail(biz, links)],
-                ['[דוגמה 2/2] הפרסום של המבצע בעסק "' + biz.name + '" הוסר — כך מחזירים אותו', expiredEmail(biz, links)]
+                ['[דוגמה 1/2] ⏳ המבצע שפרסמת בעסק "' + biz.name + '" מסתיים מחר — כך מאריכים אותו', preExpiryEmail(biz, links)],
+                ['[דוגמה 2/2] הפרסום של המבצע שפרסמת בעסק "' + biz.name + '" הוסר — כך מחזירים אותו', expiredEmail(biz, links)]
             ].entries()) {
                 const r = await sb.asServiceRole.functions.invoke('sendEmailViaResend', {
                     to: String(reqBody.sample_to), subject: mail[0], html: mail[1], from_name: 'פרסום המונים - התראת מבצע'
@@ -126,7 +126,7 @@ Deno.serve(async (req) => {
                 if (!alreadyNotifiedThisCycle) {
                     const res = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.owner_email,
-                        subject: `⏳ המבצע של "${business.name}" מסתיים מחר — כך מאריכים אותו`,
+                        subject: `⏳ המבצע שפרסמת בעסק "${business.name}" מסתיים מחר — כך מאריכים אותו`,
                         html: preExpiryEmail(business, await createPromoExtendLinks(business.id)),
                         from_name: 'פרסום המונים - התראת מבצע',
                         reply_to: 'info@pirsum-hamonim.com',
@@ -160,7 +160,7 @@ Deno.serve(async (req) => {
                 if (notifEnabled && !alreadyNotifiedThisCycle && daysSinceExpiry <= 3) {
                     const res = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.owner_email,
-                        subject: `הפרסום של המבצע בעסק "${business.name}" הוסר — כך מחזירים אותו`,
+                        subject: `הפרסום של המבצע שפרסמת בעסק "${business.name}" הוסר — כך מחזירים אותו`,
                         html: expiredEmail(business, await createPromoExtendLinks(business.id)),
                         from_name: 'פרסום המונים - התראת מבצע',
                         reply_to: 'info@pirsum-hamonim.com',
