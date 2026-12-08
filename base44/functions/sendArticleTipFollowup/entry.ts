@@ -99,12 +99,12 @@ Deno.serve(async (req) => {
 <h3 style="color: #b45309; margin-top: 0;">💡 למה לכתוב?</h3>
 <p style="color: #334155; margin: 8px 0 0;">כל טיפ או מאמר מתפרסם עם קרדיט לעסק שלך. גולשים קוראים, מכירים את המקצועיות שלך — ומגיעים אליך. חשיפה שנשארת לאורך זמן.</p>
 </div>
-<p style="font-size: 18px; font-weight: 800; color: #0d9488; text-align: center; margin: 6px 0 0;">השב למייל הזה — ונפנה אותך לכתיבה ✅</p>
+<p style="font-size: 18px; font-weight: 800; color: #0d9488; text-align: center; margin: 6px 0 0;">כותבים ישירות באיזור האישי ✅</p>
 <div style="text-align: center; margin: 24px 0;">
-<a href="mailto:info@pirsum-hamonim.com?subject=מעוניין לכתוב טיפ/מאמר" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 17px;">השב עכשיו ונתחיל</a>
+<a href="${origin}/MyArticles?businessId=${encodeURIComponent(business.id)}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 17px;">כתוב מאמר או טיפ</a>
 </div>
 <p>בהצלחה,<br>צוות פרסום המונים</p>
-<p style="background: #f8fafc; border-right: 4px solid #14b8a6; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">פשוט השיבו למייל זה עם הרעיון שלכם — ונסביר בדיוק איפה ואיך לכתוב. 😊</p>
+<p style="background: #f8fafc; border-right: 4px solid #14b8a6; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">יש שאלה? אפשר להשיב למייל זה ונעזור. 😊</p>
 </div>
 <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
 <p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}&t=${encodeURIComponent(unsubToken)}" style="color: #14b8a6; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>

@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
 <p style="color: #334155; margin: 8px 0 0;">לקוח חדש בוחר עסק לפי ההמלצות של לקוחות מרוצים. ככל שתאסוף יותר המלצות — כך תעלה לטופ 6 ותגיע לעיני יותר לקוחות. בקש מכל לקוח מרוצה המלצה קצרה, והיא תתפרסם בדף העסק שלך לעיני כל הגולשים.</p>
 </div>
 <div style="text-align: center; margin: 30px 0;">
-<a href="${origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">בקשת המלצה מלקוחות</a>
+<a href="${origin}/my-business/${encodeURIComponent(business.id)}/send" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">בקשת המלצה מלקוחות</a>
 </div>
 <p>בהצלחה,<br>צוות פרסום המונים</p>
 </div>

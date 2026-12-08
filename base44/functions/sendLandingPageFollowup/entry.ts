@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
 <p style="color: #334155; margin: 8px 0 0;">כעת תוכל לערוך את דף העסק כ<strong>דף נחיתה מעוצב</strong> — עם <strong>תבניות מוכנות</strong> או מהתחלה. אפשר גם להשתמש בו כ<strong>דף נחיתה עצמאי</strong>, ללא קשר לאתר.</p>
 </div>
 <div style="text-align: center; margin: 30px 0;">
-<a href="${origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כנס לעריכת דף הנחיתה</a>
+<a href="${origin}/my-business/${encodeURIComponent(business.id)}/landing-pages" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כנס לעריכת דף הנחיתה</a>
 </div>
 <p>בהצלחה,<br>צוות פרסום המונים</p>
 </div>

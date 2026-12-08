@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
 </div>
 <p style="font-size: 18px; font-weight: 800; color: #0d9488; text-align: center; margin: 6px 0 0;">יותר חשיפה = יותר לקוחות ✅</p>
 <div style="text-align: center; margin: 30px 0;">
-<a href="${origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">פרסום מבצע באיזור האישי</a>
+<a href="${origin}/my-business/${encodeURIComponent(business.id)}/promo" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">פרסום מבצע באיזור האישי</a>
 </div>
 <p>בהצלחה,<br>צוות פרסום המונים</p>
 <p style="background: #f8fafc; border-right: 4px solid #14b8a6; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר. 😊</p>
