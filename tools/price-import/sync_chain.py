@@ -4,6 +4,7 @@
   python3 sync_chain.py               the same, then replace the chain's snapshot atomically
 """
 import concurrent.futures as cf
+import datetime as dt
 import json, os, sys, time
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -153,11 +154,47 @@ def collect(source, model, kind, adder, limit=None):
     return len(files), failed
 
 
+CLOSED_AFTER_DAYS = 7   # a store whose newest price file is this much older than the chain's newest is treated as closed
+
+
+def skip_closed_stores(source):
+    """Chains keep the last files of closed branches on their sites for months (Shufersal: since July).
+    Leave out every store whose newest price file is CLOSED_AFTER_DAYS older than the chain's newest one,
+    with its promotions; it comes back by itself once it publishes again."""
+    listed = source.discover
+
+    def key(f):
+        return (str(f.get("sub") or ""), str(f.get("branch") or "").lstrip("0"))
+
+    found = []
+
+    def closed():
+        if found:
+            return found[0]
+        prices = listed("PriceFull")
+        if not prices:
+            return set()
+        newest = max(dt.datetime.fromisoformat(f["source_time"]) for f in prices)
+        limit = (newest - dt.timedelta(days=CLOSED_AFTER_DAYS)).isoformat()
+        found.append({key(f) for f in prices if f["source_time"] < limit})
+        return found[0]
+
+    def discover(kind):
+        gone = closed()
+        files = listed(kind)
+        if gone:
+            print(f"{kind}: left out {len(gone)} stores that stopped publishing over {CLOSED_AFTER_DAYS} days ago", flush=True)
+        return [f for f in files if key(f) not in gone]
+
+    source.discover = discover
+
+
 def main():
     dry = "--dry-run" in sys.argv
     limit = int(sys.argv[sys.argv.index("--max-stores") + 1]) if "--max-stores" in sys.argv else None
     chain = sys.argv[sys.argv.index("--chain") + 1] if "--chain" in sys.argv else "shufersal"
     source = chains.get(chain)
+    skip_closed_stores(source)
     if getattr(source, "NEEDS_RELAY", False) and not os.environ.get("IL_RELAY_URL"):
         relay = Gateway().call({"action": "relay_config"})          # kept in the database, not in the repo
         if relay.get("url") and relay.get("token"):
