@@ -148,6 +148,42 @@ async function buildTaxonomyPairs(base44, businesses) {
     return [...pairs].sort().map(k => { const [category, city] = k.split('\u0000'); return { category, city }; });
 }
 
+// תאריך העדכון האמיתי של כל דף /c/: תוכן הדף (CategoryCityPage) או עסק חדש שנוסף אליו — המאוחר מביניהם.
+// לא משתמשים ב-updated_date של העסק, כי הוא משתנה גם בכל צפייה.
+async function buildTaxonomyLastmods(base44, slugs, businesses) {
+    const latest = new Map();
+    const bump = (slug, date) => {
+        const t = Date.parse(date);
+        if (!Number.isNaN(t) && t > (latest.get(slug) || 0)) latest.set(slug, t);
+    };
+
+    const wanted = new Set(slugs);
+    for (const b of businesses) {
+        const cats = new Set([...(b.categories || []), b.main_category].filter(c => typeof c === 'string' && c.trim()).map(c => c.trim()));
+        for (const loc of explicitLocations(b)) {
+            for (const cat of cats) {
+                const slug = makeSlug(cat, loc);
+                if (wanted.has(slug)) bump(slug, b.created_date);
+            }
+        }
+    }
+
+    // הדף מציג את הרשומה הראשונה לפי ה-slug (ברירת המחדל: החדשה ביותר), ולכן לוקחים את אותה רשומה
+    const CHUNK = 100;
+    for (let i = 0; i < slugs.length; i += CHUNK) {
+        const records = await base44.asServiceRole.entities.CategoryCityPage.filter(
+            { slug: { $in: slugs.slice(i, i + CHUNK) } }, '-created_date', 5000
+        );
+        const seen = new Set();
+        for (const r of records || []) {
+            if (seen.has(r.slug)) continue;
+            seen.add(r.slug);
+            bump(r.slug, r.updated_date || r.created_date);
+        }
+    }
+    return latest;
+}
+
 export default async function(req) {
     if (req.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*' } });
@@ -232,10 +268,13 @@ export default async function(req) {
             }
             const businesses = await fetchAllActiveBusinesses(base44);
             const pairs = await buildTaxonomyPairs(base44, businesses);
+            const slugs = pairs.slice(0, 50000).map(({ category, city }) => makeSlug(category, city));
+            // כשל בשליפת התאריכים לא יפיל את ה-sitemap — הוא יוגש בלי lastmod
+            const lastmods = await buildTaxonomyLastmods(base44, slugs, businesses).catch(() => new Map());
             let xml = urlsetOpen();
-            pairs.slice(0, 50000).forEach(({ category, city }) => {
-                const slug = makeSlug(category, city);
-                xml += urlEntry(`${BASE_URL}/c/${encodeURIComponent(slug)}`, null, 'weekly', 0.7);
+            slugs.forEach(slug => {
+                const t = lastmods.get(slug);
+                xml += urlEntry(`${BASE_URL}/c/${encodeURIComponent(slug)}`, t ? new Date(t).toISOString() : null, 'weekly', 0.7);
             });
             xml += `\n</urlset>`;
             return new Response(xml, { headers: xmlHeaders() });
