@@ -49,7 +49,8 @@ function Feature({ children, off = false, light = false }) {
     );
 }
 
-export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false, freeWithoutEmails = false, lockedToPremium = false }) {
+// labels (optional, the new add-business flow 14.12.2026): { title, free, premium, note } — the plan buttons also send the business
+export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false, freeWithoutEmails = false, lockedToPremium = false, labels = null }) {
     const [monthlyPrice, setMonthlyPrice] = useState(29);
     const [bannerPrimaryPrice, setBannerPrimaryPrice] = useState(425);
     const [bannerSecondaryPrice, setBannerSecondaryPrice] = useState(285);
@@ -77,13 +78,14 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
         <div className="py-4" dir="rtl">
             <BannerExplainDialog open={showBannerDialog} onClose={() => setShowBannerDialog(false)} bannerPrimaryPrice={bannerPrimaryPrice} bannerSecondaryPrice={bannerSecondaryPrice} />
 
-            <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#5b7593] hover:text-[#11457a]">
+            {onBack && <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#5b7593] hover:text-[#11457a]">
                 <ArrowRight className="h-4 w-4" />
-                חזור לעריכת פרטי העסק
-            </button>
+                {labels?.back || 'חזור לעריכת פרטי העסק'}
+            </button>}
 
             <div className="mb-6 mt-2 text-center">
-                <h2 className="text-[26px] font-black leading-tight text-[#11457a] sm:text-[30px]">בחר את מסלול הפרסום שלך</h2>
+                <h2 className="text-[26px] font-black leading-tight text-[#11457a] sm:text-[30px]">{labels?.title || 'בחר את מסלול הפרסום שלך'}</h2>
+                {labels?.sub && <p className="mt-2 text-[15px] text-[#5b7593]">{labels.sub}</p>}
             </div>
 
             {/* wide, not tall (her review 24.11.2026): the premium card splits into price+perks | banners */}
@@ -144,8 +146,8 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         </button>
                     ) : (
                         <button type="button" onClick={() => onSelectPlan('community')}
-                            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[rgba(17,69,122,0.25)] text-[16px] font-bold text-[#11457a] transition-colors hover:border-[#11457a]">
-                            בחר מסלול זה
+                            className={labels?.free ? 'inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#11457a] text-[16px] font-black text-white transition-opacity hover:opacity-90' : 'inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[rgba(17,69,122,0.25)] text-[16px] font-bold text-[#11457a] transition-colors hover:border-[#11457a]'}>
+                            {labels?.free || 'בחר מסלול זה'}
                             <ArrowLeft className="h-4 w-4" />
                         </button>
                     )}
@@ -222,7 +224,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                     {premiumOn ? (
                         <button type="button" onClick={() => onSelectPlan('premium', { banner })}
                             className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#fbc403] text-[16px] font-black text-[#11457a] transition-transform hover:-translate-y-0.5">
-                            {banner === 'none' ? 'בחר מסלול זה' : `בחר מסלול זה + ${banner === 'primary' ? 'באנר ראשי' : 'באנר משני'}`}
+                            {labels?.premium ? (banner === 'none' ? labels.premium : `${labels.premium} + ${banner === 'primary' ? 'באנר ראשי' : 'באנר משני'}`) : banner === 'none' ? 'בחר מסלול זה' : `בחר מסלול זה + ${banner === 'primary' ? 'באנר ראשי' : 'באנר משני'}`}
                             <ArrowLeft className="h-4 w-4" />
                         </button>
                     ) : (
@@ -233,6 +235,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                     )}
                 </div>
             </div>
+            {labels?.note && <p className="mx-auto mt-5 max-w-[940px] text-center text-[13.5px] text-[#5b7593]">{labels.note}</p>}
         </div>
     );
 }

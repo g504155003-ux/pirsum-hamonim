@@ -1,0 +1,8 @@
+/* the detailed-description editor of the add-business form (react-quill), RTL and borderless inside our own frame */
+.v2-quill .ql-toolbar.ql-snow { border: 0; border-bottom: 1px solid rgba(17, 69, 122, 0.12); padding: 10px 12px; direction: rtl; text-align: right; }
+.v2-quill .ql-container.ql-snow { border: 0; font-family: inherit; font-size: 16px; }
+.v2-quill .ql-editor { direction: rtl; text-align: right; min-height: 120px; line-height: 1.7; color: var(--ds-ink); }
+.v2-quill .ql-editor.ql-blank::before { right: 15px; left: 15px; font-style: normal; color: var(--ds-ink-muted); text-align: right; }
+.v2-quill .ql-editor ul, .v2-quill .ql-editor ol { padding-right: 1.5em; padding-left: 0; }
+.v2-quill .ql-editor li { padding-right: 0; }
+.v2-quill .ql-editor li:not(.ql-direction-rtl)::before { margin-left: 0.3em; margin-right: -1.5em; text-align: left; }

@@ -78,11 +78,22 @@ function relativeDate(iso) {
 }
 
 // Pending (not yet approved) edits are shown only to the owner and to admins — the public sees the approved record
-// demo: null | '1' | 'offer' (see demoData.js) — sample content, nothing is read from or written to the DB for it
+// demo: null | '1' | 'offer' (see demoData.js) — sample content, nothing is read from or written to the DB for it.
+// 'fill' (the add-business previews only, her call 13.12.2026): the owner's own data, and only the sections they skipped
+// get sample content. Never used on the published page.
+const SAMPLE_LISTS = ['audience_points', 'advantages', 'process_steps'];
+function fillMissing(base) {
+  const sample = demoBusiness(base, '1');
+  const out = { ...base };
+  SAMPLE_LISTS.forEach((k) => { if (!items(base[k]).length) out[k] = sample[k]; });
+  return out;
+}
+
 export function useBusinessPage(business, viewer, demo = null) {
   const canSeePending = !!viewer && (viewer.role === 'admin' || viewer.email === business?.owner_email || viewer.email === business?.created_by);
   const b = useMemo(() => {
     const base = canSeePending ? withPendingChanges(business) : { ...business };
+    if (demo === 'fill') return fillMissing(base);
     return demo ? demoBusiness(base, demo) : base;
   }, [business, canSeePending, demo]);
   const id = business?.id;
@@ -96,7 +107,7 @@ export function useBusinessPage(business, viewer, demo = null) {
     },
   });
 
-  const demoRev = useMemo(() => (demo ? demoReviews() : null), [demo]);
+  const demoRev = useMemo(() => (demo && demo !== 'fill' ? demoReviews() : null), [demo]);
   const reviews = demoRev || reviewsData || EMPTY;
 
   // every active deal that is running now, newest first
@@ -109,7 +120,7 @@ export function useBusinessPage(business, viewer, demo = null) {
       return (all || []).filter((d) => (!d.ends_at || new Date(d.ends_at).getTime() > now) && (!d.starts_at || new Date(d.starts_at).getTime() <= now));
     },
   });
-  const demoDl = useMemo(() => (demo ? demoDeals(demo, business) : null), [demo, business]);
+  const demoDl = useMemo(() => (demo === 'fill' ? (dealsData.length ? null : demoDeals('1', business)) : demo ? demoDeals(demo, business) : null), [demo, business, dealsData]);
   const deals = demoDl || dealsData;
   // the classic page's temporary "special offer" (image or PDF with an expiry date) fills the deal slot when there's no deal
   const tempDeal = useMemo(() => {
@@ -134,7 +145,7 @@ export function useBusinessPage(business, viewer, demo = null) {
     },
   });
 
-  const demoProd = useMemo(() => (demo ? demoProducts(business) : null), [demo, business]);
+  const demoProd = useMemo(() => (demo === 'fill' ? (productsData.length ? null : demoProducts(business)) : demo ? demoProducts(business) : null), [demo, business, productsData]);
   const products = demoProd || productsData;
 
   // View counting — identical to the classic page (not in demo mode)

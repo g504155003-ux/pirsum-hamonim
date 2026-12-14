@@ -27,6 +27,7 @@ const ALLOWED_OWNER_FIELDS = new Set([
     'seo_description',
     'keywords',
     'referral_source',
+    'business_video_url',
     // דף העסק החדש (תבניות מ'חדש)
     'logo_url',
     'founded_year',
