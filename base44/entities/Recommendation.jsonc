@@ -4,62 +4,177 @@
   "properties": {
     "business_id": {
       "type": "string",
-      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05e2\u05e1\u05e7"
+      "description": "מזהה העסק",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "business_name": {
       "type": "string",
-      "description": "\u05e9\u05dd \u05d4\u05e2\u05e1\u05e7"
+      "description": "שם העסק",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "business_owner_email": {
       "type": "string",
-      "description": "\u05de\u05d9\u05d9\u05dc \u05d1\u05e2\u05dc \u05d4\u05e2\u05e1\u05e7"
+      "description": "מייל בעל העסק",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "user_email": {
       "type": "string",
-      "description": "\u05de\u05d9\u05d9\u05dc \u05d4\u05de\u05e9\u05ea\u05de\u05e9 \u05e9\u05db\u05ea\u05d1 \u05d0\u05ea \u05d4\u05d4\u05de\u05dc\u05e6\u05d4"
+      "description": "מייל המשתמש שכתב את ההמלצה",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "display_name": {
       "type": "string",
-      "description": "\u05d4\u05e9\u05dd \u05e9\u05de\u05d5\u05e6\u05d2 \u05d1\u05d4\u05de\u05dc\u05e6\u05d4"
+      "description": "השם שמוצג בהמלצה",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "rating": {
       "type": "number",
       "minimum": 1,
       "maximum": 5,
-      "description": "\u05d3\u05d9\u05e8\u05d5\u05d2 1-5 \u05db\u05d5\u05db\u05d1\u05d9\u05dd"
+      "description": "דירוג 1-5 כוכבים",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "comment": {
       "type": "string",
-      "description": "\u05ea\u05d5\u05db\u05df \u05d4\u05d4\u05de\u05dc\u05e6\u05d4"
+      "description": "תוכן ההמלצה",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "allow_messages": {
       "type": "boolean",
       "default": false,
-      "description": "\u05d4\u05d0\u05dd \u05de\u05d0\u05e4\u05e9\u05e8 \u05dc\u05e7\u05d1\u05dc \u05d4\u05d5\u05d3\u05e2\u05d5\u05ea"
+      "description": "האם מאפשר לקבל הודעות"
     },
     "business_owner_approved": {
       "type": "boolean",
       "default": false,
-      "description": "\u05d4\u05d0\u05dd \u05d1\u05e2\u05dc \u05d4\u05e2\u05e1\u05e7 \u05d0\u05d9\u05e9\u05e8 \u05d0\u05ea \u05d4\u05d4\u05de\u05dc\u05e6\u05d4"
+      "description": "האם בעל העסק אישר את ההמלצה"
     },
     "business_owner_approved_date": {
       "type": "string",
       "format": "date-time",
-      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05d0\u05d9\u05e9\u05d5\u05e8 \u05d1\u05e2\u05dc \u05d4\u05e2\u05e1\u05e7"
+      "description": "תאריך אישור בעל העסק"
     },
     "admin_approved": {
       "type": "boolean",
       "default": false,
-      "description": "\u05d4\u05d0\u05dd \u05de\u05e0\u05d4\u05dc \u05d4\u05d0\u05ea\u05e8 \u05d0\u05d9\u05e9\u05e8 \u05d0\u05ea \u05d4\u05d4\u05de\u05dc\u05e6\u05d4"
+      "description": "האם מנהל האתר אישר את ההמלצה",
+      "rls": {
+        "create": {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "admin_approved_date": {
       "type": "string",
       "format": "date-time",
-      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05d0\u05d9\u05e9\u05d5\u05e8 \u05d4\u05de\u05e0\u05d4\u05dc"
+      "description": "תאריך אישור המנהל",
+      "rls": {
+        "create": {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "description": {
       "type": "string",
-      "description": "\u05d4\u05e2\u05e8\u05d5\u05ea \u05e4\u05e0\u05d9\u05de\u05d9\u05d5\u05ea \u05e2\u05dc \u05d4\u05d4\u05de\u05dc\u05e6\u05d4 (\u05e2\u05d3 1000 \u05ea\u05d5\u05d5\u05d9\u05dd)"
+      "description": "הערות פנימיות על ההמלצה (עד 1000 תווים)"
+    },
+    "submitter_fingerprint": {
+      "type": "string",
+      "description": "טביעת הדפדפן של הממליץ — לאזהרות במסך המנהל",
+      "rls": {
+        "read": {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        "create": {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "submitter_ip": {
+      "type": "string",
+      "description": "כתובת IP של הממליץ — לאזהרות במסך המנהל",
+      "rls": {
+        "read": {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        "create": {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     }
   },
   "required": [
@@ -73,8 +188,9 @@
   ],
   "rls": {
     "create": {
-      "created_by_id": "{{user.id}}",
-      "data.user_email": "{{user.email}}"
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "read": {
       "$or": [
@@ -96,9 +212,6 @@
     },
     "update": {
       "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
         {
           "data.business_owner_email": "{{user.email}}"
         },
