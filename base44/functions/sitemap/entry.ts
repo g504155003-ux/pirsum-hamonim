@@ -270,7 +270,8 @@ export default async function(req) {
             const pairs = await buildTaxonomyPairs(base44, businesses);
             const slugs = pairs.slice(0, 50000).map(({ category, city }) => makeSlug(category, city));
             // כשל בשליפת התאריכים לא יפיל את ה-sitemap — הוא יוגש בלי lastmod
-            const lastmods = await buildTaxonomyLastmods(base44, slugs, businesses).catch(() => new Map());
+            const lastmods = await buildTaxonomyLastmods(base44, slugs, businesses).catch(e => { console.error('taxonomy lastmod failed:', e?.message || e); return new Map(); });
+            console.log('taxonomy lastmod count:', lastmods.size, 'of', slugs.length);
             let xml = urlsetOpen();
             slugs.forEach(slug => {
                 const t = lastmods.get(slug);
