@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
 // פונקציה לשמירת IP ו-fingerprint של בעל העסק
-// נקראת בעת יצירה/עדכון עסק כדי לזהות את הבעל בצפיות עתידיות
+// נקראת בעת יצירת עסק ובכניסה לאזור האישי — לזיהוי הבעל בצפיות ובהמלצות
 
 Deno.serve(async (req) => {
     try {
