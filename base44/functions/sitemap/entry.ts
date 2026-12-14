@@ -149,7 +149,7 @@ async function buildTaxonomyPairs(base44, businesses) {
 }
 
 // תאריך העדכון האמיתי של כל דף /c/: תוכן הדף (CategoryCityPage) או עסק חדש שנוסף אליו — המאוחר מביניהם.
-// לא משתמשים ב-updated_date של העסק, כי הוא משתנה גם בכל צפייה.
+// לא משתמשים ב-updated_date (לא של העסק ולא של הדף): כל צפייה בעסק משנה אותו ומפעילה אוטומציה שמעדכנת גם את הדף.
 async function buildTaxonomyLastmods(base44, slugs, businesses) {
     const latest = new Map();
     const bump = (slug, date) => {
@@ -178,7 +178,7 @@ async function buildTaxonomyLastmods(base44, slugs, businesses) {
         for (const r of records || []) {
             if (seen.has(r.slug)) continue;
             seen.add(r.slug);
-            bump(r.slug, r.updated_date || r.created_date);
+            bump(r.slug, r.created_date);
         }
     }
     return latest;
