@@ -1,3 +1,4 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
@@ -111,7 +112,7 @@ export default function SearchPage() {
 
     const { data: allRecs = [] } = useQuery({
         queryKey: ['approvedRecommendationsSearch'],
-        queryFn: () => base44.entities.Recommendation.filter({ admin_approved: true }),
+        queryFn: () => getPublicRecommendations(),
         staleTime: 1000 * 60 * 5,
     });
 

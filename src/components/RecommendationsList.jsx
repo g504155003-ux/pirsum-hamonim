@@ -1,3 +1,4 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,6 +22,17 @@ export default function RecommendationsList({ businessId, businessName, business
         checkUser();
     }, [businessId, business]);
 
+    // ההמלצה של המשתמש המחובר (גם אם עדיין ממתינה לאישור)
+    useEffect(() => {
+        if (!user?.email) {
+            setUserRecommendation(null);
+            return;
+        }
+        base44.entities.Recommendation.filter({ business_id: businessId, user_email: user.email })
+            .then((mine) => setUserRecommendation(mine?.[0] || null))
+            .catch(() => {});
+    }, [user?.email, businessId, recommendations]);
+
     const checkUser = async () => {
         try {
             const currentUser = await base44.auth.me();
@@ -40,21 +52,8 @@ export default function RecommendationsList({ businessId, businessName, business
     const loadRecommendations = async () => {
         setIsLoading(true);
         try {
-            const allRecs = await base44.entities.Recommendation.filter({ business_id: businessId }, '-created_date');
-            // הצג רק המלצות מאושרות
-            const approvedRecs = (allRecs || []).filter(r => r.business_owner_approved && r.admin_approved);
-            setRecommendations(approvedRecs);
-            
-            if (user) {
-                const userRec = allRecs?.find(r => r.user_email === user.email);
-                setUserRecommendation(userRec || null);
-                
-                // בדיקה אם המשתמש הוא בעל העסק - לפי owner_email (אם הוזן ע"י מנהל), אחרת created_by
-                const ownerEmail = business?.owner_email || business?.created_by;
-                if (business && user.email === ownerEmail) {
-                    setIsBusinessOwner(true);
-                }
-            }
+            // רק המלצות שאושרו ע"י בעל העסק והמנהל
+            setRecommendations(await getPublicRecommendations({ business_id: businessId, both_approved: true }));
         } catch (error) {
             console.error('Failed to load recommendations:', error);
         } finally {
@@ -233,11 +232,11 @@ export default function RecommendationsList({ businessId, businessName, business
                                                 onClick={() => {
                                                     if (!user) {
                                                         base44.auth.redirectToLogin(window.location.href);
-                                                    } else if (user.email !== rec.user_email) {
+                                                    } else if (!rec.is_mine) {
                                                         setSelectedRecommendation(rec);
                                                     }
                                                 }}
-                                                disabled={user && user.email === rec.user_email}
+                                                disabled={!!rec.is_mine}
                                                 className="text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg group/btn"
                                             >
                                                 <MessageCircle className="w-4 h-4 ml-2 transition-transform group-hover/btn:scale-110" />
@@ -255,7 +254,6 @@ export default function RecommendationsList({ businessId, businessName, business
             {selectedRecommendation && (
                 <SendMessageToRecommender
                     recommendation={selectedRecommendation}
-                    user={user}
                     onClose={() => setSelectedRecommendation(null)}
                 />
             )}

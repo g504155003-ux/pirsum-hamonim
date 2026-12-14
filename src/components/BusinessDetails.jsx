@@ -1,3 +1,4 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import BusinessForm from './BusinessForm';
@@ -296,10 +297,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
 
     useEffect(() => {
         if (!business?.id) return;
-        base44.entities.Recommendation.filter({
-            business_id: business.id,
-            admin_approved: true
-        }).then(setApprovedReviews).catch(() => {});
+        getPublicRecommendations({ business_id: business.id }).then(setApprovedReviews).catch(() => {});
     }, [business?.id]);
 
     useEffect(() => {

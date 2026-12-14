@@ -1,3 +1,4 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -43,11 +44,7 @@ export default function HomePage() {
         queryKey: ['homeRecentReviews'],
         queryFn: async () => {
             try {
-                const res = await base44.entities.Recommendation.filter(
-                    { admin_approved: true },
-                    { sort: '-created_date', limit: 3, fields: ['id', 'business_id', 'business_name', 'display_name', 'rating', 'comment', 'created_date'] }
-                );
-                return Array.isArray(res) ? res : (res?.items ?? []);
+                return await getPublicRecommendations({ limit: 3 });
             } catch {
                 return [];
             }

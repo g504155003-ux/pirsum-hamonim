@@ -1,3 +1,4 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
@@ -123,7 +124,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     Promise.all([
     base44.entities.LandingPage.filter({ id: landingPageIdForEmail }),
     business?.id ?
-    base44.entities.Recommendation.filter({ business_id: business.id, admin_approved: true }).catch(() => []) :
+    getPublicRecommendations({ business_id: business.id }).catch(() => []) :
     Promise.resolve([])]
     ).
     then(([[page], recommendations]) => {
