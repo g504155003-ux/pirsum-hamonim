@@ -1,8 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { ownershipReason } from '../../shared/businessOwnership.ts';
 
-// בודקת אם המשתמש הנוכחי הוא בעל העסק
-// בדיקה 1: email (אם מחובר)
-// בדיקה 2: fingerprint (גם אם לא מחובר)
+// בודקת אם המשתמש הנוכחי הוא בעל העסק — לפי מייל/יוצר (אם מחובר) או לפי fingerprint
 
 Deno.serve(async (req) => {
     try {
@@ -19,27 +18,15 @@ Deno.serve(async (req) => {
             return Response.json({ isOwner: false });
         }
 
-        // בדיקה 1: email (רק אם המשתמש מחובר)
+        let user = null;
         try {
-            const user = await base44.auth.me();
-            if (user) {
-                const isOwnerByEmail =
-                    user.email === business.owner_email ||
-                    user.email === business.created_by;
-                if (isOwnerByEmail) {
-                    return Response.json({ isOwner: true, reason: 'email' });
-                }
-            }
+            user = await base44.auth.me();
         } catch (_) {
-            // לא מחובר — ממשיכים לבדיקה הבאה
+            // לא מחובר — נבדק רק fingerprint
         }
 
-        // בדיקה 2: fingerprint
-        if (fingerprint && (business.owner_fingerprints || []).includes(fingerprint)) {
-            return Response.json({ isOwner: true, reason: 'fingerprint' });
-        }
-
-        return Response.json({ isOwner: false });
+        const reason = ownershipReason(business, user, fingerprint);
+        return Response.json(reason ? { isOwner: true, reason } : { isOwner: false });
     } catch (error) {
         return Response.json({ error: error.message }, { status: 500 });
     }

@@ -1,3 +1,4 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { differenceInDays } from 'date-fns';
@@ -41,7 +42,7 @@ export function useHomeData() {
 
     const { data: allRecommendations = [] } = useQuery({
         queryKey: ['approvedRecommendations'],
-        queryFn: () => base44.entities.Recommendation.filter({ admin_approved: true, business_owner_approved: true }),
+        queryFn: () => getPublicRecommendations({ both_approved: true }),
         staleTime: 1000 * 60 * 10,
         placeholderData: [],
     });

@@ -540,19 +540,21 @@ function PriceArt() {
           <span className="h-2 w-2 rounded-full bg-white/40" /><span className="h-2 w-2 rounded-full bg-white/40" /><span className="h-2 w-2 rounded-full bg-white/40" />
           <span className="ms-auto text-[10px] font-bold text-white">חלב 3% · 1 ליטר</span>
         </div>
-        <div className="flex flex-col gap-1.5 p-3">
-          {rows.map(([chain, price], i) => {
-            const cheap = i === rows.length - 1;
-            return (
-              <div key={chain} className={cn('flex items-center justify-between rounded-[8px] px-2.5 py-1.5', cheap ? 'bg-[rgba(79,191,38,0.16)]' : 'bg-[rgba(17,69,122,0.06)]')}>
-                <span className="text-[10px] font-bold text-[var(--ds-blue)]">{chain}</span>
-                <span className={cn('text-[11px] font-black', cheap ? 'text-[var(--ds-green)]' : 'text-[var(--ds-blue)]')}>₪{price}</span>
+        <div className="p-3">
+          <div className="mb-1.5 flex items-center justify-between px-2.5 text-[9px] font-bold text-[var(--ds-ink-muted)]">
+            <span className="whitespace-nowrap">רשת</span>
+            <span className="whitespace-nowrap">מחיר</span>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            {rows.map(([chain, price]) => (
+              <div key={chain} className="flex items-center justify-between gap-2 rounded-[8px] bg-[rgba(17,69,122,0.06)] px-2.5 py-1.5">
+                <span className="whitespace-nowrap text-[10px] font-bold text-[var(--ds-blue)]">{chain}</span>
+                <span className="whitespace-nowrap text-[11px] font-black text-[var(--ds-blue)]">₪{price}</span>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
-      <span className="absolute -left-2 top-2 rotate-[-8deg] rounded-full bg-[var(--ds-yellow)] px-2.5 py-1 text-[10px] font-bold text-[var(--ds-blue)] shadow-md">הכי זול ✓</span>
     </div>
   );
 }
@@ -561,7 +563,7 @@ const TOOLS = [
   { label: 'מעצב המיילים', text: 'עיצוב ושליחת מיילים שיווקיים ישירות מה-Gmail שלכם', to: '/EmailDesignerHome', icon: Mail, art: MailArt },
   { label: 'דף נחיתה לעסק', text: 'בונים דף נחיתה מעוצב לעסק בכמה דקות', to: '/Dashboard', icon: LayoutTemplate, art: LandingArt },
   { label: 'תזכורות יומן לטלפון הכשר', text: 'אירועי יומן גוגל מגיעים כצינתוק לטלפון', to: '/TzintukCalendar', icon: BellRing, art: CalendarArt },
-  { label: 'השוואת מחירי רשתות המזון', text: 'משווים מחירי מוצרים בין רשתות המזון ורואים איפה משתלם לקנות', to: '/PriceComparison', icon: ShoppingCart, art: PriceArt },
+  { label: 'השוואת מחירי רשתות המזון', text: 'משווים מחירי מוצרים בין רשתות המזון ורואים איפה משתלם לקנות', to: '/PriceComparison', icon: ShoppingCart, art: PriceArt, cta: 'מעבר להשוואה' },
 ];
 
 export function ToolsBlock({ user }) {
@@ -571,7 +573,7 @@ export function ToolsBlock({ user }) {
       <Card tone="cream" className="p-6 lg:p-10">
         <SectionHead title={<>כלים <Highlight>חינמיים</Highlight> לעסקים</>} subtitle="ערך אמיתי שמחזיר בעלי עסקים לאתר — גם בלי לחפש משהו" className="mb-8" />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {TOOLS.map(({ label, text, to, icon: Icon, art: Art }) => (
+          {TOOLS.map(({ label, text, to, icon: Icon, art: Art, cta }) => (
             <Link key={label} to={to} className="group">
               <Card tone="soft" className="flex h-full flex-col overflow-hidden transition-colors group-hover:bg-[#e3ebf5]">
                 <div aria-hidden className="h-[170px] overflow-hidden bg-[rgba(251,196,3,0.16)]">
@@ -580,7 +582,7 @@ export function ToolsBlock({ user }) {
                 <div className="flex flex-1 flex-col items-start gap-3 p-6">
                 <h3 className="ds-h4 flex items-center gap-2"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--ds-r-sm)] bg-[var(--ds-yellow)] text-[var(--ds-blue)]"><Icon className="h-4 w-4" /></span>{label}</h3>
                 <p className="ds-sm text-[var(--ds-ink-neutral)]">{text}</p>
-                <span className="ds-sm mt-auto font-bold">לכלי החינמי ←</span>
+                <span className="ds-sm mt-auto font-bold">{cta || 'לכלי החינמי ←'}</span>
                 </div>
               </Card>
             </Link>

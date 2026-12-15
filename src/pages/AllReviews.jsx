@@ -1,9 +1,9 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Star, Quote, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { base44 } from '@/api/base44Client';
 
 const ReviewCard = ({ review, delay }) => {
     const navigate = useNavigate();
@@ -58,7 +58,7 @@ export default function AllReviews() {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        base44.entities.Recommendation.filter({ admin_approved: true }, '-created_date', 200)
+        getPublicRecommendations({ limit: 200 })
             .then(setReviews)
             .finally(() => setIsLoading(false));
     }, []);

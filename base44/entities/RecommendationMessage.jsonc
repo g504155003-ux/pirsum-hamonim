@@ -8,6 +8,20 @@
     },
     "recipient_email": {
       "type": "string",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "data.recipient_email": "{{user.email}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      },
       "description": "\u05de\u05d9\u05d9\u05dc \u05de\u05e7\u05d1\u05dc \u05d4\u05d4\u05d5\u05d3\u05e2\u05d4 (\u05d4\u05de\u05de\u05dc\u05d9\u05e5)"
     },
     "sender_name": {
@@ -70,8 +84,9 @@
   ],
   "rls": {
     "create": {
-      "created_by_id": "{{user.id}}",
-      "data.sender_email": "{{user.email}}"
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "read": {
       "$or": [
