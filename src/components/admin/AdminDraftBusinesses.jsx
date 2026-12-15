@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Mail, Trash2, Loader2, CheckCircle2, Eye, Check } from 'lucide-react';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { base44 } from '@/api/base44Client';
-import { createPageUrl } from '@/utils';
 import { getBusinessOwnerEmail } from '@/lib/businessSubscriptionUtils';
 import { buildBusinessApprovalEmail } from '@/lib/businessApprovalEmail';
 import {
