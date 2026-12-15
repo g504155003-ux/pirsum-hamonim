@@ -116,6 +116,26 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
   const [lastSaved, setLastSaved] = useState(null);
   const [activeTab, setActiveTab] = useState("general");
 
+  // קישור ישיר ממייל: ?field=... פותח את הלשונית המתאימה וגולל לשדה החסר
+  useEffect(() => {
+    const target = {
+      description: ['general', '#description'],
+      detailed_description: ['general', '.ql-container'],
+      images: ['media', '#business-images-upload'],
+      phone: ['contact', '[placeholder="050-1234567"]']
+    }[new URLSearchParams(window.location.search).get('field')];
+    if (!target) return;
+    const [tab, selector] = target;
+    setActiveTab(tab);
+    const timer = setTimeout(() => {
+      const el = document.querySelector(selector);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus?.({ preventScroll: true });
+    }, 700);
+    return () => clearTimeout(timer);
+  }, []);
+
   const [showPendingApprovalDialog, setShowPendingApprovalDialog] = useState(false);
   const [savedBusinessData, setSavedBusinessData] = useState(null);
 
@@ -1239,7 +1259,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 </div>);
 
                       })}
-                                        <Label className="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+                                        <Label id="business-images-upload" className="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
                                             <Upload className="w-8 h-8 text-slate-400 mb-2" />
                                             <span className="text-sm text-slate-500">{isUploading ? 'מעלה...' : 'הוסף תמונה'}</span>
                                             <Input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={isUploading} />
