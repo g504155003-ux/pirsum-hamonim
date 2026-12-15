@@ -3,7 +3,7 @@ import { categoryIconFor } from '@/lib/categoryIcons';
 import BusinessLikeButton from '@/components/BusinessLikeButton';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, MapPin, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, X, Heart } from 'lucide-react';
+import { Search, MapPin, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, ShoppingCart, X, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -531,10 +531,37 @@ function CalendarArt() {
   );
 }
 
+function PriceArt() {
+  const rows = [['שופרסל', '12.90'], ['רמי לוי', '9.90'], ['אושר עד', '8.50']];
+  return (
+    <div className="relative mx-auto h-full w-[80%] max-w-[260px] pt-5">
+      <div className="h-full overflow-hidden rounded-t-[14px] bg-white shadow-[0_10px_28px_rgba(17,69,122,0.18)]">
+        <div className="flex items-center gap-1.5 bg-[var(--ds-blue)] px-3 py-2">
+          <span className="h-2 w-2 rounded-full bg-white/40" /><span className="h-2 w-2 rounded-full bg-white/40" /><span className="h-2 w-2 rounded-full bg-white/40" />
+          <span className="ms-auto text-[10px] font-bold text-white">חלב 3% · 1 ליטר</span>
+        </div>
+        <div className="flex flex-col gap-1.5 p-3">
+          {rows.map(([chain, price], i) => {
+            const cheap = i === rows.length - 1;
+            return (
+              <div key={chain} className={cn('flex items-center justify-between rounded-[8px] px-2.5 py-1.5', cheap ? 'bg-[rgba(79,191,38,0.16)]' : 'bg-[rgba(17,69,122,0.06)]')}>
+                <span className="text-[10px] font-bold text-[var(--ds-blue)]">{chain}</span>
+                <span className={cn('text-[11px] font-black', cheap ? 'text-[var(--ds-green)]' : 'text-[var(--ds-blue)]')}>₪{price}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <span className="absolute -left-2 top-2 rotate-[-8deg] rounded-full bg-[var(--ds-yellow)] px-2.5 py-1 text-[10px] font-bold text-[var(--ds-blue)] shadow-md">הכי זול ✓</span>
+    </div>
+  );
+}
+
 const TOOLS = [
   { label: 'מעצב המיילים', text: 'עיצוב ושליחת מיילים שיווקיים ישירות מה-Gmail שלכם', to: '/EmailDesignerHome', icon: Mail, art: MailArt },
   { label: 'דף נחיתה לעסק', text: 'בונים דף נחיתה מעוצב לעסק בכמה דקות', to: '/Dashboard', icon: LayoutTemplate, art: LandingArt },
   { label: 'תזכורות יומן לטלפון הכשר', text: 'אירועי יומן גוגל מגיעים כצינתוק לטלפון', to: '/TzintukCalendar', icon: BellRing, art: CalendarArt },
+  { label: 'השוואת מחירי רשתות המזון', text: 'משווים מחירי מוצרים בין רשתות המזון ורואים איפה משתלם לקנות', to: '/PriceComparison', icon: ShoppingCart, art: PriceArt },
 ];
 
 export function ToolsBlock({ user }) {
@@ -543,7 +570,7 @@ export function ToolsBlock({ user }) {
     <Shell>
       <Card tone="cream" className="p-6 lg:p-10">
         <SectionHead title={<>כלים <Highlight>חינמיים</Highlight> לעסקים</>} subtitle="ערך אמיתי שמחזיר בעלי עסקים לאתר — גם בלי לחפש משהו" className="mb-8" />
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {TOOLS.map(({ label, text, to, icon: Icon, art: Art }) => (
             <Link key={label} to={to} className="group">
               <Card tone="soft" className="flex h-full flex-col overflow-hidden transition-colors group-hover:bg-[#e3ebf5]">
