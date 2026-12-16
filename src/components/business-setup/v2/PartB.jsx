@@ -347,7 +347,7 @@ function Done({ kind, template, pageUrl, rows, onPreview, onDesign, onEdit, onFi
       <div className="mt-8 w-full overflow-hidden rounded-[20px] border border-[rgba(17,69,122,0.12)] bg-white text-start shadow-[0_10px_30px_rgba(17,69,122,0.1)]">
         <LiveThumb url={pageUrl} template={template.id} />
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 p-5">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
             <b className="flex items-center gap-2 text-[17px] text-[var(--ds-blue)]"><LayoutTemplate className="h-5 w-5" />{template.name}</b>
             <p className="mt-1 text-[13px] text-[var(--ds-ink-muted)]">{summary}</p>
           </div>
