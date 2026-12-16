@@ -7,10 +7,13 @@ export const regionLabel = (r) => (r === 'ארצי' ? 'כל הארץ' : r);
 
 // business kind (part A step 2). Stored in the existing `business_type` field: store → products, office/field → service
 // (the page kind follows it, her call 13.12.2026). Office vs field is told apart by the address.
+// remote (her call 16.12.2026) has no address and no service area: it is saved as 'ארצי', which is how the site already marks
+// online / nationwide service (search, filters, the home page's online tab).
 export const KINDS = [
   { id: 'store', title: 'חנות', sub: 'מוכרים מוצרים' },
   { id: 'office', title: 'משרד / קליניקה', sub: 'לקוחות מגיעים אליי' },
   { id: 'field', title: 'מגיעים ללקוח', sub: 'שירות בשטח' },
+  { id: 'remote', title: 'שירות מרחוק', sub: 'אונליין, בטלפון או בזום' },
 ];
 export const kindToType = (k) => (k === 'store' ? 'products' : k ? 'service' : null);
 
@@ -51,7 +54,7 @@ export function fromBusiness(b, kept = {}) {
     city: addr.city,
     street: addr.street,
     number: addr.number,
-    extra: kept.extra ?? (kind !== 'field' && areas.length > 0), // store: ships too · office: home visits too
+    extra: kept.extra ?? ((kind === 'store' || kind === 'office') && areas.length > 0), // store: ships too · office: home visits too
     areas,
     communities: b?.communities || [],
     logo_url: b?.logo_url || '',
@@ -66,7 +69,7 @@ export function fromBusiness(b, kept = {}) {
 
 export function toPayload(f) {
   const hasAddress = f.kind === 'store' || f.kind === 'office';
-  const areas = hasAddress && !f.extra ? [] : f.areas;
+  const areas = f.kind === 'remote' ? ['ארצי'] : hasAddress && !f.extra ? [] : f.areas;
   const locations = [...new Set([...(hasAddress && f.city ? [f.city] : []), ...areas])];
   const street = (f.street || '').trim();
   return {
@@ -123,7 +126,7 @@ export function step2Rows(f, opt = {}) {
   ];
   if (f.kind === 'field') {
     rows.push(row('areas', 'אזורי שירות', f.areas.length > 0, f.areas.map(regionLabel).join(', '), { ...opt, target: 'f-areas' }));
-  } else {
+  } else if (f.kind !== 'remote') {
     rows.push(row('city', 'עיר', !!f.city, f.city, { ...opt, target: 'f-city' }));
     rows.push(row('street', 'רחוב ומספר', !!f.street?.trim(), `${f.street || ''} ${f.number || ''}`.trim(), { ...opt, target: 'f-street' }));
   }

@@ -4,11 +4,13 @@ import { Chip } from '@/components/ds';
 
 // Multi-pick chips + a typing line for anything that isn't on the list.
 // Typed values become chips like the rest (and are removable); the caller decides whether they join the shared list.
-export default function TagPicker({ options, value, onChange, addPlaceholder = 'לא ברשימה? הקלידו והוסיפו' }) {
+// allLabel: adds a first chip that picks the whole list, and clears it when everything is already picked (typed values stay).
+export default function TagPicker({ options, value, onChange, addPlaceholder = 'לא ברשימה? הקלידו והוסיפו', allLabel }) {
   const [text, setText] = useState('');
   const list = value || [];
   const extras = list.filter((v) => !options.includes(v)); // typed values, shown after the list
   const toggle = (v) => onChange(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const allOn = options.length > 0 && options.every((o) => list.includes(o));
   const add = () => {
     const v = text.trim().replace(/\s+/g, ' ');
     if (v && !list.includes(v)) onChange([...list, v]);
@@ -18,6 +20,11 @@ export default function TagPicker({ options, value, onChange, addPlaceholder = '
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
+        {allLabel && (
+          <Chip className="gap-1.5" active={allOn} onClick={() => onChange(allOn ? extras : [...options, ...extras])}>
+            {allOn && <Check className="h-3.5 w-3.5" />}{allLabel}
+          </Chip>
+        )}
         {options.map((o) => (
           <Chip key={o} className="gap-1.5" active={list.includes(o)} onClick={() => toggle(o)}>
             {list.includes(o) && <Check className="h-3.5 w-3.5" />}{o}

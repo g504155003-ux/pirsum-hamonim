@@ -11,7 +11,6 @@ import { createBusinessUrl } from '@/components/business/businessSlug';
 // → email verification (only if not verified) → "הידד" with the landing-page offer.
 
 export function Shell({ line, done = true, onExit, exitLabel = 'שמירה כטיוטה ויציאה', children, wide }) {
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
   return (
     <div dir="rtl" className="ds-root">
       <div className="flex items-center justify-end px-1 pb-3">
@@ -38,7 +37,7 @@ export function DealStep({ business, onNext, onSkip, onBack, onExit }) {
         </div>
       </div>
       <DealsEditor business={business} />
-      <NavRow onNext={onNext} nextLabel="המשך לבחירת מסלול" onBack={onBack}
+      <NavRow onNext={onNext} nextLabel="המשך לבחירת מסלול ופרסום הדף" onBack={onBack}
         secondary={<button type="button" onClick={onSkip} className="text-[15px] font-semibold text-[var(--ds-blue)] underline underline-offset-4">דילוג · אין לי מבצע כרגע</button>} />
     </Shell>
   );

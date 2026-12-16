@@ -46,7 +46,7 @@ function useScrollPast(enabled) {
 }
 
 // title, buttons and banners shown at the top of every personal area page
-export default function AreaHeader({ inWizard = false, onAddBusiness, onAddAi, scrollPast = false, className = '' }) {
+export default function AreaHeader({ inWizard = false, onAddBusiness, onAddAi, scrollPast = false, className = '', aside = null }) {
   const navigate = useNavigate();
   const ref = useScrollPast(scrollPast);
   const { data: user } = useQuery({ queryKey: ['currentUser'], queryFn: () => base44.auth.me(), retry: false, staleTime: 60000 });
@@ -81,6 +81,8 @@ export default function AreaHeader({ inWizard = false, onAddBusiness, onAddAi, s
                                 <p className="text-lg text-slate-500 font-medium">ניהול העסקים והפרסומים שלך</p>
                             </div>
                         </div>
+
+                        {aside}
 
                         {/* Add business buttons */}
                         {!inWizard && (businesses.length > 0 || draftBusiness) && (

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import './v2.css';
-import { Check, ChevronLeft, Eye, FileText, Hand, Image as ImageIcon, Loader2, MapPin, MessageCircle,
+import { Check, ChevronLeft, Eye, FileText, Hand, Image as ImageIcon, Loader2, MapPin, MessageCircle, Monitor,
   Phone, Plus, Repeat, Route, Search, Sparkles, Store, Tag, Trash2, Truck, Upload, Users, Video, X, Briefcase, AlignRight, Contact,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -12,10 +12,9 @@ import { cn } from '@/lib/utils';
 import { useCommunities } from '@/lib/communities';
 import { topicCoverFor, isTopicCover } from '@/lib/topicCovers';
 import TagPicker from '@/components/ds/TagPicker';
-import StreetAutocomplete from '@/components/StreetAutocomplete';
 import BusinessCard from '@/components/BusinessCard';
 import {
-  Stepper, Frame, ScreenHead, Section, FloatInput, Strip, NavRow, Checklist, ChecklistBar, ChoiceChip, CityPick, jumpTo,
+  Stepper, Frame, ScreenHead, Section, FloatInput, Strip, NavRow, Checklist, ChecklistBar, ChoiceChip, CityPick, StreetPick, jumpTo,
 } from './kit';
 import {
   KINDS, REGIONS, REFERRALS, SHORT_MAX, regionLabel, words, step1Rows, step2Rows, step3Rows, allDone, toPayload,
@@ -72,9 +71,8 @@ export default function PartA({ form, setForm, step, setStep, consent, setConsen
     base44.entities.SuperCategory.list('order', 100).then((s) => setSupers(s || [])).catch(() => setSupers([]));
   }, []);
 
-  // one screen per step: scroll to the top and focus the heading (her note 19)
+  // one screen per step: focus the heading (her note 19). The wizard scrolls to the form.
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     setError(''); setBarOpen(false);
     setTimeout(() => headRef.current?.focus({ preventScroll: true }), 300);
   }, [step]);
@@ -257,6 +255,7 @@ function Step2({ form, set, setForm, tried, supers, headRef }) {
   const tags = form.categories.filter((c) => !subNames.includes(c));
 
   const pickMain = (s) => {
+    if (s.name === form.main_category) { setPhase('sub'); setQ(''); return; } // same choice again: keep the sub-categories
     setForm((f) => ({ ...f, main_category: s.name, sub_category: '', categories: f.categories.filter((c) => !(sc?.sub_categories || []).some((x) => x.name === c)) }));
     setPhase('sub'); setQ('');
   };
@@ -266,7 +265,7 @@ function Step2({ form, set, setForm, tried, supers, headRef }) {
     const remaining = cats.filter((c) => subNames.includes(c));
     return { ...f, categories: cats, sub_category: on ? (f.sub_category === name ? remaining[0] || '' : f.sub_category) : (f.sub_category || name) };
   });
-  const setKind = (k) => setForm((f) => ({ ...f, kind: k, extra: k === 'field' ? true : f.kind === k ? f.extra : false }));
+  const setKind = (k) => set('kind')(k); // what was filled for another kind stays in the form; toPayload saves only what fits the kind
   const toggleArea = (a) => setForm((f) => {
     if (a === 'ארצי') return { ...f, areas: f.areas.includes('ארצי') ? [] : ['ארצי'] };
     const has = f.areas.includes(a);
@@ -350,10 +349,10 @@ function Step2({ form, set, setForm, tried, supers, headRef }) {
       </Section>
 
       <Section icon={MapPin} title="איך ואיפה לקוחות מקבלים את השירות" sub="בחרו את הסוג, והשדות שמתחת יתאימו את עצמם.">
-        <div id="f-kind" className="grid gap-2 sm:grid-cols-3">
+        <div id="f-kind" className="grid gap-2 sm:grid-cols-2">
           {KINDS.map((k) => {
             const on = form.kind === k.id;
-            const Icon = k.id === 'store' ? Store : k.id === 'office' ? Briefcase : Truck;
+            const Icon = k.id === 'store' ? Store : k.id === 'office' ? Briefcase : k.id === 'field' ? Truck : Monitor;
             return (
               <button key={k.id} type="button" aria-pressed={on} onClick={() => setKind(k.id)}
                 className={cn('flex items-center gap-3 rounded-[14px] border-2 px-3.5 py-3 text-start transition-colors',
@@ -369,18 +368,15 @@ function Step2({ form, set, setForm, tried, supers, headRef }) {
         {(form.kind === 'store' || form.kind === 'office') && (
           <>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div id="f-city"><CityPick value={form.city} onChange={(c) => setForm((f) => ({ ...f, city: c, street: c === f.city ? f.street : '', number: c === f.city ? f.number : '' }))} invalid={tried && !form.city} /></div>
+              <div id="f-city"><CityPick value={form.city} onChange={set('city')} invalid={tried && !form.city} /></div>
               <div id="f-street" className="flex gap-2">
-                <div className={cn('relative min-w-0 flex-1 rounded-[12px] border bg-white px-2 pt-1 [&_input]:h-[44px] [&_input]:border-0 [&_input]:text-[16px] [&_input]:shadow-none [&_input]:focus-visible:ring-0', tried && !form.street?.trim() ? 'border-[#f08a3c]' : 'border-[rgba(17,69,122,0.2)]')}>
-                  <span className="absolute -top-2.5 right-3 z-[1] bg-white px-1 text-[12px] text-[var(--ds-ink-muted)]">רחוב</span>
-                  <StreetAutocomplete cityName={form.city} value={form.street} onChange={set('street')} placeholder={form.city ? 'שם הרחוב' : 'קודם בוחרים עיר'} />
-                </div>
+                <div className="min-w-0 flex-1"><StreetPick city={form.city} value={form.street} onChange={set('street')} invalid={tried && !form.street?.trim()} /></div>
                 <FloatInput className="w-[92px]" label="מספר" value={form.number} onChange={set('number')} maxLength={8} inputMode="numeric" />
               </div>
             </div>
             <div className="flex flex-col gap-3 rounded-[14px] border border-[rgba(17,69,122,0.15)] bg-white px-4 py-3">
               <label className="flex cursor-pointer items-center gap-3">
-                <input type="checkbox" checked={!!form.extra} onChange={(e) => setForm((f) => ({ ...f, extra: e.target.checked, areas: e.target.checked ? f.areas : [] }))} className="h-5 w-5 accent-[var(--ds-blue)]" />
+                <input type="checkbox" checked={!!form.extra} onChange={(e) => set('extra')(e.target.checked)} className="h-5 w-5 accent-[var(--ds-blue)]" />
                 {form.kind === 'store' ? <Truck className="h-5 w-5 text-[var(--ds-blue)]" /> : <Route className="h-5 w-5 text-[var(--ds-blue)]" />}
                 <b className="text-[15px] text-[var(--ds-blue)]">{form.kind === 'store' ? 'שולחים גם משלוחים' : 'מגיעים גם ללקוחות (ביקורי בית)'}</b>
                 <span className="text-[13px] text-[var(--ds-ink-muted)]">לא חובה</span>
@@ -397,6 +393,9 @@ function Step2({ form, set, setForm, tried, supers, headRef }) {
             {tried && !form.areas.length && <p className="text-[13px] font-bold text-[#c2570c]">בחרו לפחות אזור אחד</p>}
           </div>
         )}
+        {form.kind === 'remote' && (
+          <Strip tone="green" icon={Check} title="אין כאן מה למלא">השירות ניתן מרחוק, ולכן לא צריך כתובת או אזור שירות. העסק יופיע לגולשים מכל הארץ.</Strip>
+        )}
       </Section>
 
       <Section icon={Plus} title="אפשר להוסיף עכשיו או אחר כך" sub="לא חובה">
@@ -405,7 +404,7 @@ function Step2({ form, set, setForm, tried, supers, headRef }) {
             onChange={(next) => setForm((f) => ({ ...f, categories: [...f.categories.filter((c) => subNames.includes(c)), ...next] }))} />
         </Collapsible>
         <Collapsible open={openComm} setOpen={setOpenComm} icon={Users} title="קהילות" sub='כדי שגולשים יגלו אתכם בסינון לפי קהילה וב"מה חדש"'>
-          <TagPicker options={communityOptions} value={form.communities} onChange={set('communities')} addPlaceholder="קהילה שלא ברשימה? הקלידו והוסיפו" />
+          <TagPicker options={communityOptions} value={form.communities} onChange={set('communities')} allLabel="הכל" addPlaceholder="קהילה שלא ברשימה? הקלידו והוסיפו" />
         </Collapsible>
       </Section>
     </>
@@ -535,7 +534,12 @@ function Step3({ form, set, setForm, tried, consent, setConsent, draftId, headRe
                 </label>
               )}
             </div>
-            <p className="mt-1.5 text-[12px] text-[var(--ds-ink-muted)]">גוררים לכאן או לוחצים · עד {MAX_PAGE_IMAGES} תמונות · לא חובה{!own.length ? ' · בלי תמונות הכרטיס מציג תמונת נושא של התחום' : ''}</p>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--ds-ink-subtle)]">
+              <b className="block text-[var(--ds-blue)]">גודל מומלץ (בפיקסלים)</b>
+              <span className="block">תמונה ראשית: 1600×1000, לרוחב</span>
+              <span className="block">שאר התמונות: 1240×1754, לאורך (A4)</span>
+            </p>
+            <p className="mt-1 text-[12px] text-[var(--ds-ink-muted)]">גוררים לכאן או לוחצים · עד {MAX_PAGE_IMAGES} תמונות · לא חובה{!own.length ? ' · בלי תמונות הכרטיס מציג תמונת נושא של התחום' : ''}</p>
           </div>
         </div>
         <p className="text-[12.5px] leading-relaxed text-[var(--ds-ink-subtle)]">האתר משרת את הקהילה החרדית, ולכן <b className="text-[var(--ds-blue)]">אין להעלות תמונות שמופיעות בהן נשים או ילדות מעל גיל 3</b>. תמונות כאלה יוסרו מהדף.</p>

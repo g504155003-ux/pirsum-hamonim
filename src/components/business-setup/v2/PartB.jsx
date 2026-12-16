@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { Field, Text, Area, ItemsEditor, ImageUpload } from '@/components/page-editor/fields';
 import { ProductsEditor } from '@/components/page-editor/RecordsEditors';
-import { Stepper, Frame, ScreenHead, Section, Strip, NavRow, Checklist } from './kit';
+import { Stepper, Frame, ScreenHead, Section, Strip, NavRow, Checklist, scrollToForm } from './kit';
 
 // Part B of the new add-business flow: the landing page, for whoever chose it on the "הידד" screen.
 // The business is already sent, so everything saves through updateOwnBusiness. Everything here is optional.
@@ -86,7 +86,7 @@ export default function PartB({ business, onSavePage, onFinish, onExit, initialS
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToForm();
     setError('');
     setTimeout(() => headRef.current?.focus({ preventScroll: true }), 300);
   }, [stage]);

@@ -10,7 +10,7 @@ import HelpRequestDialog from './HelpRequestDialog';
 import PartA from './business-setup/v2/PartA';
 import PartB from './business-setup/v2/PartB';
 import { Shell, DealStep, Celebrate } from './business-setup/v2/Steps';
-import { Strip } from './business-setup/v2/kit';
+import { Strip, scrollToForm } from './business-setup/v2/kit';
 import { fromBusiness } from './business-setup/v2/model';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { sendVerificationEmail } from '@/functions/sendVerificationEmail';
@@ -53,6 +53,19 @@ const v2Key = (id) => `businessSetupV2:${id}`;
 const readV2 = (id) => { try { return JSON.parse(localStorage.getItem(v2Key(id)) || 'null') || {}; } catch { return {}; } };
 const writeV2 = (id, patch) => { if (!id) return; try { localStorage.setItem(v2Key(id), JSON.stringify({ ...readV2(id), ...patch })); } catch (_) {} };
 
+// what was typed and not saved yet (a refresh, a closed tab): per user, used only if it is newer than the saved draft
+const liveKey = (user) => `businessSetupV2:live:${user?.id || user?.email || ''}`;
+const serverTime = (iso) => (iso ? new Date(/Z|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}Z`).getTime() : 0);
+const readLive = (user, draft) => {
+    try {
+        const s = JSON.parse(localStorage.getItem(liveKey(user)) || 'null');
+        if (!s?.form || (s.id || null) !== (draft?.id || null) || Date.now() - s.at > 30 * 864e5) return null;
+        return s.at > serverTime(draft?.updated_date) ? s : null;
+    } catch { return null; }
+};
+const writeLive = (user, data) => { try { localStorage.setItem(liveKey(user), JSON.stringify({ ...data, at: Date.now() })); } catch (_) {} };
+const clearLive = (user) => { try { localStorage.removeItem(liveKey(user)); } catch (_) {} };
+
 const notifyAdmins = async (subject, html, from_name = 'מערכת מ׳חדש - התראה אוטומטית') => {
     const admins = await getAdminNotificationEmails();
     for (const to of admins) {
@@ -90,8 +103,9 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     const [stage, setStageRaw] = useState(start.stage);
     const [aStep, setAStepRaw] = useState(start.aStep);
     const [businessData, setBusinessData] = useState(existingDraft || null);
-    const [form, setForm] = useState(() => fromBusiness(existingDraft, existingDraft?.id ? readV2(existingDraft.id) : {}));
-    const [consent, setConsentRaw] = useState(() => !!(existingDraft?.id && readV2(existingDraft.id).consent));
+    const [live] = useState(() => readLive(user, existingDraft));
+    const [form, setForm] = useState(() => ({ ...fromBusiness(existingDraft, existingDraft?.id ? readV2(existingDraft.id) : {}), ...(live?.form || {}) }));
+    const [consent, setConsentRaw] = useState(() => !!(live?.consent ?? (existingDraft?.id && readV2(existingDraft.id).consent)));
     const [initialBanner, setInitialBanner] = useState('none');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -101,12 +115,27 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     const pollingIntervalRef = useRef(null);
     const id = businessData?.id || existingDraft?.id || null;
 
-    const setStage = (s) => { setStageRaw(s); setError(''); if (['a', 'deal', 'plan'].includes(s)) writeV2(id, { stage: s }); window.scrollTo(0, 0); };
+    const setStage = (s) => { setStageRaw(s); setError(''); if (['a', 'deal', 'plan'].includes(s)) writeV2(id, { stage: s }); };
     const setAStep = (n) => { setAStepRaw(n); writeV2(id, { aStep: n, stage: 'a' }); };
     const setConsent = (v) => { setConsentRaw(v); writeV2(id, { consent: v }); };
 
     // the 3-way business kind and the "ships / home visits" toggle are not fields of their own: keep them per draft
     useEffect(() => { writeV2(id, { kind: form.kind, extra: form.extra }); }, [id, form.kind, form.extra]);
+
+    // every "המשך" / "חזרה" opens at the form, not at the top of the dashboard
+    const firstScreen = useRef(true);
+    useEffect(() => {
+        if (firstScreen.current) { firstScreen.current = false; return; }
+        scrollToForm();
+    }, [stage, aStep]);
+
+    // keep what is typed, on every change
+    const untouched = useRef(form);
+    useEffect(() => {
+        if (stage !== 'a' || (form === untouched.current && !consent)) return undefined;
+        const t = setTimeout(() => writeLive(user, { id, form, consent }), 250);
+        return () => clearTimeout(t);
+    }, [stage, id, form, consent]);
 
     // ---------- part A ----------
 
@@ -157,6 +186,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
 
     const afterSent = async (b) => {
         writeV2(b.id, { stage: 'sent' });
+        clearLive(user);
         if (b.email_verified) { setStage('celebrate'); return; }
         setIsSendingVerification(true);
         try {

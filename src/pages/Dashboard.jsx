@@ -274,36 +274,35 @@ export default function Dashboard() {
                     inWizard={showNewBusinessWizard || showAiWizard}
                     onAddBusiness={() => setShowNewBusinessWizard(true)}
                     onAddAi={() => setShowAiWizard(true)}
+                    // help while registering: beside the title, on the left
+                    aside={showNewBusinessWizard && !showAiWizard && (
+                        <div className="flex flex-col gap-3 rounded-[20px] border border-[rgba(251,196,3,0.45)] bg-white px-5 py-4 shadow-[0_6px_20px_rgba(17,69,122,0.08)] sm:max-w-[420px]">
+                            <div>
+                                <div className="text-[15px] font-black text-[#11457a]">נתקעתם בהרשמה?</div>
+                                <div className="mt-0.5 text-[13px] leading-snug text-[#5b7593]">אנחנו כאן. מענה מיידי בוואטסאפ, או שיחה חוזרת בזמן שנוח לכם.</div>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                <a
+                                    href={`https://wa.me/972535220700?text=${encodeURIComponent('אני מנסה להירשם אני צריך עזרה')}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#4fbf26] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#45a821]"
+                                >
+                                    <MessageCircle className="h-4 w-4" />
+                                    וואטסאפ
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowHelpRequest(true)}
+                                    className="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-[14px] font-bold text-[#11457a] transition-colors hover:border-[#11457a]"
+                                >
+                                    <PhoneCall className="h-4 w-4" />
+                                    שיחה חוזרת
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 />
-
-                {/* help while registering (moved here from the wizard) */}
-                {showNewBusinessWizard && !showAiWizard && (
-                    <div className="flex flex-col gap-3 rounded-[20px] border border-[rgba(251,196,3,0.45)] bg-white px-5 py-4 shadow-[0_6px_20px_rgba(17,69,122,0.08)] sm:max-w-[420px]">
-                        <div>
-                            <div className="text-[15px] font-black text-[#11457a]">נתקעתם בהרשמה?</div>
-                            <div className="mt-0.5 text-[13px] leading-snug text-[#5b7593]">אנחנו כאן. מענה מיידי בוואטסאפ, או שיחה חוזרת בזמן שנוח לכם.</div>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                            <a
-                                href={`https://wa.me/972535220700?text=${encodeURIComponent('אני מנסה להירשם אני צריך עזרה')}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#4fbf26] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#45a821]"
-                            >
-                                <MessageCircle className="h-4 w-4" />
-                                וואטסאפ
-                            </a>
-                            <button
-                                type="button"
-                                onClick={() => setShowHelpRequest(true)}
-                                className="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-[14px] font-bold text-[#11457a] transition-colors hover:border-[#11457a]"
-                            >
-                                <PhoneCall className="h-4 w-4" />
-                                שיחה חוזרת
-                            </button>
-                        </div>
-                    </div>
-                )}
 
                 {selectedBusiness && !showNewBusinessWizard && !showAiWizard && (
                     <BusinessAreaNav businessId={selectedBusiness.id} active="home" />

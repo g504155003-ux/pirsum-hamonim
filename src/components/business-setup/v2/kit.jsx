@@ -1,6 +1,7 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, ChevronDown, Info, Loader2, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ISRAEL_CITIES } from '@/lib/israelCities';
 
 // Building blocks of the new add-business flow (variant C, Figma 758:1077): cream stepper band,
 // 720px column + 280px field checklist, sections with an icon circle, floating-label fields.
@@ -10,7 +11,7 @@ import { cn } from '@/lib/utils';
 
 export function Stepper({ steps, current, line, allDone = false }) {
   return (
-    <div className="rounded-[18px] bg-[var(--ds-surface-cream)] px-4 py-5">
+    <div data-v2-top className="rounded-[18px] bg-[var(--ds-surface-cream)] px-4 py-5">
       <ol className="mx-auto flex max-w-[720px] items-center justify-center gap-3 sm:gap-4">
         {steps.map((s, i) => {
           const n = i + 1;
@@ -86,7 +87,7 @@ export function FloatLabel({ label, up, focus, htmlFor }) {
   );
 }
 
-export function FloatInput({ label, icon: Icon, value, onChange, invalid, hint, end, dir, className, inputClassName, ...rest }) {
+export function FloatInput({ label, icon: Icon, value, onChange, invalid, hint, end, dir, className, inputClassName, onFocus, onBlur, ...rest }) {
   const id = useId();
   const [focus, setFocus] = useState(false);
   const up = true; // labels sit on the border, as in the Figma screens (no jump on focus, no clash with the icon)
@@ -100,8 +101,8 @@ export function FloatInput({ label, icon: Icon, value, onChange, invalid, hint, 
           dir={dir}
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value)}
-          onFocus={() => setFocus(true)}
-          onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }}
+          onFocus={(e) => { setFocus(true); onFocus?.(e); }}
+          onBlur={(e) => { setFocus(false); onBlur?.(e); }}
           className={cn('h-[50px] min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ds-ink)] outline-none', dir === 'ltr' && 'text-right', inputClassName)}
           {...rest}
         />
@@ -245,54 +246,116 @@ export function ChoiceChip({ on, onClick, children, className }) {
   );
 }
 
-// ---------- single city picker (data.gov.il list, same source as CityAutocomplete) ----------
+// ---------- city and street ----------
 
-let citiesPromise = null;
-const loadCities = () => {
-  if (!citiesPromise) {
-    citiesPromise = fetch('https://data.gov.il/api/3/action/datastore_search?resource_id=5c78e9fa-c2e2-4771-93ff-7f400a12f7ba&limit=10000')
-      .then((r) => r.json())
-      .then((d) => [...new Set((d?.result?.records || []).map((x) => (x.שם_ישוב || '').trim().replace(/\s+/g, ' ')).filter(Boolean))])
-      .catch(() => { citiesPromise = null; return []; });
-  }
-  return citiesPromise;
-};
 const norm = (s) => (s || '').replace(/[\s\-'"״׳]/g, '');
+// names that start with what was typed come first, the shorter first
+const search = (names, q, max) => {
+  const n = norm(q);
+  if (!n) return [];
+  const byLen = (a, b) => a.length - b.length || a.localeCompare(b, 'he');
+  const starts = names.filter((c) => norm(c).startsWith(n)).sort(byLen);
+  const has = names.filter((c) => !norm(c).startsWith(n) && norm(c).includes(n)).sort(byLen);
+  return [...starts, ...has].slice(0, max);
+};
 
-export function CityPick({ label = 'עיר', value, onChange, invalid, placeholder, clearOnPick = false }) {
-  const [cities, setCities] = useState([]);
-  const [text, setText] = useState(value || '');
+// text field with a list under it: click, or arrows + Enter
+function Suggest({ label, text, onText, options, onPick, listTitle, onLeave, end, ...rest }) {
   const [open, setOpen] = useState(false);
-  const box = useRef(null);
-  useEffect(() => { loadCities().then(setCities); }, []);
-  useEffect(() => { if (!clearOnPick) setText(value || ''); }, [value, clearOnPick]);
-  useEffect(() => {
-    const out = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
-    document.addEventListener('mousedown', out);
-    return () => document.removeEventListener('mousedown', out);
-  }, []);
-  const list = useMemo(() => {
-    const q = norm(text);
-    if (q.length < 2) return [];
-    const starts = cities.filter((c) => norm(c).startsWith(q));
-    const has = cities.filter((c) => !norm(c).startsWith(q) && norm(c).includes(q));
-    return [...starts, ...has].slice(0, 8);
-  }, [text, cities]);
-  const pick = (c) => { onChange(c); setText(clearOnPick ? '' : c); setOpen(false); };
+  const [at, setAt] = useState(-1);
+  const pick = (o) => { onPick(o); setOpen(false); setAt(-1); };
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') setOpen(false);
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!options.length) return;
+      e.preventDefault(); setOpen(true);
+      setAt((i) => (i + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length);
+    } else if (e.key === 'Enter' && open && options.length) { e.preventDefault(); pick(options[at] || options[0]); }
+  };
+  const shown = open && options.length > 0;
   return (
-    <div ref={box} className="relative">
-      <FloatInput label={label} icon={MapPin} value={text} invalid={invalid} placeholder={placeholder}
-        onChange={(v) => { setText(v); setOpen(true); if (!clearOnPick && value && v !== value) onChange(''); }}
-        onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) { e.preventDefault(); pick(list[0]); } }} autoComplete="off" />
-      {open && list.length > 0 && (
-        <ul className="absolute inset-x-0 top-[56px] z-20 max-h-64 overflow-y-auto rounded-[12px] border border-[rgba(17,69,122,0.15)] bg-white py-1 shadow-[0_12px_30px_rgba(17,69,122,0.15)]">
-          {list.map((c) => (
-            <li key={c}><button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(c)} className="block w-full px-4 py-2.5 text-start text-[15px] text-[var(--ds-ink)] hover:bg-[var(--ds-surface-blue)]">{c}</button></li>
-          ))}
-        </ul>
+    <div className="relative">
+      <FloatInput label={label} icon={MapPin} value={text} autoComplete="off" role="combobox" aria-expanded={shown} {...rest}
+        onChange={(v) => { onText(v); setOpen(true); setAt(-1); }}
+        onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
+        onBlur={() => { setOpen(false); onLeave?.(); }}
+        onKeyDown={onKeyDown} end={end} />
+      {shown && (
+        <div className="absolute inset-x-0 top-[56px] z-20 max-h-72 overflow-y-auto rounded-[12px] border border-[rgba(17,69,122,0.15)] bg-white py-1 shadow-[0_12px_30px_rgba(17,69,122,0.15)]">
+          {listTitle && <div className="px-4 pb-1 pt-2 text-[12px] font-bold text-[var(--ds-ink-muted)]">{listTitle}</div>}
+          <ul role="listbox">
+            {options.map((o, i) => (
+              <li key={o} role="option" aria-selected={i === at}>
+                <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)}
+                  className={cn('block w-full px-4 py-2.5 text-start text-[15px] text-[var(--ds-ink)] hover:bg-[var(--ds-surface-blue)]', i === at && 'bg-[var(--ds-surface-blue)]')}>{o}</button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
+}
+
+const COMMON_CITIES = ['ירושלים', 'בני ברק', 'בית שמש', 'מודיעין עילית', 'ביתר עילית', 'אלעד', 'אשדוד', 'פתח תקווה', 'נתניה', 'חיפה', 'צפת', 'חריש'].filter((c) => ISRAEL_CITIES.includes(c));
+
+// one city, only from the list. `value` is the chosen city; what is typed but not in the list is never saved.
+export function CityPick({ label = 'עיר', value, onChange, invalid, placeholder = 'הקלידו או בחרו מהרשימה', clearOnPick = false }) {
+  const [text, setText] = useState(value || '');
+  const [left, setLeft] = useState(false);
+  useEffect(() => { if (!clearOnPick && value) setText(value); }, [value, clearOnPick]);
+  const options = useMemo(() => (norm(text) ? search(ISRAEL_CITIES, text, 30) : COMMON_CITIES), [text]);
+  const pick = (c) => { onChange(c); setText(clearOnPick ? '' : c); };
+  const unknown = left && !!norm(text) && !value;
+  return (
+    <Suggest label={label} text={text} placeholder={placeholder} options={options} listTitle={norm(text) ? null : 'ערים נפוצות'}
+      invalid={invalid || unknown}
+      hint={unknown ? <span className="font-semibold text-[#c2570c]">{options.length ? 'בחרו את העיר מהרשימה.' : 'לא מצאנו עיר בשם הזה. כדאי לבדוק את הכתיב.'}</span> : null}
+      onText={(v) => {
+        setText(v); setLeft(false);
+        if (clearOnPick) return;
+        // a full city name typed by hand counts, also without a click on the list
+        const exact = ISRAEL_CITIES.find((c) => norm(c) === norm(v)) || '';
+        if (exact !== (value || '')) onChange(exact);
+      }}
+      onPick={pick}
+      onLeave={() => { setLeft(true); if (!value && norm(text) && options.length === 1) pick(options[0]); }}
+      end={<ChevronDown className="pointer-events-none h-4 w-4 shrink-0 text-[var(--ds-ink-muted)]" />} />
+  );
+}
+
+const streetsCache = {};
+const loadStreets = (city) => {
+  if (!streetsCache[city]) {
+    streetsCache[city] = fetch(`https://data.gov.il/api/3/action/datastore_search?resource_id=9ad3862c-8391-4b2f-84a4-2d4c68625f4b&limit=5000&filters={"שם_ישוב":"${encodeURIComponent(city.replace(/"/g, '\\"'))}"}`)
+      .then((r) => r.json())
+      .then((d) => [...new Set((d?.result?.records || []).map((x) => (x.שם_רחוב || '').trim()).filter(Boolean))])
+      .catch(() => { delete streetsCache[city]; return []; });
+  }
+  return streetsCache[city];
+};
+
+// always a free text field; the government street list of the city only helps (it may be missing a new street, or be down)
+export function StreetPick({ city, value, onChange, invalid }) {
+  const [streets, setStreets] = useState([]);
+  useEffect(() => {
+    let live = true;
+    setStreets([]);
+    if (city) loadStreets(city).then((s) => { if (live) setStreets(s); });
+    return () => { live = false; };
+  }, [city]);
+  const options = useMemo(() => search(streets, value, 12).filter((s) => s !== value), [streets, value]);
+  return <Suggest label="רחוב" text={value} placeholder="שם הרחוב" options={options} invalid={invalid} onText={onChange} onPick={onChange} />;
+}
+
+// after "המשך" / "חזרה": bring the form itself to the top of the screen, under the sticky site header (her call 16.12.2026)
+export function scrollToForm() {
+  requestAnimationFrame(() => {
+    const el = document.querySelector('[data-v2-top]');
+    if (!el) return;
+    const header = document.querySelector('header.sticky')?.offsetHeight || 0;
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - header - 16), behavior: 'smooth' });
+  });
 }
 
 // scroll a field into view and focus its first input (used by the checklist rows)
