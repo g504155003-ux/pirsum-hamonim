@@ -136,6 +136,26 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
   const [lastSaved, setLastSaved] = useState(null);
   const [activeTab, setActiveTab] = useState("general");
 
+  // קישור ישיר ממייל: ?field=... פותח את הלשונית המתאימה וגולל לשדה החסר
+  useEffect(() => {
+    const target = {
+      description: ['general', '#description'],
+      detailed_description: ['general', '.ql-container'],
+      images: ['media', '#business-images-upload'],
+      phone: ['contact', '[placeholder="050-1234567"]']
+    }[new URLSearchParams(window.location.search).get('field')];
+    if (!target) return;
+    const [tab, selector] = target;
+    setActiveTab(tab);
+    const timer = setTimeout(() => {
+      const el = document.querySelector(selector);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus?.({ preventScroll: true });
+    }, 700);
+    return () => clearTimeout(timer);
+  }, []);
+
   const [showPendingApprovalDialog, setShowPendingApprovalDialog] = useState(false);
   const [savedBusinessData, setSavedBusinessData] = useState(null);
 
@@ -1381,7 +1401,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             </label>}
                                         </section>
 
-                                        <section className="flex flex-col gap-3">
+                                        {/* the ?field=images deep link from the reminder emails scrolls here */}
+                                        <section id="business-images-upload" className="flex flex-col gap-3">
                                             <div>
                                                 <h4 className="text-base md:text-xl font-bold text-[var(--ds-blue,#11457a)]">תמונות העסק</h4>
                                                 <p className="mt-1 text-sm text-slate-600">מומלץ להעלות תמונות של מוצרים, תמונות אווירה וכדומה.</p>
