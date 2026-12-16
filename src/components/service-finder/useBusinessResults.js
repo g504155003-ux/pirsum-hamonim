@@ -1,3 +1,4 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 
@@ -29,14 +30,11 @@ export default function useBusinessResults(ids) {
                     limit: ids.length,
                     fields: ['id', 'name', 'description', 'image_urls', 'main_category', 'sub_category', 'categories', 'locations', 'phone_numbers', 'temporary_image_url', 'temporary_image_expiry_date', 'temporary_image_hidden'],
                 }),
-                base44.entities.Recommendation.filter(
-                    { business_id: { $in: ids }, admin_approved: true },
-                    { limit: 500, fields: ['business_id'] }
-                ).catch(() => ({ items: [] })),
+                getPublicRecommendations({ business_ids: ids }).catch(() => []),
             ]);
 
             const recommendationCounts = new Map();
-            (recommendationsPage?.items || []).forEach((recommendation) => {
+            (recommendationsPage || []).forEach((recommendation) => {
                 const current = recommendationCounts.get(recommendation.business_id) || 0;
                 recommendationCounts.set(recommendation.business_id, current + 1);
             });

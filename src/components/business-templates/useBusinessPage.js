@@ -1,4 +1,5 @@
 import { pageImagesOf } from '@/lib/topicCovers';
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -102,7 +103,7 @@ export function useBusinessPage(business, viewer, demo = null) {
     queryKey: ['tpl-reviews', id],
     enabled: !!id,
     queryFn: async () => {
-      const all = await base44.entities.Recommendation.filter({ business_id: id }, '-created_date');
+      const all = await getPublicRecommendations({ business_id: id, both_approved: true });
       return (all || []).filter((r) => r.business_owner_approved && r.admin_approved);
     },
   });

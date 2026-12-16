@@ -40,6 +40,7 @@ Deno.serve(async (req) => {
             return Response.json({ success: true, message: 'No categories or cities, skipping' });
         }
 
+        const MAX_GENERATIONS_PER_RUN = 3;
         const generated = [];
         const errors = [];
 
@@ -52,23 +53,21 @@ Deno.serve(async (req) => {
                         .replace(/\s+/g, '-')
                         .replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
 
-                    // Check if page already exists
+                    // A page that already has text needs nothing. An empty or missing page gets AI text.
                     const existing = await base44.asServiceRole.entities.CategoryCityPage.filter({ slug });
-                    if (existing && existing.length > 0) {
-                        // Update business count only
-                        await base44.asServiceRole.entities.CategoryCityPage.update(existing[0].id, {
-                            business_count: (existing[0].business_count || 0) + 1
-                        });
-                        generated.push({ slug, action: 'updated_count' });
-                        continue;
-                    }
+                    const page = existing?.[0];
+                    if (page?.intro_paragraph) continue;
 
-                    // Generate new page with AI content
-                    const result = await base44.functions.invoke('generateCategoryCity', { category, city });
-                    generated.push({ slug, action: 'created' });
+                    // Limit AI calls per run; remaining pages are filled on later runs
+                    if (generated.length >= MAX_GENERATIONS_PER_RUN) continue;
+
+                    await base44.functions.invoke('generateCategoryCity', { category, city, force_regenerate: !!page });
+                    generated.push({ slug, action: page ? 'filled' : 'created' });
+                    console.log('category page generated:', slug);
 
                 } catch (err) {
                     errors.push({ category, city, error: err.message });
+                    console.error('category page failed:', category, city, err.message);
                 }
             }
         }

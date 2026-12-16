@@ -1,3 +1,4 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import React, { useState, useEffect, useCallback } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import { base44 } from '@/api/base44Client';
@@ -496,7 +497,7 @@ function RecommendationsBlockView({ block, business, isEditing, onUpdate }) {
     if (isEditing || !business?.id) return;
     let active = true;
     setLoading(true);
-    base44.entities.Recommendation.filter({ business_id: business.id, admin_approved: true })
+    getPublicRecommendations({ business_id: business.id })
       .then((data) => { if (active) { setRecs(data || []); setLoading(false); } })
       .catch(() => { if (active) setLoading(false); });
     return () => { active = false; };

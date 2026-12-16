@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { recommendationFlags } from '@/lib/recommendationFlags';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Star, Check, X, Loader2 } from 'lucide-react';
@@ -22,7 +23,12 @@ export default function AdminPendingRecommendations() {
             const pending = (allRecs || []).filter(
                 r => r.business_owner_approved && !r.admin_approved
             );
-            setPendingRecommendations(pending);
+            const ids = [...new Set(pending.map(r => r.business_id))];
+            const businesses = ids.length
+                ? await base44.entities.Business.filter({ id: { $in: ids } }).catch(() => [])
+                : [];
+            const byId = Object.fromEntries((businesses || []).map(b => [b.id, b]));
+            setPendingRecommendations(pending.map(r => ({ ...r, flags: recommendationFlags(r, byId[r.business_id], allRecs) })));
         } catch (error) {
             console.error('Failed to load pending recommendations:', error);
         } finally {
@@ -139,6 +145,12 @@ export default function AdminPendingRecommendations() {
                                         ))}
                                     </div>
                                     <p className="text-gray-700 leading-relaxed">{rec.comment}</p>
+                                    <p className="text-xs text-slate-400 mt-2">מייל הממליץ: {rec.user_email}</p>
+                                    {rec.flags?.length > 0 && (
+                                        <div className="mt-2 bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-sm text-red-700">
+                                            ⚠️ לבדוק לפני אישור: {rec.flags.join(' · ')}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                             <div className="flex gap-2">

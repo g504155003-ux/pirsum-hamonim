@@ -1,3 +1,4 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import React, { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { base44 } from "@/api/base44Client";
@@ -45,9 +46,7 @@ export default function BusinessOwnerWelcomeModal({ user }) {
                 );
                 if (!activeBusinesses.length) return;
 
-                const recs = await base44.entities.Recommendation.filter({
-                    business_id: { $in: activeBusinesses.map((b) => b.id) }
-                });
+                const recs = await getPublicRecommendations({ business_ids: activeBusinesses.map((b) => b.id) });
 
                 const items = activeBusinesses.map((b) => ({
                     id: b.id,

@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Star, Loader2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import FingerprintJS from '@fingerprintjs/fingerprintjs';
+import { getOwnedBusinessIds, getFingerprint } from '@/lib/ownerDevice';
 
 export default function AddRecommendation({ businessId, businessName, user, onClose, onSuccess }) {
     const [rating, setRating] = useState(0);
@@ -44,6 +45,12 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
             if (existingRecommendations && existingRecommendations.length > 0) {
                 setHasExistingRecommendation(true);
                 setIsChecking(false);
+                return;
+            }
+
+            // הדפדפן הזה שימש את בעל העסק באזור האישי
+            if (getOwnedBusinessIds().includes(businessId)) {
+                setIsOwnerBlocked(true);
                 return;
             }
 
@@ -115,7 +122,9 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
                 display_name: displayName.trim(),
                 rating: rating,
                 comment: comment.trim(),
-                allow_messages: allowMessages
+                allow_messages: allowMessages,
+                fingerprint: fingerprint || await getFingerprint(),
+                owned_marker: getOwnedBusinessIds().includes(businessId)
             });
 
             // שלח מייל למנהל האתר
@@ -138,6 +147,15 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
             onSuccess();
         } catch (error) {
             console.error('Failed to add recommendation:', error);
+            const code = error?.response?.data?.error;
+            if (code === 'owner') {
+                setIsOwnerBlocked(true);
+                return;
+            }
+            if (code === 'duplicate') {
+                setHasExistingRecommendation(true);
+                return;
+            }
             alert('שגיאה בהוספת ההמלצה. נסה שוב.');
         } finally {
             setIsLoading(false);

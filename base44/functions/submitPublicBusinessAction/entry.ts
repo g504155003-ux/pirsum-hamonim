@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.41';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
+import { normalizeEmail, ownershipReason, requestIp } from '../../shared/businessOwnership.ts';
 
 /**
  * פעולות ציבוריות בדף העסק: שליחת הודעה לבעל העסק והוספת המלצה.
@@ -124,7 +125,24 @@ export default async function (req: Request): Promise<Response> {
                 return Response.json({ error: 'Missing required fields' }, { status: 400 });
             }
 
+            const fingerprint = String(body.fingerprint || '').slice(0, 100);
+
+            // בדיקת בעלות בצד השרת — לא סומכים על המסך. owned_marker = הסימון שנשמר בדפדפן של בעל העסק
+            if (body.owned_marker === true || ownershipReason(business, user, fingerprint)) {
+                return Response.json({ error: 'owner' }, { status: 403 });
+            }
+
+            // המלצה אחת לכל אדם לכל עסק
+            const previous = await base44.asServiceRole.entities.Recommendation.filter({ business_id: business.id });
+            const previousList = Array.isArray(previous) ? previous : (previous?.items || []);
+            const myEmail = normalizeEmail(user.email);
+            if (previousList.some((r: any) => normalizeEmail(r.user_email) === myEmail)) {
+                return Response.json({ error: 'duplicate' }, { status: 409 });
+            }
+
             const created = await base44.asServiceRole.entities.Recommendation.create({
+                submitter_fingerprint: fingerprint,
+                submitter_ip: requestIp(req),
                 business_id: business.id,
                 business_name: businessName,
                 business_owner_email: ownerEmail,

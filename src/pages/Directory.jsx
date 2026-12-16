@@ -1,3 +1,4 @@
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
@@ -63,7 +64,7 @@ export default function DirectoryPage() {
                     base44.entities.Category.list(),
                     base44.entities.City.list(),
                     base44.entities.Business.filter({ is_active: true }),
-                    base44.entities.Recommendation.filter({ admin_approved: true })
+                    getPublicRecommendations()
                 ]);
 
                 setCategories(cats || []);

@@ -16,10 +16,17 @@ on:
         description: 'Only refresh the product pictures from Open Food Facts (no chain import)'
         type: boolean
         default: false
+      slot:
+        description: 'midday = only Osher Ad and Rami Levy (the run the database starts at 09:30 UTC); empty = all chains'
+        type: string
+        default: ''
       only:
         description: 'Import just this chain (shufersal / osherad / mishnatyosef / ramilevy / netivhesed / maayan2000 / binaprojects chains); empty = all'
         type: string
         default: ''
+  # The database starts the two daily imports on time (pg_cron job "price-v2-dispatch-*" calls workflow_dispatch:
+  # 03:41 UTC all chains, 09:30 UTC slot=midday). GitHub's own schedule ran up to 17 hours late in Dec 2026, so it
+  # stays only as a backup: the "gate" job skips the import when the database already started one in the last 8 hours.
   schedule:
     - cron: '41 3 * * *'   # all chains (Shufersal publishes at 03:00 Israel time)
     # Osher Ad and Rami Levy (same public server). Measured 13-16 Nov 2026, every day of the week alike:
@@ -31,15 +38,35 @@ on:
 permissions:
   contents: read
 jobs:
+  # Backup schedule only: skip when the database already started this import (see the note at "schedule").
+  gate:
+    if: github.event_name == 'schedule' && github.event.schedule != '7 2 * * 0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '-8 hours' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/price-sync-v2.yml/runs?event=workflow_dispatch&created=%3E%3D$since" -q '.total_count' || echo 0)
+          echo "dispatched runs since $since: $n"
+          if [ "${n:-0}" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+
   sync:
+    needs: gate
     # Only the chains this run needs get a job (each job costs at least a full minute):
     # a chosen chain, the two chains of the midday run, or all of them.
-    if: inputs.images != true && github.event.schedule != '7 2 * * 0'
+    if: always() && needs.gate.outputs.skip != 'true' && inputs.images != true && github.event.schedule != '7 2 * * 0'
     strategy:
       fail-fast: false
       max-parallel: 6          # 12 chains uploading at once overloaded the database (statement timeouts, 28 Nov)
       matrix:
-        chain: ${{ fromJSON(inputs.only != '' && inputs.only != null && format('["{0}"]', inputs.only) || github.event.schedule == '30 9 * * *' && '["osherad","ramilevy"]' || '["shufersal","osherad","mishnatyosef","ramilevy","netivhesed","maayan2000","kingstore","supersapir","shukhayir","zolvebegadol","shefabirkathashem","superbareket"]') }}
+        chain: ${{ fromJSON(inputs.only != '' && inputs.only != null && format('["{0}"]', inputs.only) || (github.event.schedule == '30 9 * * *' || inputs.slot == 'midday') && '["osherad","ramilevy"]' || '["shufersal","osherad","mishnatyosef","ramilevy","netivhesed","maayan2000","kingstore","supersapir","shukhayir","zolvebegadol","shefabirkathashem","superbareket"]') }}
     concurrency:
       group: price-sync-v2-${{ matrix.chain }}
       cancel-in-progress: false
@@ -97,8 +124,8 @@ jobs:
 
   # New products get their category once every chain has finished.
   categorize:
-    needs: [sync, retry]
-    if: always() && inputs.dry_run != true && inputs.images != true && github.event.schedule != '7 2 * * 0'
+    needs: [gate, sync, retry]
+    if: always() && needs.gate.outputs.skip != 'true' && inputs.dry_run != true && inputs.images != true && github.event.schedule != '7 2 * * 0'
     concurrency:                 # two runs at once (e.g. manual re-runs) take turns instead of waiting on each other's locks
       group: price-sync-v2-categorize
       cancel-in-progress: false

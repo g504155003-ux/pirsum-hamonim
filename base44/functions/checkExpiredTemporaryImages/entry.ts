@@ -132,15 +132,9 @@ Deno.serve(async (req) => {
                 if (!alreadyNotifiedThisCycle) {
                     const res = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.owner_email,
-<<<<<<< HEAD
-                        subject: `⏳ המבצע של "${business.name}" מסתיים מחר — כך מאריכים אותו`,
-                        html: preExpiryEmail(business),
-                        from_name: 'מ׳חדש - התראת מבצע',
-=======
                         subject: `⏳ המבצע שפרסמת בעסק "${business.name}" מסתיים מחר — כך מאריכים אותו`,
                         html: preExpiryEmail(business, await createPromoExtendLinks(business.id)),
-                        from_name: 'פרסום המונים - התראת מבצע',
->>>>>>> 0ba6f674259807fc4bb76065602bb503e056bcd6
+                        from_name: 'מ׳חדש - התראת מבצע',
                         reply_to: 'info@pirsum-hamonim.com',
                         business_id: business.id,
                         business_name: business.name,
@@ -172,15 +166,9 @@ Deno.serve(async (req) => {
                 if (notifEnabled && !alreadyNotifiedThisCycle && daysSinceExpiry <= 3) {
                     const res = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.owner_email,
-<<<<<<< HEAD
-                        subject: `הפרסום של המבצע בעסק "${business.name}" הוסר — כך מחזירים אותו`,
-                        html: expiredEmail(business),
-                        from_name: 'מ׳חדש - התראת מבצע',
-=======
                         subject: `הפרסום של המבצע שפרסמת בעסק "${business.name}" הוסר — כך מחזירים אותו`,
                         html: expiredEmail(business, await createPromoExtendLinks(business.id)),
-                        from_name: 'פרסום המונים - התראת מבצע',
->>>>>>> 0ba6f674259807fc4bb76065602bb503e056bcd6
+                        from_name: 'מ׳חדש - התראת מבצע',
                         reply_to: 'info@pirsum-hamonim.com',
                         business_id: business.id,
                         business_name: business.name,

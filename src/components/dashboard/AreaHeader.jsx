@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { rememberOwnerDevice } from '@/lib/ownerDevice';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Plus, PlayCircle } from 'lucide-react';
@@ -56,6 +57,10 @@ export default function AreaHeader({ inWizard = false, onAddBusiness, onAddAi, s
     enabled: !!user
   });
   const { data: settings } = useAreaSettings();
+  const ownedIds = Array.isArray(userBusinesses) ? userBusinesses.map((b) => b.id).join(',') : '';
+  useEffect(() => {
+    if (user?.email && ownedIds) rememberOwnerDevice(user.email, ownedIds.split(','));
+  }, [user?.email, ownedIds]);
   if (!user) return null;
 
   const list = Array.isArray(userBusinesses) ? userBusinesses : [];

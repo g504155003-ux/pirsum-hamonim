@@ -1,4 +1,5 @@
 import { coverOf } from '@/lib/topicCovers';
+import { getPublicRecommendations } from '@/lib/publicRecommendations';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useCommunities } from '@/lib/communities';
 import { base44 } from '@/api/base44Client';
@@ -117,7 +118,7 @@ export default function SearchPage() {
 
     const { data: allRecs = [] } = useQuery({
         queryKey: ['approvedRecommendationsSearch'],
-        queryFn: () => base44.entities.Recommendation.filter({ admin_approved: true }),
+        queryFn: () => getPublicRecommendations(),
         staleTime: 1000 * 60 * 5,
     });
 
