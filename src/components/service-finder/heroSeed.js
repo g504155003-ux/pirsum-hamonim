@@ -34,3 +34,17 @@ export function buildSeedContext({ query, ids }, businesses = []) {
         data: { query, ids },
     }];
 }
+
+// words that point back at the businesses already on screen
+const FOLLOW_UP_WORDS = new Set([
+    'כן', 'לא', 'תודה', 'ראשון', 'הראשון', 'הראשונה', 'השני', 'השניה', 'השנייה', 'השלישי', 'הרביעי', 'החמישי', 'האחרון',
+    'שלו', 'שלה', 'שלהם', 'שלהן', 'אותו', 'אותה', 'אותם', 'הזה', 'הזאת', 'האלה',
+    'טלפון', 'הטלפון', 'מספר', 'המספר', 'כתובת', 'הכתובת', 'וואטסאפ', 'ווצאפ', 'מייל', 'למייל',
+    'פרטים', 'הפרטים', 'פרופיל', 'שעות', 'המלצות', 'ההמלצות', 'איך', 'איפה', 'מתי', 'כמה', 'למה', 'האם',
+]);
+
+export function isFollowUp(message, businesses = []) {
+    const words = message.split(/[^\p{L}\p{N}'"׳״]+/u).filter(Boolean);
+    if (words[0] === 'מה' || words.some((word) => FOLLOW_UP_WORDS.has(word))) return true;
+    return businesses.some((business) => business.name && message.includes(business.name));
+}

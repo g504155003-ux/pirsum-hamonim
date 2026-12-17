@@ -12,7 +12,7 @@ import { groupMessagesWithBusinesses } from '@/components/service-finder/busines
 import { hasFinalAnswer } from '@/components/service-finder/resultPresentation';
 import useCompleteToolResults from '@/components/service-finder/useCompleteToolResults';
 import useBusinessResults from '@/components/service-finder/useBusinessResults';
-import { buildSeedContext, findSeed, loadSearches, saveSearches } from '@/components/service-finder/heroSeed';
+import { buildSeedContext, findSeed, isFollowUp, loadSearches, saveSearches } from '@/components/service-finder/heroSeed';
 
 const AGENT_NAME = 'ServiceFinderAgent';
 export const CHAT_STORAGE_KEY = 'service_finder_conversation_id';
@@ -143,10 +143,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     // returns true when there is nothing left to ask the agent
     const searchDirectly = async (query, conversationId, userCount) => {
         try {
-            if (lastSearch || userCount) {
-                const check = await base44.functions.invoke('classifyChatMessage', { message: query, lastSearch: lastSearch?.query || '' });
-                if (!check?.data?.isNewSearch) return false;
-            }
+            if ((lastSearch || userCount) && isFollowUp(query, lastBusinesses)) return false;
             const res = await base44.functions.invoke('agentBusinessSearch', { query });
             if (conversationRef.current?.id !== conversationId) return true;
             const ids = (res?.data?.results || []).map((business) => business.id);
