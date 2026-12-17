@@ -10,7 +10,7 @@ import { SITUATIONS, findSituation } from '@/components/home-new/situations';
 // the search sometimes comes back empty by mistake, so an empty answer is asked once more
 async function searchIds(query) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-        const res = await base44.functions.invoke('agentBusinessSearch', { query });
+        const res = await base44.functions.invoke('agentBusinessSearchV6', { query });
         const ids = (res?.data?.results || []).map((b) => b.id);
         if (ids.length) return ids;
     }
