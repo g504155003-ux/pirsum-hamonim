@@ -10,6 +10,8 @@ import MicButton from '@/components/service-finder/MicButton';
 import { groupMessagesWithBusinesses } from '@/components/service-finder/businessToolResults';
 import { hasFinalAnswer } from '@/components/service-finder/resultPresentation';
 import useCompleteToolResults from '@/components/service-finder/useCompleteToolResults';
+import useBusinessResults from '@/components/service-finder/useBusinessResults';
+import { buildSeedContext, findSeed, loadSeed, saveSeed } from '@/components/service-finder/heroSeed';
 
 const AGENT_NAME = 'ServiceFinderAgent';
 export const CHAT_STORAGE_KEY = 'service_finder_conversation_id';
@@ -24,7 +26,7 @@ const SUGGESTIONS = [
 ];
 
 // ליבת הצ'אט של מוצא השירותים — משמשת גם בעמוד וגם בחלון הצד
-const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = false, initialQuery = '', onInitialQuerySent }, ref) {
+const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = false, initialQuery = '', initialIds, onInitialQuerySent }, ref) {
     const [conversation, setConversation] = useState(null);
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
@@ -35,7 +37,12 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     const unsubscribeRef = useRef(null);
     const awaitingAnswerRef = useRef(false);
     const expectedUserCountRef = useRef(0);
-    const initialQueryRef = useRef(initialQuery);
+    // results already found by the home search are shown as they are, without asking the agent again
+    const [handedSeed] = useState(() => (initialQuery && initialIds?.length ? { query: initialQuery, ids: initialIds } : null));
+    const [storedSeed, setStoredSeed] = useState(handedSeed);
+    const initialQueryRef = useRef(handedSeed ? '' : initialQuery);
+    const seed = storedSeed || findSeed(messages);
+    const { data: seedBusinesses } = useBusinessResults(seed?.ids || []);
     const { messages: completeMessages, isLoadingResults, resultsError, retryResults } = useCompleteToolResults(conversation?.id, messages);
     const isBusy = isThinking || isLoadingResults;
 
@@ -76,13 +83,21 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         (async () => {
             try {
                 // a request handed in from outside starts a fresh conversation
-                const savedId = initialQueryRef.current ? null : localStorage.getItem(STORAGE_KEY);
+                const savedId = handedSeed || initialQueryRef.current ? null : localStorage.getItem(STORAGE_KEY);
                 const saved = savedId
                     ? await base44.agents.getConversation(savedId).catch(() => null)
                     : null;
                 if (cancelled) return;
-                if (saved) attachConversation(saved);
-                else await createConversation();
+                if (saved) {
+                    attachConversation(saved);
+                    setStoredSeed(loadSeed(saved.id));
+                } else {
+                    const created = await createConversation();
+                    if (handedSeed && !cancelled) {
+                        saveSeed(created.id, handedSeed);
+                        onInitialQuerySent?.();
+                    }
+                }
             } catch {
                 if (!cancelled) setError('לא הצלחנו לפתוח שיחה. נסה לרענן את העמוד.');
             }
@@ -117,7 +132,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
 
     useEffect(() => {
         scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages, isThinking]);
+    }, [messages.length, isThinking]);
 
     const sendMessage = async (text) => {
         const content = (text ?? input).trim();
@@ -138,10 +153,12 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         setIsThinking(true);
         expectedUserCountRef.current = (conv.messages || []).filter((message) => message.role === 'user').length + 1;
         awaitingAnswerRef.current = true;
+        // the first message after a handed-over search tells the agent what is already on screen
+        const context = seed && !messages.length ? { custom_context: buildSeedContext(seed, seedBusinesses) } : {};
         setMessages((prev) => [...prev, { role: 'user', content }]);
 
         try {
-            await base44.agents.addMessage(conv, { role: 'user', content });
+            await base44.agents.addMessage(conv, { role: 'user', content, ...context });
         } catch {
             awaitingAnswerRef.current = false;
             setIsThinking(false);
@@ -168,6 +185,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         setError('');
         setIsThinking(false);
         awaitingAnswerRef.current = false;
+        setStoredSeed(null);
         try {
             await createConversation();
         } catch {
@@ -187,12 +205,13 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
             return;
         }
         localStorage.setItem(STORAGE_KEY, conv.id);
+        setStoredSeed(loadSeed(conv.id));
         attachConversation(conv);
     };
 
     useImperativeHandle(ref, () => ({ startNewChat, openConversation }), [startNewChat]);
 
-    const hasConversation = messages.length > 0;
+    const hasConversation = messages.length > 0 || Boolean(seed);
     // מסתירים רשומות של קריאות לכלים והודעות עוזר ריקות,
     // ומצרפים את העסקים שנמצאו לתשובת הסוכן כדי להציגם ככרטיסיות
     const visibleMessages = groupMessagesWithBusinesses(completeMessages);
@@ -244,6 +263,12 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                         </div>
                     ) : (
                         <div className="space-y-5">
+                            {seed && (
+                                <>
+                                    <ChatMessage message={{ role: 'user', content: seed.query }} />
+                                    <ChatMessage key={seed.ids.join()} message={{ role: 'assistant', content: '' }} businessIds={seed.ids} offerEmail />
+                                </>
+                            )}
                             {visibleMessages.map(({ message, businessIds, offerEmail }, idx) => (
                                 <motion.div
                                     key={`${message.id || idx}-${idx}`}
