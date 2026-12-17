@@ -105,10 +105,17 @@ export default async function(req) {
         }
 
         const businessesPromise = base44.asServiceRole.entities.Business.filter({ is_active: true }, undefined, 1000);
-        const categoriesPromise = businessesPromise.then(list => [...new Set((list || [])
-            .filter(isBusinessActiveSubscription)
-            .flatMap(b => [...(b.categories || []), b.main_category, b.sub_category])
-            .filter(Boolean).map(c => String(c).trim()))].sort());
+        // Only specific categories are offered to the AI: a category shared by many businesses
+        // (such as "events") describes a theme, not a service, and would flood the results.
+        const categoriesPromise = businessesPromise.then(list => {
+            const counts = new Map();
+            for (const b of (list || []).filter(isBusinessActiveSubscription)) {
+                for (const c of new Set([...(b.categories || []), b.main_category, b.sub_category].filter(Boolean).map(x => String(x).trim()))) {
+                    counts.set(c, (counts.get(c) || 0) + 1);
+                }
+            }
+            return [...counts].filter(([, n]) => n <= 30).map(([c]) => c).sort();
+        });
 
         const [allActiveBusinesses, indices, recommendations, seoPages, categoryCityPages, llmRes] = await Promise.all([
             businessesPromise,
@@ -138,7 +145,7 @@ export default async function(req) {
                     Return excluded_services as a short array of service types explicitly rejected by user ("לא הדפסה" -> ["דפוס","הדפסה"]).
                     Also return matched_categories: 0-6 entries copied EXACTLY from SITE CATEGORIES below, naming the
                     professions or products that directly fulfil the need, including the profession that usually
-                    does the job (e.g. invitations => the graphic design categories). Never pick broad themes
+                    does the job (e.g. invitations => the graphic design categories). Pick only the 1-4 most specific ones. Never pick broad themes
                     (such as אירועים) or business traits (such as אמינות, שירות אישי).
                     SITE CATEGORIES: ${JSON.stringify(siteCategories)}
                     Return {"primary_services":["..."], "keywords":["..."], "matched_categories":["..."], "required_location":"", "excluded_services":[]}.
@@ -251,6 +258,7 @@ export default async function(req) {
             }
             const categoryMatch = inMatchedCategory(business);
             if (categoryMatch) strong += 60;
+            const categoryOnly = categoryMatch && directServices.length === 0 && describedServices.length === 0;
             let weak = 0;
             for (const term of allRetrievalTerms) {
                 if (containsService(weakText, term)) weak += 1;
@@ -259,7 +267,7 @@ export default async function(req) {
             const positiveCore = directServices.length > 0 || describedServices.length > 0;
             const disallowed = negativeCore && !positiveCore;
             return { business, score: disallowed ? 0 : strong + Math.min(weak, 12),
-                strong, directServices, describedServices, categoryMatch };
+                strong, directServices, describedServices, categoryMatch, categoryOnly };
         });
         // Stage 1: fast lexical retrieval over the entire eligible catalogue.
         const ordered = scored.filter(x => x.score > 0).sort((a, b) => b.score - a.score);
@@ -378,7 +386,8 @@ Semantically discovered businesses must be independently verified with catalog e
 A general word such as "ייעוץ", "משפחה", "שירות" or a loosely associated category NEVER proves relevance.
 Interpret Hebrew meaning, distinguish primary requested service from an ancillary service.
 Candidates with category_match=true are listed under a category that fits the request. Include them
-when their listing supports that they do this kind of work, even if the exact words are absent.
+only when their own name or description shows that they do this exact kind of work for this need; a category alone is not
+enough, and a business whose listing is about something else (a different product or an adjacent trade) is rejected.
 Required location: ${requiredLocation || 'not specified'}.
 Excluded service types: ${JSON.stringify(excludedServices)}.
 Never recommend an excluded service. Honor explicit negatives and mandatory constraints. For vague requests select the most directly applicable professions.
