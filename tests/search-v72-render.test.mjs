@@ -9,7 +9,7 @@ import {QueryClient,QueryClientProvider} from '@tanstack/react-query'
 const require=createRequire(import.meta.url)
 const bundle=await build({
  stdin:{contents:"export {default as Row} from './src/components/service-finder/BusinessResultsRow.jsx'; export {findBusinesses} from './src/components/service-finder/findBusinesses.js';",resolveDir:process.cwd()},
- write:false,platform:'node',format:'cjs',bundle:true,packages:'external',alias:{'@':process.cwd()+'/src'},
+ write:false,platform:'node',format:'cjs',bundle:true,external:['react','react-dom','react-router-dom','@tanstack/react-query'],alias:{'@':process.cwd()+'/src'},
  plugins:[{name:'mock',setup(ctx){
   ctx.onResolve({filter:/^@\/(api\/base44Client|lib\/publicRecommendations|lib\/topicCovers|components\/PromoModal|components\/business\/businessSlug|components\/ui\/button)$/},args=>({path:args.path,namespace:'mock'}))
   ctx.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:"export const base44={functions:{invoke:(...x)=>globalThis.__invoke(...x)}};export const getPublicRecommendations=async()=>[];export const coverOf=()=>null;export const createBusinessUrl=id=>'/Business/'+id;export const Button='button';export default ()=>null"}))
