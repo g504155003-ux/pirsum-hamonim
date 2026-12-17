@@ -3,7 +3,7 @@ import { categoryIconFor } from '@/lib/categoryIcons';
 import BusinessLikeButton from '@/components/BusinessLikeButton';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, MapPin, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, ShoppingCart, X, Heart } from 'lucide-react';
+import { MapPin, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, ShoppingCart, X, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
