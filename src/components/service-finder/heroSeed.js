@@ -2,16 +2,18 @@
 const KEY = 'service_finder_seed';
 const TYPE = 'hero_search';
 
-export function saveSeed(conversationId, seed) {
-    localStorage.setItem(KEY, JSON.stringify({ conversationId, ...seed }));
+// every search that ran outside the agent, with the number of agent messages that came before it
+export function saveSearches(conversationId, searches) {
+    localStorage.setItem(KEY, JSON.stringify({ conversationId, searches }));
 }
 
-export function loadSeed(conversationId) {
+export function loadSearches(conversationId) {
     try {
         const saved = JSON.parse(localStorage.getItem(KEY));
-        return saved?.conversationId === conversationId ? { query: saved.query, ids: saved.ids } : null;
+        if (saved?.conversationId !== conversationId) return [];
+        return saved.searches || [{ query: saved.query, ids: saved.ids, after: 0 }];
     } catch {
-        return null;
+        return [];
     }
 }
 

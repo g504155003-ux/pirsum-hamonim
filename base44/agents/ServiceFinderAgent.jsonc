@@ -50,9 +50,9 @@
   "line_greeting": "",
   "memory_config": {
     "enabled": true,
-    "scope": "both",
+    "scope": "user",
     "include_other_conversation_context": false,
-    "instructions": ""
+    "instructions": "שמור כל בקשה של משתמש מחובר, בטקסט או בקול. של גולש שאינו מחובר אל תשמור דבר."
   },
   "allow_anonymous_access": true
 }

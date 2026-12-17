@@ -12,7 +12,7 @@ import { groupMessagesWithBusinesses } from '@/components/service-finder/busines
 import { hasFinalAnswer } from '@/components/service-finder/resultPresentation';
 import useCompleteToolResults from '@/components/service-finder/useCompleteToolResults';
 import useBusinessResults from '@/components/service-finder/useBusinessResults';
-import { buildSeedContext, findSeed, loadSeed, saveSeed } from '@/components/service-finder/heroSeed';
+import { buildSeedContext, findSeed, loadSearches, saveSearches } from '@/components/service-finder/heroSeed';
 
 const AGENT_NAME = 'ServiceFinderAgent';
 export const CHAT_STORAGE_KEY = 'service_finder_conversation_id';
@@ -43,10 +43,12 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     const expectedUserCountRef = useRef(0);
     // results already found by the home search are shown as they are, without asking the agent again
     const [handedSeed] = useState(() => (initialQuery && initialIds?.length ? { query: initialQuery, ids: initialIds } : null));
-    const [storedSeed, setStoredSeed] = useState(handedSeed);
+    const [storedSearches, setStoredSearches] = useState(() => (handedSeed ? [{ ...handedSeed, after: 0 }] : []));
     const initialQueryRef = useRef(handedSeed ? '' : initialQuery);
-    const seed = storedSeed || findSeed(messages);
-    const { data: seedBusinesses } = useBusinessResults(seed?.ids || []);
+    const firstSeed = storedSearches.length ? null : findSeed(messages);
+    const searches = firstSeed ? [{ ...firstSeed, after: 0 }] : storedSearches;
+    const lastSearch = searches[searches.length - 1];
+    const { data: lastBusinesses } = useBusinessResults(lastSearch?.ids || []);
     const { messages: completeMessages, isLoadingResults, resultsError, retryResults } = useCompleteToolResults(conversation?.id, messages);
     const isBusy = isThinking || isLoadingResults || Boolean(searching);
 
@@ -94,11 +96,11 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                 if (cancelled) return;
                 if (saved) {
                     attachConversation(saved);
-                    setStoredSeed(loadSeed(saved.id));
+                    setStoredSearches(loadSearches(saved.id));
                 } else {
                     const created = await createConversation();
                     if (handedSeed && !cancelled) {
-                        saveSeed(created.id, handedSeed);
+                        saveSearches(created.id, [{ ...handedSeed, after: 0 }]);
                         onInitialQuerySent?.();
                     }
                 }
@@ -136,25 +138,25 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
 
     useEffect(() => {
         scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages, isThinking, searching]);
+    }, [messages, isThinking, searching, storedSearches]);
 
     // returns true when there is nothing left to ask the agent
-    const searchDirectly = async (query, conversationId) => {
-        searchingRef.current = true;
-        setSearching(query);
+    const searchDirectly = async (query, conversationId, userCount) => {
         try {
+            if (lastSearch || userCount) {
+                const check = await base44.functions.invoke('classifyChatMessage', { message: query, lastSearch: lastSearch?.query || '' });
+                if (!check?.data?.isNewSearch) return false;
+            }
             const res = await base44.functions.invoke('agentBusinessSearch', { query });
             if (conversationRef.current?.id !== conversationId) return true;
             const ids = (res?.data?.results || []).map((business) => business.id);
             if (!ids.length) return false;
-            saveSeed(conversationId, { query, ids });
-            setStoredSeed({ query, ids });
+            const next = [...searches, { query, ids, after: userCount }];
+            saveSearches(conversationId, next);
+            setStoredSearches(next);
             return true;
         } catch {
             return false;
-        } finally {
-            searchingRef.current = false;
-            setSearching('');
         }
     };
 
@@ -174,19 +176,25 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
 
         setError('');
         setInput('');
+        const userCount = (conv.messages || []).filter((message) => message.role === 'user').length;
 
-        // guests' agent has no search tool, so their opening search runs here directly
-        if (!isAuthenticated && !seed && !messages.length) {
-            const found = await searchDirectly(content, conv.id);
-            if (found) return;
-            if (conversationRef.current?.id !== conv.id) return;
+        // guests' agent has no search tool, so their new searches run here directly
+        if (!isAuthenticated) {
+            searchingRef.current = true;
+            setSearching(content);
+            const found = await searchDirectly(content, conv.id, userCount);
+            searchingRef.current = false;
+            setSearching('');
+            if (found || conversationRef.current?.id !== conv.id) return;
         }
 
         setIsThinking(true);
-        expectedUserCountRef.current = (conv.messages || []).filter((message) => message.role === 'user').length + 1;
+        expectedUserCountRef.current = userCount + 1;
         awaitingAnswerRef.current = true;
-        // the first message after a handed-over search tells the agent what is already on screen
-        const context = seed && !messages.length ? { custom_context: buildSeedContext(seed, seedBusinesses) } : {};
+        // the first message after a search tells the agent what is already on screen
+        const notes = lastSearch && lastSearch.after === userCount ? buildSeedContext(lastSearch, lastBusinesses) : [];
+        if (!isAuthenticated) notes.push({ type: 'guest', message: 'הגולש אינו מחובר. אל תשמור דבר בזיכרון.', data: {} });
+        const context = notes.length ? { custom_context: notes } : {};
         setMessages((prev) => [...prev, { role: 'user', content }]);
 
         try {
@@ -217,7 +225,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         setError('');
         setIsThinking(false);
         awaitingAnswerRef.current = false;
-        setStoredSeed(null);
+        setStoredSearches([]);
         try {
             await createConversation();
         } catch {
@@ -237,16 +245,38 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
             return;
         }
         localStorage.setItem(STORAGE_KEY, conv.id);
-        setStoredSeed(loadSeed(conv.id));
+        setStoredSearches(loadSearches(conv.id));
         attachConversation(conv);
     };
 
     useImperativeHandle(ref, () => ({ startNewChat, openConversation }), [startNewChat]);
 
-    const hasConversation = messages.length > 0 || Boolean(seed) || Boolean(searching);
+    const hasConversation = messages.length > 0 || searches.length > 0 || Boolean(searching);
     // מסתירים רשומות של קריאות לכלים והודעות עוזר ריקות,
     // ומצרפים את העסקים שנמצאו לתשובת הסוכן כדי להציגם ככרטיסיות
     const visibleMessages = groupMessagesWithBusinesses(completeMessages);
+
+    // direct searches are placed between the agent's turns, in the order they happened
+    const timeline = [];
+    let userTurns = 0;
+    let nextSearch = 0;
+    const addSearchesUpTo = (count) => {
+        while (nextSearch < searches.length && searches[nextSearch].after <= count) {
+            const search = searches[nextSearch];
+            const key = `search-${nextSearch}`;
+            timeline.push({ key: `${key}-query`, message: { role: 'user', content: search.query } });
+            timeline.push({ key: `${key}-results`, message: { role: 'assistant', content: '' }, businessIds: search.ids, offerEmail: true });
+            nextSearch += 1;
+        }
+    };
+    visibleMessages.forEach((item, idx) => {
+        if (item.message.role === 'user') {
+            addSearchesUpTo(userTurns);
+            userTurns += 1;
+        }
+        timeline.push({ ...item, key: `${item.message.id || idx}-${idx}` });
+    });
+    addSearchesUpTo(Infinity);
 
     return (
         <div className={compact ? 'flex flex-col flex-1 min-h-0 gap-2' : 'flex flex-col gap-4'} dir="rtl">
@@ -295,22 +325,12 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                         </div>
                     ) : (
                         <div className="space-y-5">
-                            {seed && (
-                                <>
-                                    <ChatMessage message={{ role: 'user', content: seed.query }} />
-                                    <ChatMessage key={seed.ids.join()} message={{ role: 'assistant', content: '' }} businessIds={seed.ids} offerEmail />
-                                </>
-                            )}
-                            {searching && <ChatMessage message={{ role: 'user', content: searching }} />}
-                            {visibleMessages.map(({ message, businessIds, offerEmail }, idx) => (
-                                <motion.div
-                                    key={`${message.id || idx}-${idx}`}
-                                    initial={{ opacity: 0, y: 8 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                >
+                            {timeline.map(({ key, message, businessIds, offerEmail }) => (
+                                <motion.div key={key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
                                     <ChatMessage message={message} businessIds={businessIds} offerEmail={offerEmail} />
                                 </motion.div>
                             ))}
+                            {searching && <ChatMessage message={{ role: 'user', content: searching }} />}
 
                             {isBusy && (
                                 <div className="flex gap-3">
