@@ -1,0 +1,40 @@
+import {build} from 'esbuild'
+import {createRequire} from 'node:module'
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import React from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {MemoryRouter} from 'react-router-dom'
+import {QueryClient,QueryClientProvider} from '@tanstack/react-query'
+const require=createRequire(import.meta.url)
+const bundle=await build({
+ stdin:{contents:"export {default as Row} from './src/components/service-finder/BusinessResultsRow.jsx'; export {findBusinesses} from './src/components/service-finder/findBusinesses.js';",resolveDir:process.cwd()},
+ write:false,platform:'node',format:'cjs',bundle:true,packages:'external',alias:{'@':process.cwd()+'/src'},
+ plugins:[{name:'mock',setup(ctx){
+  ctx.onResolve({filter:/^@\/(api\/base44Client|lib\/publicRecommendations|lib\/topicCovers|components\/PromoModal|components\/business\/businessSlug|components\/ui\/button)$/},args=>({path:args.path,namespace:'mock'}))
+  ctx.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:"export const base44={functions:{invoke:(...x)=>globalThis.__invoke(...x)}};export const getPublicRecommendations=async()=>[];export const coverOf=()=>null;export const createBusinessUrl=id=>'/Business/'+id;export const Button='button';export default ()=>null"}))
+ }}]})
+const out={}
+new Function('module','require',bundle.outputFiles[0].text)(out,require)
+const {Row,findBusinesses}=out.exports
+test('render retains order, promotion, six results, reason and qualification',()=>{
+ const q=new QueryClient(),ids=['1','2','3','4','5','6','7']
+ q.setQueryData(['service-finder-businesses',...ids],ids.map(id=>({id,name:'vendor'+id,has_recommendation:id==='2'})))
+ const html=renderToStaticMarkup(React.createElement(QueryClientProvider,{client:q},React.createElement(MemoryRouter,{},React.createElement(Row,{ids,matches:{1:{reason:'מחיצות',unverified:['מחיר']}}}))))
+ assert.ok(html.includes('vendor1')&&html.indexOf('vendor1')<html.indexOf('vendor2'))
+ assert.ok(html.includes('vendor6')&&!html.includes('vendor7'))
+ assert.ok(html.includes('מחיצות')&&html.includes('מחיר'))
+ assert.ok(html.includes('המלצה')||html.includes('המלצות'))
+ q.clear()
+})
+test('single client deduplicates, handles recovery and fails closed on rate limits',async()=>{
+ const invoke=[]
+ globalThis.__invoke=async fn=>{invoke.push(fn);if(fn==='smartSearchV72')throw Error();return {data:{results:[{id:'b'},{id:'a'},{id:'b'}]}}}
+ const result=await findBusinesses('צלם')
+ assert.deepEqual(result.ids,['b','a'])
+ assert.equal(result.partial,true)
+ assert.deepEqual(invoke,['smartSearchV72','smartSearchV6'])
+ globalThis.__invoke=async()=>{throw Object.assign(Error('quota'),{status:429})}
+ await assert.rejects(findBusinesses('צלם'),/quota/)
+})
+
