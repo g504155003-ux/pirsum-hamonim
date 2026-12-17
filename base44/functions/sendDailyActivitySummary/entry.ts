@@ -217,7 +217,8 @@ export default async function (req: Request): Promise<Response> {
         if (user && user.role !== 'admin') {
             return Response.json({ error: 'Forbidden' }, { status: 403 });
         }
-        if (requestedDate && !user) {
+        // קריאה ללא משתמש (התזמון היומי) רשאית רק לשלוח את הדוח הרגיל, פעם אחת, בלי לקבל נתונים בחזרה
+        if (!user && (requestedDate || dryRun || resend)) {
             return Response.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
@@ -397,7 +398,7 @@ export default async function (req: Request): Promise<Response> {
         if (!response.ok) {
             const errorText = await response.text().catch(() => '');
             console.error('sendDailyActivitySummary resend error:', response.status, errorText);
-            return Response.json({ success: false, error: `Resend ${response.status}`, details: errorText }, { status: 502 });
+            return Response.json({ success: false, error: `Resend ${response.status}`, ...(user && { details: errorText }) }, { status: 502 });
         }
 
         const data = await response.json().catch(() => ({}));
@@ -415,6 +416,8 @@ export default async function (req: Request): Promise<Response> {
             description: `סיכום פעילות יומי שנשלח עבור ${reportDate}`,
         }).catch(() => {});
 
+        if (!user) return Response.json({ success: true, date: reportDate });
+
         return Response.json({
             success: true,
             date: reportDate,
@@ -425,6 +428,6 @@ export default async function (req: Request): Promise<Response> {
         });
     } catch (error) {
         console.error('sendDailyActivitySummary error:', error);
-        return Response.json({ error: error.message }, { status: 500 });
+        return Response.json({ error: 'Internal error' }, { status: 500 });
     }
 }
