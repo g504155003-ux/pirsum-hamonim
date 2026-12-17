@@ -11,8 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { 
     Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, 
-    Maximize, MapPin, ExternalLink, FileText, MessageCircle, Share2, Star,
-    CheckCircle2, Navigation, Clock, Send, Eye, ZoomIn, ZoomOut, RotateCcw, Pencil, PlayCircle
+    Maximize, MapPin, ExternalLink, FileText, MessageCircle, Share2, Star, Navigation, Clock, Send, Eye, ZoomIn, ZoomOut, RotateCcw, Pencil, PlayCircle
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -578,6 +577,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             document.head.appendChild(script);
         }
         script.text = JSON.stringify(finalSchema);
+        return () => script.remove();
 
     }, [effectiveBusiness, approvedReviews, canonicalUrlProp]);
 
