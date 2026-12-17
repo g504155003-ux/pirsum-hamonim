@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import { Bot, Send, Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,6 +33,9 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     const [input, setInput] = useState('');
     const [isThinking, setIsThinking] = useState(false);
     const [error, setError] = useState('');
+    const [searching, setSearching] = useState('');
+    const searchingRef = useRef(false);
+    const { isAuthenticated } = useAuth();
     const scrollRef = useRef(null);
     const conversationRef = useRef(null);
     const unsubscribeRef = useRef(null);
@@ -44,7 +48,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     const seed = storedSeed || findSeed(messages);
     const { data: seedBusinesses } = useBusinessResults(seed?.ids || []);
     const { messages: completeMessages, isLoadingResults, resultsError, retryResults } = useCompleteToolResults(conversation?.id, messages);
-    const isBusy = isThinking || isLoadingResults;
+    const isBusy = isThinking || isLoadingResults || Boolean(searching);
 
     const attachConversation = useCallback((conv) => {
         if (unsubscribeRef.current) {
@@ -132,11 +136,31 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
 
     useEffect(() => {
         scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages, isThinking]);
+    }, [messages, isThinking, searching]);
+
+    // returns true when there is nothing left to ask the agent
+    const searchDirectly = async (query, conversationId) => {
+        searchingRef.current = true;
+        setSearching(query);
+        try {
+            const res = await base44.functions.invoke('agentBusinessSearch', { query });
+            if (conversationRef.current?.id !== conversationId) return true;
+            const ids = (res?.data?.results || []).map((business) => business.id);
+            if (!ids.length) return false;
+            saveSeed(conversationId, { query, ids });
+            setStoredSeed({ query, ids });
+            return true;
+        } catch {
+            return false;
+        } finally {
+            searchingRef.current = false;
+            setSearching('');
+        }
+    };
 
     const sendMessage = async (text) => {
         const content = (text ?? input).trim();
-        if (!content || isBusy || awaitingAnswerRef.current) return;
+        if (!content || isBusy || awaitingAnswerRef.current || searchingRef.current) return;
 
         let conv = conversationRef.current;
         if (!conv) {
@@ -150,6 +174,14 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
 
         setError('');
         setInput('');
+
+        // guests' agent has no search tool, so their opening search runs here directly
+        if (!isAuthenticated && !seed && !messages.length) {
+            const found = await searchDirectly(content, conv.id);
+            if (found) return;
+            if (conversationRef.current?.id !== conv.id) return;
+        }
+
         setIsThinking(true);
         expectedUserCountRef.current = (conv.messages || []).filter((message) => message.role === 'user').length + 1;
         awaitingAnswerRef.current = true;
@@ -211,7 +243,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
 
     useImperativeHandle(ref, () => ({ startNewChat, openConversation }), [startNewChat]);
 
-    const hasConversation = messages.length > 0 || Boolean(seed);
+    const hasConversation = messages.length > 0 || Boolean(seed) || Boolean(searching);
     // מסתירים רשומות של קריאות לכלים והודעות עוזר ריקות,
     // ומצרפים את העסקים שנמצאו לתשובת הסוכן כדי להציגם ככרטיסיות
     const visibleMessages = groupMessagesWithBusinesses(completeMessages);
@@ -269,6 +301,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                                     <ChatMessage key={seed.ids.join()} message={{ role: 'assistant', content: '' }} businessIds={seed.ids} offerEmail />
                                 </>
                             )}
+                            {searching && <ChatMessage message={{ role: 'user', content: searching }} />}
                             {visibleMessages.map(({ message, businessIds, offerEmail }, idx) => (
                                 <motion.div
                                     key={`${message.id || idx}-${idx}`}
