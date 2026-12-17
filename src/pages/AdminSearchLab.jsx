@@ -12,6 +12,7 @@ const SAMPLES = [
 
 export default function AdminSearchLab() {
   const [access, setAccess] = useState('checking');
+  const [version,setVersion]=useState('7');
   const [mode, setMode] = useState('search');
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([]);
@@ -36,12 +37,13 @@ export default function AdminSearchLab() {
     setResult(null);
     try {
       if (mode === 'search') {
-        const response = await base44.functions.invoke('smartSearchV2', { query: term });
+        const started = performance.now();
+        const response = await base44.functions.invoke('smartSearchV'+version, { query: term });
         const data = response?.data;
-        if (response?.status >= 400 || data?.search_version !== 2 || !Array.isArray(data?.results)) {
+        if (response?.status >= 400 || data?.search_version !== (version === '5' ? 2 : Number(version)) || !Array.isArray(data?.results)) {
           throw new Error('גרסת מנוע החיפוש אינה זמינה. אין להציג תוצאות לא מאומתות.');
         }
-        setResult({ type: 'search', businesses: data.results, content: null, keywords: data.keywords || [] });
+        setResult({ type: 'search', version, elapsed: Math.round(performance.now()-started), partial:data.partial, clarification:data.clarification, businesses: data.results, content: null, keywords: data.keywords || [] });
       } else {
         const requestMessages = [...messages, { role: 'user', content: term }];
         const response = await base44.functions.invoke('agentSearchV2', {
@@ -74,19 +76,23 @@ export default function AdminSearchLab() {
   return <main dir="rtl" className="container mx-auto max-w-5xl p-5 md:p-10 space-y-6">
     <header className="space-y-2">
       <p className="text-sm text-amber-700 font-bold">ניסוי מוגבל למנהל • אינו משנה את החיפוש הציבורי</p>
-      <h1 className="text-2xl md:text-3xl font-extrabold">מעבדת חיפוש חכם V2</h1>
+      <h1 className="text-2xl md:text-3xl font-extrabold">מעבדת חיפוש חכם</h1>
       <p className="text-slate-600">בדיקה על מאגר העסקים האמיתי באמצעות AI המובנה של Base44. אין כאן שליחת הודעות או עדכון נתונים.</p>
     </header>
 
     <section className="bg-white rounded-2xl border p-5 space-y-4">
       <div role="group" aria-label="מצב בדיקה" className="flex gap-3 flex-wrap">
-        <button type="button" onClick={() => { setMode('search'); setResult(null); }}
-          className={`px-4 py-2 rounded-lg border ${mode === 'search' ? 'bg-teal-700 text-white' : 'bg-white'}`}>שלוש שורות החיפוש — מנוע משותף</button>
-        <button type="button" onClick={() => { setMode('assistant'); setResult(null); }}
-          className={`px-4 py-2 rounded-lg border ${mode === 'assistant' ? 'bg-teal-700 text-white' : 'bg-white'}`}>העוזר החכם — שיחה</button>
+        <button type="button" disabled={busy} onClick={() => { setMode('search'); setResult(null); }}
+          className={`px-4 py-2 rounded-lg border ${mode === 'search' ? 'bg-teal-700 text-white' : 'bg-white'}`}>בדיקת מנוע</button>
+        <button type="button" disabled={busy} onClick={() => { setMode('assistant'); setResult(null); }}
+          className={`px-4 py-2 rounded-lg border ${mode === 'assistant' ? 'bg-teal-700 text-white' : 'bg-white'}`}>שיחה ישנה V2</button>
         {mode === 'assistant' && <button type="button" onClick={() => {setMessages([]); setResult(null); }}
           className="px-4 py-2 rounded-lg border">התחל שיחה חדשה</button>}
       </div>
+      {mode === 'search' && <label className="flex gap-3 items-center">גרסת מנוע
+        <select value={version} disabled={busy} className="border rounded-lg px-4 py-2" onChange={e=>{setVersion(e.target.value);setResult(null);setError('')}}>
+          {['7','6','5','2'].map(v=><option key={v} value={v}>V{v}</option>)}
+        </select></label>}
       {mode === 'search' && <div className="flex flex-wrap gap-2">{SAMPLES.map(text =>
         <button key={text} type="button" className="rounded-lg bg-slate-100 text-sm px-3 py-2 hover:bg-slate-200"
           onClick={() => setQuery(text)}>{text}</button>)}</div>}
@@ -97,7 +103,7 @@ export default function AdminSearchLab() {
           maxLength={350} className="flex-1 min-w-0 border rounded-lg px-4 py-3" />
         <button type="submit" disabled={busy || !query.trim()}
           className="rounded-lg bg-teal-700 text-white px-6 py-3 disabled:opacity-50">
-          {busy ? 'מחפש...' : 'בדוק חיפוש V2'}</button>
+          {busy ? 'מחפש...' : 'בדוק חיפוש V'+(mode==='search'?version:'2')}</button>
       </form>
       {error && <p role="alert" className="text-red-700 bg-red-50 border border-red-100 rounded-lg p-3">{error}</p>}
     </section>
@@ -109,8 +115,11 @@ export default function AdminSearchLab() {
     </section>}
 
     {result && <section className="space-y-4" aria-label="תוצאות הניסוי">
-      <div className="flex justify-between items-center"><h2 className="text-xl font-bold">תוצאות מנוע V2</h2>
+      <div className="flex justify-between items-center"><h2 className="text-xl font-bold">תוצאות מנוע V{result.version || 2}</h2>
         <span className="text-slate-500">נמצאו {result.businesses?.length || 0} עסקים</span></div>
+      {result.elapsed!=null && <p>זמן תגובה {result.elapsed} אלפיות שנייה</p>}
+      {result.partial && <p role="status">הבדיקה חלקית. יש לאמת את ההתאמות.</p>}
+      {result.clarification && <p>{result.clarification}</p>}
       {result.resolvedQuery && <p className="text-sm text-slate-600">כוונה שזוהתה: {result.resolvedQuery}</p>}
       {result.type === 'assistant' && <div className="bg-slate-50 rounded-xl border p-4 whitespace-pre-wrap">{result.content}</div>}
       {result.businesses?.length ? <div className="grid md:grid-cols-2 gap-4">
@@ -118,6 +127,7 @@ export default function AdminSearchLab() {
           <h3 className="font-bold text-lg">{b.name}</h3>
           <p className="text-sm text-slate-600">{(b.categories || []).join(' • ')}</p>
           <p className="text-sm">{b.description}</p>
+          {b.unverified?.length>0 && <p className="text-amber-800">דורש בירור מול העסק — {b.unverified.join(' · ')}</p>}
           {b.match_reason && <p className="text-sm text-teal-800">סיבת התאמה: {b.match_reason}</p>}
           <p className="text-xs text-slate-500">{(b.locations || []).join(', ')}</p>
           <Link to={createBusinessUrl(b.id,b.name)} className="text-teal-700 underline">כרטיס העסק</Link>
