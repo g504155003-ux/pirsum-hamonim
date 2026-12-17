@@ -98,16 +98,16 @@ async function fetchInWindow(entityApi: any, field: string, startISO: string, en
 }
 
 function emptyRow() {
-    return { views: 0, phone_reveals: 0, phone_calls: 0, whatsapp: 0, messages: 0, recommendations: 0 };
+    return { views: 0, phone_reveals: 0, phone_calls: 0, whatsapp: 0, website_clicks: 0, messages: 0, recommendations: 0 };
 }
 
 function rowTotal(r: any): number {
-    return r.views + r.phone_reveals + r.phone_calls + r.whatsapp + r.messages + r.recommendations;
+    return r.views + r.phone_reveals + r.phone_calls + r.whatsapp + r.website_clicks + r.messages + r.recommendations;
 }
 
 function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: string, ga: any): string {
     const rowHtml = rows.length === 0
-        ? `<tr><td colspan="7" style="padding:24px;text-align:center;color:#64748b;">לא נרשמה פעילות אנושית מזוהה ביום זה.</td></tr>`
+        ? `<tr><td colspan="8" style="padding:24px;text-align:center;color:#64748b;">לא נרשמה פעילות אנושית מזוהה ביום זה.</td></tr>`
         : rows.map((r, i) => `
         <tr style="background-color:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:600;color:#0f172a;">${escapeHtml(r.name)}</td>
@@ -115,6 +115,7 @@ function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: st
           <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.phone_reveals}</td>
           <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.phone_calls}</td>
           <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.whatsapp}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.has_website ? r.website_clicks : 'אין'}</td>
           <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.messages}</td>
           <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.recommendations}</td>
         </tr>`).join('');
@@ -167,6 +168,7 @@ function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: st
           <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">הצגת טלפון</th>
           <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">חיוגים</th>
           <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">וואטסאפ</th>
+          <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">מעבר לאתר העסק</th>
           <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">פניות</th>
           <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">המלצות</th>
         </tr>
@@ -179,6 +181,7 @@ function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: st
           <td style="padding:12px 8px;text-align:center;">${totals.phone_reveals}</td>
           <td style="padding:12px 8px;text-align:center;">${totals.phone_calls}</td>
           <td style="padding:12px 8px;text-align:center;">${totals.whatsapp}</td>
+          <td style="padding:12px 8px;text-align:center;">${totals.website_clicks}</td>
           <td style="padding:12px 8px;text-align:center;">${totals.messages}</td>
           <td style="padding:12px 8px;text-align:center;">${totals.recommendations}</td>
         </tr>
@@ -264,6 +267,7 @@ export default async function (req: Request): Promise<Response> {
             if (event.event_type === 'phone_revealed') row.phone_reveals++;
             else if (event.event_type === 'phone_call') row.phone_calls++;
             else if (event.event_type === 'whatsapp_click') row.whatsapp++;
+            else if (event.event_type === 'website_click') row.website_clicks++;
         }
 
         for (const msg of messagesRaw) {
@@ -306,12 +310,16 @@ export default async function (req: Request): Promise<Response> {
 
         const businessIds = [...perBusiness.keys()];
         const businessNameById = new Map<string, string>();
+        const businessesWithWebsite = new Set<string>();
         // שליפה בקבוצות של 100 מזהים — מספר בקשות קטן וקבוע, בלי בקשה לכל עסק
         for (let i = 0; i < businessIds.length; i += 100) {
             const chunk = businessIds.slice(i, i + 100);
             try {
                 const businesses = toArray(await withRetry(() => base44.asServiceRole.entities.Business.filter({ id: { $in: chunk } })));
-                for (const b of businesses) businessNameById.set(b.id, b.name || 'עסק ללא שם');
+                for (const b of businesses) {
+                    businessNameById.set(b.id, b.name || 'עסק ללא שם');
+                    if (String(b.website_url || '').trim()) businessesWithWebsite.add(b.id);
+                }
             } catch (err) {
                 console.error('sendDailyActivitySummary business names error:', err);
             }
@@ -322,6 +330,9 @@ export default async function (req: Request): Promise<Response> {
                 business_id: businessId,
                 name: businessNameById.get(businessId) || 'עסק לא ידוע',
                 ...data,
+                has_website: businessesWithWebsite.has(businessId),
+                // לעסק בלי אתר מוצג "אין", ולכן הלחיצות שלו לא נספרות גם בסה״כ
+                website_clicks: businessesWithWebsite.has(businessId) ? data.website_clicks : 0,
             }))
             .filter((r) => rowTotal(r) > 0)
             .sort((a, b) => rowTotal(b) - rowTotal(a));
@@ -331,6 +342,7 @@ export default async function (req: Request): Promise<Response> {
             acc.phone_reveals += r.phone_reveals;
             acc.phone_calls += r.phone_calls;
             acc.whatsapp += r.whatsapp;
+            acc.website_clicks += r.website_clicks;
             acc.messages += r.messages;
             acc.recommendations += r.recommendations;
             return acc;
