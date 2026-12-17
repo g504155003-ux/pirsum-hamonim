@@ -5,7 +5,7 @@ import { MapPin, Phone, ExternalLink, Gift, BadgeCheck } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import PromoModal from '@/components/PromoModal';
 
-export default function BusinessCard({ biz }) {
+export default function BusinessCard({ biz, match }) {
     const [isPromoOpen, setIsPromoOpen] = useState(false);
     const phone = biz.phone_numbers?.[0];
     const hasWhatsapp = phone?.has_whatsapp;
@@ -54,6 +54,12 @@ export default function BusinessCard({ biz }) {
             <div className="p-3 flex flex-col gap-1 flex-grow">
                 <h3 className="font-bold text-slate-900 line-clamp-1 text-sm">{biz.name}</h3>
                 <p className="text-xs text-slate-500 line-clamp-2 flex-grow">{biz.description}</p>
+                {match?.reason && match.reason !== biz.name && match.reason !== biz.description && (
+                    <p className="text-xs text-teal-800 line-clamp-3">מתוך פרופיל העסק — {match.reason}</p>
+                )}
+                {match?.unverified?.length > 0 && (
+                    <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">כדאי לברר מול העסק — {match.unverified.join(' · ')}</p>
+                )}
                 {biz.locations?.length > 0 && (
                     <div className="flex items-center gap-1 text-xs text-slate-400">
                         <MapPin className="w-3 h-3 flex-shrink-0" />

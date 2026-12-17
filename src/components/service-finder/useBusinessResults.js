@@ -58,11 +58,8 @@ export default function useBusinessResults(ids) {
                     };
                 });
 
-            // עסקים עם מבצע פעיל או לפחות המלצה מוצגים ראשונים, וסדר המקורי נשמר בין השאר
-            return [
-                ...ordered.filter((b) => b.has_promotion || b.has_recommendation),
-                ...ordered.filter((b) => !b.has_promotion && !b.has_recommendation),
-            ];
+            // The displayed order is also used by follow-up questions and email.
+            return ordered;
         },
     });
 }

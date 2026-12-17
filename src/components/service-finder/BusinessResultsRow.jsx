@@ -5,7 +5,7 @@ import { base44 } from '@/api/base44Client';
 import BusinessCard from '@/components/agent/BusinessCard';
 import useBusinessResults from '@/components/service-finder/useBusinessResults';
 
-export default function BusinessResultsRow({ ids = [], offerEmail = false }) {
+export default function BusinessResultsRow({ ids = [], offerEmail = false, matches = {}, partial = false }) {
   const { data: businesses = [], isPending, isError, refetch } = useBusinessResults(ids);
   // idle | sending | sent | declined | login | error
   const [emailState, setEmailState] = useState('idle');
@@ -72,17 +72,18 @@ export default function BusinessResultsRow({ ids = [], offerEmail = false }) {
     <div className="w-full">
             <p className="text-xs font-bold text-slate-500 mb-1.5">{countLabel}</p>
 
+            {partial && <p role="status" className="text-sm text-amber-800">חלק מהבדיקות לא הושלמו. מומלץ לוודא את הפרטים מול העסק.</p>}
             {featuredCount > 0 &&
       <div className="ds-notice flex items-start gap-2 px-3 py-2 mb-2">
                     <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-600" />
                     <p className="text-[13px] leading-relaxed text-amber-900 font-medium">
-                        עסקים עם מבצע פעיל או עם המלצות מוצגים ראשונים ברשימה.
+                        הכרטיסים מסודרים לפי התאמה. מבצעים והמלצות מסומנים על הכרטיס.
                     </p>
                 </div>
       }
 
             <div className="flex gap-3 overflow-x-auto pb-2 w-full">
-                {visibleBusinesses.map((biz) => <BusinessCard key={biz.id} biz={biz} />)}
+                {visibleBusinesses.map((biz) => <BusinessCard key={biz.id} biz={biz} match={matches[biz.id]} />)}
             </div>
 
             {hasMore && !showAll && !askDismissed &&

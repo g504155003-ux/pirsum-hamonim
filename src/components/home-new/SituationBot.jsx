@@ -1,21 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Loader2 } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { findBusinesses } from '@/components/service-finder/findBusinesses';
+import { serviceWithin, shouldGuide } from '@/components/service-finder/searchContext';
 import { Button, Card, Chip } from '@/components/ds';
 import MicButton from '@/components/service-finder/MicButton';
 import BusinessResultsRow from '@/components/service-finder/BusinessResultsRow';
-import { SITUATIONS, findSituation } from '@/components/home-new/situations';
+import { SITUATIONS as existing, findSituation } from '@/components/home-new/situations';
 
-// the search sometimes comes back empty by mistake, so an empty answer is asked once more
-async function searchIds(query) {
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-        const res = await base44.functions.invoke('agentBusinessSearchV6', { query });
-        const ids = (res?.data?.results || []).map((b) => b.id);
-        if (ids.length) return ids;
-    }
-    return [];
-}
+const additional = [
+    {key:'business',label:'פותחים עסק',match:/פותח(?:ים|ת)? עסק|פתחתי עסק|מקימים עסק/,services:[['מיתוג','מיתוג עסקי'],['אתר','בניית אתר תדמית'],['פרסום','פרסום עסקי'],['הנהלת חשבונות','הנהלת חשבונות לעסק חדש'],['אוטומציה','אוטומציה עסקית']]},
+    {key:'book',label:'מוציאים ספר',match:/להוציא ספר|מוציא(?:ים)? ספר|כתבתי ספר/,services:[['עימוד','עימוד ספרים'],['עריכה','עריכת ספרים'],['כריכה','עיצוב כריכת ספר'],['פרסום','פרסום ספרים']]}
+]
+const SITUATIONS = [...existing,...additional];
 
 function Bubble({ children }) {
     return (
@@ -35,13 +32,16 @@ export default function SituationBot({ intro, onShowNew }) {
     const [message, setMessage] = useState('');
     const situation = SITUATIONS.find((s) => s.key === situationKey);
 
-    const { data: ids, isFetching, isError, refetch } = useQuery({
-        queryKey: ['situation-search', query],
+    const { data: result, isFetching, isError, refetch } = useQuery({
+        queryKey: ['business-finder-72', query],
         enabled: !!query,
-        staleTime: 60_000,
+        staleTime: 60000,
+        refetchOnWindowFocus: false,
         retry: false,
-        queryFn: () => searchIds(query),
+        queryFn: () => findBusinesses(query),
     });
+    const ids = result?.ids;
+
 
     const resultsRef = useRef(null);
     useEffect(() => {
@@ -49,7 +49,7 @@ export default function SituationBot({ intro, onShowNew }) {
     }, [query, ids]);
 
     const run = (value) => {
-        const clean = value.trim().slice(0, 200);
+        const clean = value.trim().slice(0, 500);
         if (clean === query) refetch();
         else setQuery(clean);
     };
@@ -62,8 +62,8 @@ export default function SituationBot({ intro, onShowNew }) {
         }
         setMessage('');
         setText(clean);
-        const found = findSituation(clean);
-        if (found) {
+        const found = findSituation(clean) || additional.find(s => s.match.test(clean));
+        if (shouldGuide(found, clean)) {
             setSituationKey(found.key);
             setQuery('');
         } else {
@@ -93,7 +93,7 @@ export default function SituationBot({ intro, onShowNew }) {
                 >
                     <textarea
                         value={text}
-                        onChange={(e) => { setText(e.target.value); setMessage(''); }}
+                        onChange={(e) => { setText(e.target.value); setSituationKey(''); setMessage(''); }}
                         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(text); } }}
                         rows={2}
                         maxLength={200}
@@ -113,9 +113,10 @@ export default function SituationBot({ intro, onShowNew }) {
                 </div>
                 {situation && (
                     <div className="flex flex-col gap-3 border-t border-slate-100 pt-4">
-                        <Bubble>בדרך כלל צריך. במה מתחילים?</Bubble>
+                        <Bubble>במה מתחילים?</Bubble>
+                        {text.trim() && <Button size="sm" variant="soft" onClick={() => run(text)}>חיפוש לפי כל מה שכתבתי</Button>}
                         <div className="flex flex-wrap gap-2">
-                            {situation.services.map(([label, search]) => <Chip key={label} active={search === query} onClick={() => run(search)}>{label}</Chip>)}
+                            {situation.services.map(([label, search]) => <Chip key={label} active={serviceWithin(text, search) === query} onClick={() => run(serviceWithin(text, search))}>{label}</Chip>)}
                         </div>
                     </div>
                 )}
@@ -135,9 +136,9 @@ export default function SituationBot({ intro, onShowNew }) {
                                 <Button size="sm" variant="outline" onClick={() => refetch()}>ניסיון נוסף</Button>
                             </div>
                         ) : ids?.length ? (
-                            <BusinessResultsRow key={query} ids={ids} offerEmail />
+                            <BusinessResultsRow key={query} ids={ids} matches={result.matches} partial={result.partial} offerEmail />
                         ) : (
-                            <p className="text-[15px]">לא נמצאו עסקים מתאימים. כדאי לנסח אחרת, או להמשיך עם העוזר החכם.</p>
+                            <p className="text-[15px]">{result?.clarification || 'לא נמצאו עסקים מתאימים. כדאי לנסח אחרת, או להמשיך עם העוזר החכם.'}</p>
                         )}
                         {!isFetching && (
                             <Button size="sm" variant="soft" className="mt-4" onClick={openAssistant}>להמשך שיחה עם העוזר החכם</Button>
