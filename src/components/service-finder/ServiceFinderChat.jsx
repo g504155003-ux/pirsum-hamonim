@@ -93,6 +93,28 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         };
     }, [attachConversation, createConversation]);
 
+    // גיבוי לעדכון החי: אם הוא לא מגיע, מושכים את התשובה מהשרת
+    useEffect(() => {
+        const id = conversation?.id;
+        if (!isThinking || !id) return undefined;
+        let cancelled = false;
+        const timer = setInterval(async () => {
+            const data = await base44.agents.getConversation(id).catch(() => null);
+            if (cancelled || !data || !awaitingAnswerRef.current || conversationRef.current?.id !== id) return;
+            const list = data.messages || [];
+            if (!hasFinalAnswer(list, expectedUserCountRef.current)) return;
+            awaitingAnswerRef.current = false;
+            conversationRef.current = data;
+            setConversation(data);
+            setMessages(list);
+            setIsThinking(false);
+        }, 3000);
+        return () => {
+            cancelled = true;
+            clearInterval(timer);
+        };
+    }, [isThinking, conversation?.id]);
+
     useEffect(() => {
         scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages, isThinking]);
