@@ -11,13 +11,15 @@ import BusinessDetails from '@/components/BusinessDetails';
 import BusinessSeoLinks from '@/components/business/BusinessSeoLinks';
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import { extractShortIdFromSlug } from '@/components/business/businessSlug';
+import { usePublicHead, retryPublicPage } from '@/lib/publicPageSeo';
+import { createBusinessUrl, extractShortIdFromSlug } from '@/components/business/businessSlug';
 import { getBusinessByShortId } from '@/functions/getBusinessByShortId';
 
 export default function BusinessClean() {
     const { slug } = useParams();
     const navigate = useNavigate();
-    const shortId = extractShortIdFromSlug(slug);
+    let shortId;
+    try { shortId = extractShortIdFromSlug(slug)?.toLowerCase(); } catch { shortId = null; }
 
     const { data: business, isLoading, error, refetch, isFetching } = useQuery({
         queryKey: ['business-clean', shortId],
@@ -25,16 +27,22 @@ export default function BusinessClean() {
             if (!shortId) throw new Error('כתובת עסק לא תקינה');
             const res = await getBusinessByShortId({ short_id: shortId });
             const found = res?.data?.business || res?.business;
-            if (!found) {
-                const notFound = new Error('העסק לא נמצא');
-                notFound.notFound = true;
-                throw notFound;
-            }
+            if (!found?.id || !found.id.startsWith(shortId)) throw new Error('Invalid business response');
             return found;
         },
         enabled: !!shortId,
         staleTime: 1000 * 60 * 5,
-        retry: (failureCount, err) => (err?.notFound || err?.response?.status === 404 ? false : failureCount < 2),
+        retry: retryPublicPage,
+    });
+
+    const label = (slug || '').replace(/-?[a-f0-9]{6,8}$/i, '').replace(/-/g, ' ').trim();
+    const name = business?.name || label || 'עסק';
+    const missing = !shortId || error?.notFound || error?.response?.status === 404 || error?.status === 404;
+    usePublicHead({
+        title: business?.seo_title || business?.name || name + ' | פרסום המונים',
+        description: business?.seo_description || business?.description?.slice(0, 160) || 'כל הפרטים על ' + name + ' בפרסום המונים.',
+        path: business ? createBusinessUrl(business.id, business.name) : window.location.pathname,
+        indexable: business ? true : undefined
     });
 
     const { data: activeLandingPage } = useQuery({
@@ -82,8 +90,8 @@ export default function BusinessClean() {
         );
     }
 
-    if (error || !business) {
-        const notFound = error?.notFound || error?.response?.status === 404;
+    if (!business) {
+        const notFound = missing;
         return (
             <div className="flex flex-col justify-center items-center h-screen px-4 text-center">
                 <div className="text-6xl mb-4">{notFound ? '😕' : '⏳'}</div>
@@ -123,7 +131,7 @@ export default function BusinessClean() {
             {landingConfig ? (
                 <LandingPageRenderer config={landingConfig} business={business} />
             ) : (
-                <BusinessDetails business={business} onBack={() => navigate(-1)} />
+                <BusinessDetails key={business.id} business={business} onBack={() => navigate(-1)} />
             )}
             <BusinessSeoLinks businessId={business.id} />
         </>

@@ -578,6 +578,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             document.head.appendChild(script);
         }
         script.text = JSON.stringify(finalSchema);
+        return () => script.remove();
 
     }, [effectiveBusiness, approvedReviews, canonicalUrlProp]);
 
