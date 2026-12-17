@@ -132,7 +132,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
 
     useEffect(() => {
         scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages.length, isThinking]);
+    }, [messages, isThinking]);
 
     const sendMessage = async (text) => {
         const content = (text ?? input).trim();

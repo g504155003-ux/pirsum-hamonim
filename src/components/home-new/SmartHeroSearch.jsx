@@ -81,7 +81,7 @@ export default function SmartHeroSearch() {
   };
 
   const openAssistant = () => {
-    window.dispatchEvent(new CustomEvent('open-assistant', { detail: { query } }));
+    window.dispatchEvent(new CustomEvent('open-assistant', { detail: { query, ids: ids || [] } }));
   };
 
   return (

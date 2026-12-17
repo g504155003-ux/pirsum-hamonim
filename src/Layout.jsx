@@ -31,11 +31,13 @@ export default function Layout({ children }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const [assistantQuery, setAssistantQuery] = useState('');
+  const [assistantIds, setAssistantIds] = useState([]);
 
   // pages can open the assistant with a request already typed (the home hero search)
   useEffect(() => {
     const open = (e) => {
       setAssistantQuery(e.detail?.query || '');
+      setAssistantIds(e.detail?.ids || []);
       setIsAssistantOpen(true);
     };
     window.addEventListener('open-assistant', open);
@@ -329,7 +331,7 @@ export default function Layout({ children }) {
             <CookieBanner />
             <WhatsAppFloatingButton />
             <EmailDesignerPromoBanner user={user} />
-            <AssistantDrawer open={isAssistantOpen} onOpenChange={setIsAssistantOpen} user={user} initialQuery={assistantQuery} onInitialQuerySent={() => setAssistantQuery('')} />
+            <AssistantDrawer open={isAssistantOpen} onOpenChange={setIsAssistantOpen} user={user} initialQuery={assistantQuery} initialIds={assistantIds} onInitialQuerySent={() => { setAssistantQuery(''); setAssistantIds([]); }} />
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
