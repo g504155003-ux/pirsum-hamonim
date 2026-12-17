@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -42,6 +42,11 @@ export default function SituationBot({ intro, onShowNew }) {
         retry: false,
         queryFn: () => searchIds(query),
     });
+
+    const resultsRef = useRef(null);
+    useEffect(() => {
+        if (query) resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, [query, ids]);
 
     const run = (value) => {
         const clean = value.trim().slice(0, 200);
@@ -117,7 +122,7 @@ export default function SituationBot({ intro, onShowNew }) {
             </Card>
 
             {query && (
-                <div aria-live="polite" className="min-w-0 lg:col-span-2">
+                <div ref={resultsRef} aria-live="polite" className="min-w-0 scroll-mt-28 lg:col-span-2">
                     <Card className="p-4 lg:p-6">
                         <p className="mb-3 text-[15px] font-bold text-[var(--ds-blue)]">תוצאות עבור: {query}</p>
                         {isFetching ? (
