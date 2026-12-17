@@ -386,8 +386,9 @@ Semantically discovered businesses must be independently verified with catalog e
 A general word such as "ייעוץ", "משפחה", "שירות" or a loosely associated category NEVER proves relevance.
 Interpret Hebrew meaning, distinguish primary requested service from an ancillary service.
 Candidates with category_match=true are listed under a category that fits the request. Include them
-only when their own name or description shows that they do this exact kind of work for this need; a category alone is not
-enough, and a business whose listing is about something else (a different product or an adjacent trade) is rejected.
+when the category is the same trade as the request, even if the description is short or generic (for example a renovation
+contractor listed under renovations). Reject them only when the listing is clearly about something else (a different product
+or an adjacent trade, such as page layout when the request is invitations for an event).
 Required location: ${requiredLocation || 'not specified'}.
 Excluded service types: ${JSON.stringify(excludedServices)}.
 Never recommend an excluded service. Honor explicit negatives and mandatory constraints. For vague requests select the most directly applicable professions.
