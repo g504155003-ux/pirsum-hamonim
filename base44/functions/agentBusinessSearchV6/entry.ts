@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
-// חיפוש עסקים עבור הסוכן: עוטף את מנוע החיפוש של האתר ומחזיר רק עסקים שאומתו כרלוונטיים,
-// מדורגים לפי התאמה, ללא השלמה למספר קבוע של תוצאות.
+// חיפוש עסקים לבאנר "לא יודעים מה לחפש" בעמוד הבית: עוטף את smartSearchV6 ומחזיר רק מידע ציבורי.
+// העוזר החכם והחיפוש הראשי ממשיכים להשתמש ב-agentBusinessSearch (גרסה 5).
 export default async function (req) {
     try {
         const base44 = createClientFromRequest(req);
@@ -11,7 +11,6 @@ export default async function (req) {
             return Response.json({ error: 'query is required' }, { status: 400 });
         }
 
-        // מנוע החיפוש מחזיר מידע ציבורי בלבד; קריאה בשירות מבטיחה חיפוש גם לאורחים לא מחוברים.
         const searchResponse = await base44.asServiceRole.functions.invoke('smartSearchV6', { query });
         const results = Array.isArray(searchResponse?.data?.results) ? searchResponse.data.results : [];
 
