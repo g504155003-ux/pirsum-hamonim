@@ -99,11 +99,19 @@ export default function CategoryCity() {
     const city = pageData?.city;
     const listing = useQuery({
         ...publicPageQuery(['category-city-cards', category], () => categoryBusinesses(category)),
-        enabled: !!category && pageQuery.isSuccess && !redirect
+        enabled: !!category && pageQuery.data !== undefined && !redirect
     });
     const businesses = useMemo(() => sortBusinessesImagesFirst(
         (listing.data || []).filter(b => businessMatchesCategoryCity(b, category, city))
     ), [listing.data, category, city]);
+    const alternatives = useMemo(() => {
+        if (businesses.length || !listing.data) return [];
+        const parent = NEIGHBORHOOD_TO_CITY[city];
+        return listing.data.filter(b => b.id && b.name)
+            .sort((a, b) => parent ? Number(businessMatchesCategoryCity(b, category, parent))
+                - Number(businessMatchesCategoryCity(a, category, parent)) : 0)
+            .slice(0, 4);
+    }, [businesses, listing.data, category, city]);
     const items = useMemo(() => businesses.map(b => ({
         name: b.name, path: createBusinessUrl(b.id, b.name)
     })), [businesses]);
@@ -229,6 +237,19 @@ export default function CategoryCity() {
                         <Building2 className="w-12 h-12 text-slate-200 mx-auto mb-3" />
                         <h2 className="text-xl font-bold text-slate-800 mb-2">עדיין אין עסקים בתחום זה</h2>
                         <p className="text-slate-500 mb-6">היה הראשון לפרסם את העסק שלך ב{pageData.category} ב{parentCity || pageData.city}{parentCity ? ` – שכונת ${pageData.city}` : ''}</p>
+                        {alternatives.length > 0 && (
+                            <div className="mt-4">
+                                <h3 className="font-bold mb-2">עסקים בתחום באזורים אחרים</h3>
+                                <div className="flex flex-wrap justify-center gap-2">
+                                    {alternatives.map(b => (
+                                        <Link key={b.id} to={createBusinessUrl(b.id, b.name)}
+                                            className="rounded-full bg-teal-50 text-teal-800 px-3 py-1.5 text-sm">
+                                            {b.name}{b.locations?.length ? ' · ' + b.locations.slice(0, 2).join(', ') : ''}
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                     </section>
                 )}
 

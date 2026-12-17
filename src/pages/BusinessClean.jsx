@@ -65,7 +65,7 @@ export default function BusinessClean() {
             try {
                 const stored = JSON.parse(localStorage.getItem('owned_business_ids') || '[]');
                 if (stored.includes(business.id)) return;
-            } catch (_) {}
+            } catch {}
 
             let fingerprint = null;
             try {
@@ -73,11 +73,11 @@ export default function BusinessClean() {
                 const fp = await FingerprintJS.load();
                 const result = await fp.get();
                 fingerprint = result.visitorId;
-            } catch (_) {}
+            } catch {}
 
             try {
                 await recordViewCount({ businessId: business.id, fingerprint });
-            } catch (_) {}
+            } catch {}
         };
         countView();
     }, [business?.id, hasLandingPage]);
