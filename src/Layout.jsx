@@ -30,6 +30,17 @@ export default function Layout({ children }) {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+  const [assistantQuery, setAssistantQuery] = useState('');
+
+  // pages can open the assistant with a request already typed (the home hero search)
+  useEffect(() => {
+    const open = (e) => {
+      setAssistantQuery(e.detail?.query || '');
+      setIsAssistantOpen(true);
+    };
+    window.addEventListener('open-assistant', open);
+    return () => window.removeEventListener('open-assistant', open);
+  }, []);
 
   // Default SEO meta tags (overridden by individual pages/businesses)
   // Google Search Console verification tags (both domains)
@@ -318,7 +329,7 @@ export default function Layout({ children }) {
             <CookieBanner />
             <WhatsAppFloatingButton />
             <EmailDesignerPromoBanner user={user} />
-            <AssistantDrawer open={isAssistantOpen} onOpenChange={setIsAssistantOpen} user={user} />
+            <AssistantDrawer open={isAssistantOpen} onOpenChange={setIsAssistantOpen} user={user} initialQuery={assistantQuery} onInitialQuerySent={() => setAssistantQuery('')} />
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         

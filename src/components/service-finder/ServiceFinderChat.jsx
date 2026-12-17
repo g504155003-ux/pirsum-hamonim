@@ -24,7 +24,7 @@ const SUGGESTIONS = [
 ];
 
 // ליבת הצ'אט של מוצא השירותים — משמשת גם בעמוד וגם בחלון הצד
-const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = false }, ref) {
+const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = false, initialQuery = '', onInitialQuerySent }, ref) {
     const [conversation, setConversation] = useState(null);
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
@@ -35,6 +35,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     const unsubscribeRef = useRef(null);
     const awaitingAnswerRef = useRef(false);
     const expectedUserCountRef = useRef(0);
+    const initialQueryRef = useRef(initialQuery);
     const { messages: completeMessages, isLoadingResults, resultsError, retryResults } = useCompleteToolResults(conversation?.id, messages);
     const isBusy = isThinking || isLoadingResults;
 
@@ -74,7 +75,8 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         let cancelled = false;
         (async () => {
             try {
-                const savedId = localStorage.getItem(STORAGE_KEY);
+                // a request handed in from outside starts a fresh conversation
+                const savedId = initialQueryRef.current ? null : localStorage.getItem(STORAGE_KEY);
                 const saved = savedId
                     ? await base44.agents.getConversation(savedId).catch(() => null)
                     : null;
@@ -124,6 +126,14 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
             setError('שליחת ההודעה נכשלה. נסה שוב.');
         }
     };
+
+    useEffect(() => {
+        const first = initialQueryRef.current;
+        if (!first || !conversation) return;
+        initialQueryRef.current = '';
+        sendMessage(first);
+        onInitialQuerySent?.();
+    }, [conversation]);
 
     const handleKeyDown = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {

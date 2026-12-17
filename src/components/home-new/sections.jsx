@@ -9,7 +9,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { getIconByKey } from '@/lib/iconMap';
 import { Button, Badge, Chip, Card, Price, SectionHead, Highlight, Smile, Dot } from '@/components/ds';
-import Select from '@/components/ds/Select';
+import SmartHeroSearch from '@/components/home-new/SmartHeroSearch';
 import PlaceFieldCommunityFilter, { EMPTY_FILTER, filterActive, matchFilter } from '@/components/PlaceFieldCommunityFilter';
 
 const slug = (name) => encodeURIComponent((name || '').trim().replace(/\s+/g, '-'));
@@ -30,13 +30,9 @@ function Thumb({ src, className }) {
     : <div className={cn('bg-[var(--ds-surface-blue)]', className)} aria-hidden />;
 }
 
-// ---------- hero: title, the bag with the search, category chips, "טרי מהשבוע" ----------
+// ---------- hero: title, the bag with the free-text search, "טרי מהשבוע" ----------
 
 export function HomeHero({ feed }) {
-  const navigate = useNavigate();
-  const [q, setQ] = useState('');
-  const [city, setCity] = useState('');
-  const [category, setCategory] = useState('');
   // the cream opening fills the rest of the first screen (below the site header)
   const heroRef = useRef(null);
   const [minH, setMinH] = useState(null);
@@ -51,14 +47,6 @@ export function HomeHero({ feed }) {
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
-  const submit = (e) => {
-    e.preventDefault();
-    const p = new URLSearchParams();
-    if (q.trim()) p.set('q', q.trim());
-    if (city) p.set('city', city);
-    if (category) p.set('category', category);
-    navigate(`/Search?${p.toString()}`);
-  };
   return (
     <section ref={heroRef} style={minH ? { minHeight: minH } : undefined} className="flex flex-col bg-[var(--ds-surface-cream)] pb-8 pt-10 lg:pt-14">
       <div className="home-inner mx-auto flex w-full max-w-[1240px] flex-1 flex-col px-4 lg:px-6">
@@ -66,32 +54,7 @@ export function HomeHero({ feed }) {
           <span className="whitespace-nowrap text-[var(--ds-ink)]">מה חדש?</span> <span className="whitespace-nowrap text-[var(--ds-yellow)] [text-shadow:0_2px_0_rgba(17,69,122,.08)]">יש חדש!</span>
         </h1>
         <Smile className="relative z-10 mx-auto -mb-[42px] mt-1 w-[180px] lg:-mb-[60px] lg:w-[260px]" />
-        {/* same height as when the category chips sat under the search, with the search centered vertically */}
-        <div className="relative px-4 pb-11 pt-[68px] md:py-[88px] lg:px-10 lg:py-24">
-          {/* the bag: rounded yellow trapezoid, wide at the top and narrower at the bottom (Figma 333:331) */}
-          <div aria-hidden className="absolute inset-0 origin-top rounded-[48px] bg-[var(--ds-yellow)] shadow-[var(--ds-shadow-raised)] [transform:perspective(1100px)_rotateX(7deg)]" />
-          <div className="relative">
-          <form onSubmit={submit} className="mx-auto grid max-w-[1000px] items-center gap-2 rounded-[var(--ds-r-lg)] bg-white p-3 shadow-[var(--ds-shadow-card)] md:grid-cols-[1.6fr_1fr_1fr_auto]">
-            <label className="flex flex-col px-3">
-              <span className="ds-xs text-[var(--ds-ink-muted)]">מה מחפשים?</span>
-              <span className="flex items-center gap-2">
-                <Search className="h-4 w-4 shrink-0 text-[var(--ds-ink-muted)]" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="עסק, מוצר, שירות או הצורך שלכם…" className="h-11 w-full min-w-0 bg-transparent text-[15px] outline-none" />
-              </span>
-            </label>
-            {/* both fields render right away (their lists fill in when the data arrives), so the grid never shifts */}
-            <div className="flex flex-col border-[var(--ds-border-soft)] px-3 md:border-s">
-              <span className="ds-xs text-[var(--ds-ink-muted)]">אזור</span>
-              <Select value={city} onChange={setCity} options={feed.cities} allLabel="כל האזורים" searchPlaceholder="חיפוש עיר או אזור…" />
-            </div>
-            <div className="flex flex-col border-[var(--ds-border-soft)] px-3 md:border-s">
-              <span className="ds-xs text-[var(--ds-ink-muted)]">תחום</span>
-              <Select value={category} onChange={setCategory} options={feed.categories.map((c) => c.name)} allLabel="כל התחומים" searchPlaceholder="חיפוש תחום…" />
-            </div>
-            <Button type="submit" size="lg" pill={false} className="w-full md:w-auto"><Search className="h-4 w-4" />חיפוש</Button>
-          </form>
-          </div>
-        </div>
+        <SmartHeroSearch />
         <div className="mt-auto"><FreshRow items={feed.fresh} /></div>
       </div>
     </section>

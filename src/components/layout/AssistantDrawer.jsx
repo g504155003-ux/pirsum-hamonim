@@ -6,7 +6,7 @@ import ServiceFinderChat from '@/components/service-finder/ServiceFinderChat';
 import ChatHistoryPanel from '@/components/service-finder/ChatHistoryPanel';
 
 // חלון צד של העוזר החכם — נפתח מהאייקון בכותרת בכל עמוד
-export default function AssistantDrawer({ open, onOpenChange, user }) {
+export default function AssistantDrawer({ open, onOpenChange, user, initialQuery, onInitialQuerySent }) {
     const chatRef = useRef(null);
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
@@ -93,7 +93,7 @@ export default function AssistantDrawer({ open, onOpenChange, user }) {
                                 .assistant-chat .text-xs { font-size: 13.5px; line-height: 1.65; }
                                 .assistant-chat .text-base { font-size: 16px; }
                             `}</style>
-                            <ServiceFinderChat ref={chatRef} compact />
+                            <ServiceFinderChat ref={chatRef} compact initialQuery={initialQuery} onInitialQuerySent={onInitialQuerySent} />
                         </div>
                     </motion.aside>
                 </>
