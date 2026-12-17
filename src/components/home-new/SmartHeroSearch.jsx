@@ -10,13 +10,13 @@ import BusinessResultsRow from '@/components/service-finder/BusinessResultsRow';
 // The hero search: one free-text line, answered by the same search engine the smart assistant uses.
 
 const EXAMPLES = [
-  'צריך אינסטלטור דחוף בבני ברק',
+  'צריך רואה חשבון לפתיחת עסק',
   'מחפשת גרפיקאית בירושלים לעיצוב הזמנה',
   'יועץ משכנתאות באזור מודיעין',
   'צלם לבר מצווה בבית שמש',
   'מי בונה אתרים לעסק קטן באלעד?',
 ];
-const SHORTCUTS = ['אינסטלטור', 'צלם לאירוע', 'רואה חשבון', 'קייטרינג'];
+const SHORTCUTS = ['גרפיקאי', 'צלם לאירוע', 'רואה חשבון', 'קייטרינג'];
 const IDLE_PLACEHOLDER = 'כתבו במילים שלכם מה אתם מחפשים';
 
 // types and erases the examples in the placeholder; stops while the visitor is using the field
