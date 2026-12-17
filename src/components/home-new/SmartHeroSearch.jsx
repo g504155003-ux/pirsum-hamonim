@@ -65,7 +65,7 @@ export default function SmartHeroSearch() {
   });
 
   useEffect(() => {
-    if (query) resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (query) resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [query, ids]);
 
   const run = (text) => {
@@ -132,7 +132,7 @@ export default function SmartHeroSearch() {
       </div>
 
       {query && (
-        <div ref={resultsRef} aria-live="polite" className="mt-8">
+        <div ref={resultsRef} aria-live="polite" className="mt-8 scroll-mt-28">
           <Card className="p-4 lg:p-6">
             <p className="mb-3 text-[15px] font-bold text-[var(--ds-blue)]">תוצאות עבור: {query}</p>
             {isFetching ? (
