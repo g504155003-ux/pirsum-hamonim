@@ -5,8 +5,9 @@ import assert from 'node:assert/strict'
 import React from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {MemoryRouter} from 'react-router-dom'
-import {QueryClient,QueryClientProvider} from '@tanstack/react-query'
+
 const require=createRequire(import.meta.url)
+const {QueryClient,QueryClientProvider}=require("@tanstack/react-query")
 const bundle=await build({
  stdin:{contents:"export {default as Row} from './src/components/service-finder/BusinessResultsRow.jsx'; export {findBusinesses} from './src/components/service-finder/findBusinesses.js';",resolveDir:process.cwd()},
  write:false,platform:'node',format:'cjs',bundle:true,external:['react','react-dom','react-router-dom','@tanstack/react-query'],alias:{'@':process.cwd()+'/src'},
