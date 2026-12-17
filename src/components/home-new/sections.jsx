@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { categoryIconFor } from '@/lib/categoryIcons';
 import BusinessLikeButton from '@/components/BusinessLikeButton';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { MapPin, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, ShoppingCart, X, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -10,6 +10,7 @@ import { base44 } from '@/api/base44Client';
 import { getIconByKey } from '@/lib/iconMap';
 import { Button, Badge, Chip, Card, Price, SectionHead, Highlight, Smile, Dot } from '@/components/ds';
 import SmartHeroSearch from '@/components/home-new/SmartHeroSearch';
+import SituationBot from '@/components/home-new/SituationBot';
 import PlaceFieldCommunityFilter, { EMPTY_FILTER, filterActive, matchFilter } from '@/components/PlaceFieldCommunityFilter';
 
 const slug = (name) => encodeURIComponent((name || '').trim().replace(/\s+/g, '-'));
@@ -244,49 +245,19 @@ function DotToSmile({ className }) {
   );
 }
 
-const NEEDS = ['בעל מקצוע', 'מוצר לקנייה', 'שירות לאירוע'];
-
-export function BotQuiz({ feed }) {
-  const navigate = useNavigate();
-  const [step, setStep] = useState(0);
-  const [a, setA] = useState({ need: '', category: '', city: '' });
-  const total = 3;
-  const finish = (ans = a) => {
-    const p = new URLSearchParams();
-    if (ans.need && ans.need !== 'בעל מקצוע') p.set('q', ans.need.replace('לקנייה', '').replace('לאירוע', 'אירוע').trim());
-    if (ans.category) p.set('category', ans.category);
-    if (ans.city) p.set('city', ans.city);
-    navigate(`/Search?${p.toString()}`);
-  };
-  const choose = (k, v) => setA((x) => ({ ...x, [k]: x[k] === v ? '' : v }));
+export function BotQuiz() {
   const showNew = () => document.getElementById('whats-new')?.scrollIntoView({ behavior: 'smooth' });
-  const q = [
-    { title: 'מה אתם צריכים?', key: 'need', options: NEEDS, extra: <Chip onClick={showNew}>לא בטוח/ה — תראו לי חדש</Chip> },
-    { title: 'באיזה תחום?', key: 'category', options: feed.categories.slice(0, 10).map((c) => c.name) },
-    { title: 'באיזה אזור?', key: 'city', options: feed.cities.slice(0, 12) },
-  ][step];
   return (
     <Shell>
-      <Card tone="cream" className="grid items-center gap-8 p-6 lg:grid-cols-[1fr_1.3fr] lg:p-10">
-        <div className="relative">
-          <DotToSmile className="-ms-3 mb-1 h-[88px] w-[128px]" />
-          <h2 className="ds-h1">לא יודעים מה לחפש?<br />הבוט ישאל 3 שאלות קצרות <br className="hidden sm:inline" />ויכוון אתכם</h2>
-        </div>
-        <Card className="flex flex-col gap-4 p-6">
-          <p className="ds-sm font-bold text-[var(--ds-yellow)]">0{step + 1}/{total}</p>
-          <h3 className="ds-h4">{q.title}</h3>
-          <div className="flex flex-wrap gap-2">
-            {q.options.map((o) => <Chip key={o} active={a[q.key] === o} onClick={() => choose(q.key, o)}>{o}</Chip>)}
-            {q.extra}
-          </div>
-          <div className="flex gap-3 pt-2">
-            {step < total - 1
-              ? <Button arrow onClick={() => setStep(step + 1)}>הבא</Button>
-              : <Button arrow onClick={() => finish()}>תראו לי תוצאות</Button>}
-            {step > 0 && <Button variant="ghost" onClick={() => setStep(step - 1)}>חזרה</Button>}
-          </div>
-        </Card>
-      </Card>
+      <SituationBot
+        onShowNew={showNew}
+        intro={(
+          <>
+            <DotToSmile className="-ms-3 mb-1 h-[88px] w-[128px]" />
+            <h2 className="ds-h1">לא יודעים מה לחפש?<br />ספרו לנו מה קורה, <br className="hidden sm:inline" />ונכוון אתכם</h2>
+          </>
+        )}
+      />
     </Shell>
   );
 }
