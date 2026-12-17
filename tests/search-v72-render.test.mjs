@@ -4,7 +4,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import React from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
-import {MemoryRouter} from 'react-router-dom'
+import {StaticRouter} from 'react-router-dom/server.js'
 
 const require=createRequire(import.meta.url)
 const {QueryClient,QueryClientProvider}=require("@tanstack/react-query")
@@ -21,7 +21,7 @@ const {Row,findBusinesses}=out.exports
 test('render retains order, promotion, six results, reason and qualification',()=>{
  const q=new QueryClient(),ids=['1','2','3','4','5','6','7']
  q.setQueryData(['service-finder-businesses',...ids],ids.map(id=>({id,name:'vendor'+id,has_recommendation:id==='2'})))
- const html=renderToStaticMarkup(React.createElement(QueryClientProvider,{client:q},React.createElement(MemoryRouter,{},React.createElement(Row,{ids,matches:{1:{reason:'מחיצות',unverified:['מחיר']}}}))))
+ const html=renderToStaticMarkup(React.createElement(QueryClientProvider,{client:q},React.createElement(StaticRouter,{location:'/'},React.createElement(Row,{ids,matches:{1:{reason:'מחיצות',unverified:['מחיר']}}}))))
  assert.ok(html.includes('vendor1')&&html.indexOf('vendor1')<html.indexOf('vendor2'))
  assert.ok(html.includes('vendor6')&&!html.includes('vendor7'))
  assert.ok(html.includes('מחיצות')&&html.includes('מחיר'))
@@ -38,4 +38,3 @@ test('single client deduplicates, handles recovery and fails closed on rate limi
  globalThis.__invoke=async()=>{throw Object.assign(Error('quota'),{status:429})}
  await assert.rejects(findBusinesses('צלם'),/quota/)
 })
-

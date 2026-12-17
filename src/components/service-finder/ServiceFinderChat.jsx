@@ -47,7 +47,11 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     const awaitingAnswerRef = useRef(false);
     const expectedUserCountRef = useRef(0);
     // results already found by the home search are shown as they are, without asking the agent again
-    const [handedSeed] = useState(() => (initialQuery && initialIds?.length ? { query: initialQuery, ids: initialIds, matches: queryClient.getQueryData(['business-finder-72', initialQuery])?.matches, partial: queryClient.getQueryData(['business-finder-72', initialQuery])?.partial } : null));
+    const [handedSeed] = useState(() => {
+        if (!initialQuery || !initialIds?.length) return null;
+        const cached = queryClient.getQueryData(['business-finder-72', initialQuery]);
+        return { query: initialQuery, ids: initialIds, matches: cached?.matches, partial: cached?.partial };
+    });
     const [storedSearches, setStoredSearches] = useState(() => (handedSeed ? [{ ...handedSeed, after: 0 }] : []));
     const initialQueryRef = useRef(handedSeed ? '' : initialQuery);
     const firstSeed = storedSearches.length ? null : findSeed(messages);

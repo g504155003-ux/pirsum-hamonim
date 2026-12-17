@@ -7,7 +7,10 @@ export function saveSearches(conversationId, searches) {
     try {
         // Do not persist catalogue content or the agent's generated text.
         const compact = searches.map(({ query, ids, after, display, partial }) => ({query, ids, after, display, partial}));
-        sessionStorage.setItem(KEY + ':' + conversationId, JSON.stringify({ conversationId, searches: compact }));
+        const value = JSON.stringify({conversationId, searches: compact});
+        sessionStorage.setItem(KEY + ':' + conversationId, value);
+        // Preserve the existing last-search handoff when a tab is reopened.
+        localStorage.setItem(KEY, value);
     } catch { /* storage may be disabled; the current React state is still usable */ }
 }
 
