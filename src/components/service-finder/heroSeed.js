@@ -4,12 +4,16 @@ const TYPE = 'hero_search';
 
 // every search that ran outside the agent, with the number of agent messages that came before it
 export function saveSearches(conversationId, searches) {
-    localStorage.setItem(KEY, JSON.stringify({ conversationId, searches }));
+    try {
+        // Do not persist catalogue content or the agent's generated text.
+        const compact = searches.map(({ query, ids, after, display, partial }) => ({query, ids, after, display, partial}));
+        sessionStorage.setItem(KEY + ':' + conversationId, JSON.stringify({ conversationId, searches: compact }));
+    } catch { /* storage may be disabled; the current React state is still usable */ }
 }
 
 export function loadSearches(conversationId) {
     try {
-        const saved = JSON.parse(localStorage.getItem(KEY));
+        const saved = JSON.parse(sessionStorage.getItem(KEY + ':' + conversationId) || localStorage.getItem(KEY));
         if (saved?.conversationId !== conversationId) return [];
         return saved.searches || [{ query: saved.query, ids: saved.ids, after: 0 }];
     } catch {

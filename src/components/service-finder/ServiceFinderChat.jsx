@@ -14,6 +14,10 @@ import useCompleteToolResults from '@/components/service-finder/useCompleteToolR
 import useBusinessResults from '@/components/service-finder/useBusinessResults';
 import { buildSeedContext, findSeed, isFollowUp, loadSearches, saveSearches } from '@/components/service-finder/heroSeed';
 
+import { findBusinesses } from '@/components/service-finder/findBusinesses';
+import { refine, isRefinement, compareOrDiscuss } from '@/components/service-finder/searchContext';
+import { useQueryClient } from '@tanstack/react-query';
+
 const AGENT_NAME = 'ServiceFinderAgent';
 export const CHAT_STORAGE_KEY = 'service_finder_conversation_id';
 const STORAGE_KEY = CHAT_STORAGE_KEY;
@@ -36,13 +40,14 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     const [searching, setSearching] = useState('');
     const searchingRef = useRef(false);
     const { isAuthenticated } = useAuth();
+    const queryClient = useQueryClient();
     const scrollRef = useRef(null);
     const conversationRef = useRef(null);
     const unsubscribeRef = useRef(null);
     const awaitingAnswerRef = useRef(false);
     const expectedUserCountRef = useRef(0);
     // results already found by the home search are shown as they are, without asking the agent again
-    const [handedSeed] = useState(() => (initialQuery && initialIds?.length ? { query: initialQuery, ids: initialIds } : null));
+    const [handedSeed] = useState(() => (initialQuery && initialIds?.length ? { query: initialQuery, ids: initialIds, matches: queryClient.getQueryData(['business-finder-72', initialQuery])?.matches, partial: queryClient.getQueryData(['business-finder-72', initialQuery])?.partial } : null));
     const [storedSearches, setStoredSearches] = useState(() => (handedSeed ? [{ ...handedSeed, after: 0 }] : []));
     const initialQueryRef = useRef(handedSeed ? '' : initialQuery);
     const firstSeed = storedSearches.length ? null : findSeed(messages);
@@ -143,17 +148,35 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     // returns true when there is nothing left to ask the agent
     const searchDirectly = async (query, conversationId, userCount) => {
         try {
-            if ((lastSearch || userCount) && isFollowUp(query, lastBusinesses)) return false;
-            const res = await base44.functions.invoke('agentBusinessSearch', { query });
+            const narrowing = !!lastSearch && isRefinement(query);
+            const answerToQuestion = lastSearch?.clarification && !lastSearch.ids?.length;
+            const newRequest = /(?:מחפש|צריך|צריכ|תמצא|תמצאי|איך מחלקים|איפה מוכר|איפה שוכר|מי יכול|רוצה לקנות|אני רוצה)/.test(query);
+            if (!narrowing && !newRequest && (compareOrDiscuss(query) || ((lastSearch || userCount) && isFollowUp(query, lastBusinesses)))) return false;
+            const term = answerToQuestion && !narrowing && !newRequest
+                ? lastSearch.query + ' — הבהרה: ' + query
+                : refine(lastSearch?.query, query);
+            if (term.length > 500) {
+                setError('הבקשה ארוכה מדי. אפשר לקצר אותה או לפתוח שיחה חדשה.');
+                setInput(query);
+                return true;
+            }
+            const result = await queryClient.fetchQuery({
+                queryKey: ['business-finder-72', term],
+                queryFn: () => findBusinesses(term),
+                staleTime: 60000,
+                retry: false,
+            });
             if (conversationRef.current?.id !== conversationId) return true;
-            const ids = (res?.data?.results || []).map((business) => business.id);
-            if (!ids.length) return false;
-            const next = [...searches, { query, ids, after: userCount }];
+            const next = [...searches, { ...result, query: term, display: query, after: userCount }];
             saveSearches(conversationId, next);
             setStoredSearches(next);
             return true;
         } catch {
-            return false;
+            if (conversationRef.current?.id === conversationId) {
+                setInput(query);
+                setError('החיפוש לא הושלם. אפשר לנסות שוב.');
+            }
+            return true;
         }
     };
 
@@ -175,8 +198,8 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         setInput('');
         const userCount = (conv.messages || []).filter((message) => message.role === 'user').length;
 
-        // guests' agent has no search tool, so their new searches run here directly
-        if (!isAuthenticated) {
+        // Share retrieval for guests and members. Conversation and actions stay with the agent.
+        {
             searchingRef.current = true;
             setSearching(content);
             const found = await searchDirectly(content, conv.id, userCount);
@@ -189,7 +212,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         expectedUserCountRef.current = userCount + 1;
         awaitingAnswerRef.current = true;
         // the first message after a search tells the agent what is already on screen
-        const notes = lastSearch && lastSearch.after === userCount ? buildSeedContext(lastSearch, lastBusinesses) : [];
+        const notes = lastSearch && lastSearch.after === userCount && lastSearch.ids?.length ? buildSeedContext(lastSearch, lastBusinesses) : [];
         if (!isAuthenticated) notes.push({ type: 'guest', message: 'הגולש אינו מחובר. אל תשמור דבר בזיכרון.', data: {} });
         const context = notes.length ? { custom_context: notes } : {};
         setMessages((prev) => [...prev, { role: 'user', content }]);
@@ -261,8 +284,8 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         while (nextSearch < searches.length && searches[nextSearch].after <= count) {
             const search = searches[nextSearch];
             const key = `search-${nextSearch}`;
-            timeline.push({ key: `${key}-query`, message: { role: 'user', content: search.query } });
-            timeline.push({ key: `${key}-results`, message: { role: 'assistant', content: '' }, businessIds: search.ids, offerEmail: true });
+            timeline.push({ key: `${key}-query`, message: { role: 'user', content: search.display || search.query } });
+            timeline.push({ key: `${key}-results`, message: { role: 'assistant', content: search.ids.length ? '' : search.clarification || 'לא נמצאו עסקים לפי התנאים החדשים. אפשר להרחיב את החיפוש.', matches: search.matches, partial: search.partial }, businessIds: search.ids, offerEmail: true });
             nextSearch += 1;
         }
     };

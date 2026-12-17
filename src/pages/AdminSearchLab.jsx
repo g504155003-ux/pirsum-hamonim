@@ -12,7 +12,7 @@ const SAMPLES = [
 
 export default function AdminSearchLab() {
   const [access, setAccess] = useState('checking');
-  const [version,setVersion]=useState('7');
+  const [version,setVersion]=useState('72');
   const [mode, setMode] = useState('search');
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([]);
@@ -91,7 +91,7 @@ export default function AdminSearchLab() {
       </div>
       {mode === 'search' && <label className="flex gap-3 items-center">גרסת מנוע
         <select value={version} disabled={busy} className="border rounded-lg px-4 py-2" onChange={e=>{setVersion(e.target.value);setResult(null);setError('')}}>
-          {['7','6','5','2'].map(v=><option key={v} value={v}>{v==='7'?'V7.1':'V'+v}</option>)}
+          {['72','7','6','5','2'].map(v=><option key={v} value={v}>{v==='72'?'V7.2':v==='7'?'V7.1':'V'+v}</option>)}
         </select></label>}
       {mode === 'search' && <div className="flex flex-wrap gap-2">{SAMPLES.map(text =>
         <button key={text} type="button" className="rounded-lg bg-slate-100 text-sm px-3 py-2 hover:bg-slate-200"
@@ -103,7 +103,7 @@ export default function AdminSearchLab() {
           maxLength={350} className="flex-1 min-w-0 border rounded-lg px-4 py-3" />
         <button type="submit" disabled={busy || !query.trim()}
           className="rounded-lg bg-teal-700 text-white px-6 py-3 disabled:opacity-50">
-          {busy ? 'מחפש...' : 'בדוק חיפוש V'+(mode==='search'?(version==='7'?'7.1':version):'2')}</button>
+          {busy ? 'מחפש...' : 'בדוק חיפוש V'+(mode==='search'?(version==='72'?'7.2':version==='7'?'7.1':version):'2')}</button>
       </form>
       {error && <p role="alert" className="text-red-700 bg-red-50 border border-red-100 rounded-lg p-3">{error}</p>}
     </section>
@@ -115,7 +115,7 @@ export default function AdminSearchLab() {
     </section>}
 
     {result && <section className="space-y-4" aria-label="תוצאות הניסוי">
-      <div className="flex justify-between items-center"><h2 className="text-xl font-bold">תוצאות מנוע V{result.version==='7'?'7.1':result.version || 2}</h2>
+      <div className="flex justify-between items-center"><h2 className="text-xl font-bold">תוצאות מנוע V{result.version==='72'?'7.2':result.version==='7'?'7.1':result.version || 2}</h2>
         <span className="text-slate-500">נמצאו {result.businesses?.length || 0} עסקים</span></div>
       {result.elapsed!=null && <p>זמן תגובה {result.elapsed} אלפיות שנייה</p>}
       {result.partial && <p role="status">הבדיקה חלקית. יש לאמת את ההתאמות.</p>}
