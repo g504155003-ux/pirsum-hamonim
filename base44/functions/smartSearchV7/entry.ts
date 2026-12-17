@@ -42,4 +42,4 @@ export default async function(req) {
  }catch{ return Response.json({error:'search unavailable'},{status:503}) }
 }
 
-// Branch benchmark build 1
+// Benchmark build 2
