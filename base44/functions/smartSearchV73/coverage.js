@@ -23,3 +23,33 @@ export function alternate(query,related){
   return query.length+prefix.length+3<=350?prefix+' — '+query:query.slice(0,350)
 }
 
+
+// Require evidence of the requested action in addition to the general industry.
+export function refineOffers(query, docs) {
+  const q=normalize(query)
+  const parcel=/חביל/.test(q)&&/להעביר|לשלוח|שילוח|משלוח|שליחות/.test(q)&&!/נופש|חבילות תקשורת|גלישה/.test(q)
+  const stay=/דיר[הת]/.test(q)&&/שבת|בחג|לחג|סוף השבוע/.test(q)
+  const photo=/^(?:מחפש |צריך )?(?:צלם|צילום) ל?(?:בר מצווה|בר מצוה|בת מצווה|בת מצוה|אירוע|חתונה)$/.test(q)
+  const rules=[
+    [/פטיפור/,/פטיפור|פטי פור/],
+    [/גינגל/,/גינגל|כתיבת (?:שיר|מילים|המנו)|כותב[ת]? שיר/],
+    [/כתם.{0,20}שטיח|ניקוי.{0,20}שטיח/,/שטיח/],
+    [/אנושי.{0,20}טלפו|יענו לטלפון/,/מענה|טלפונ|טלמרקטינג|מזכירות/],
+    [/פנסי/,/פנסי/],
+    [/תוכנה.{0,30}משימות|מטלות.{0,25}תוכנה/,/ניהול משימות|מטלות|משימות ומעקב|מעקב משימות|משימות ופרויקטים/],
+    [/מחלקים חדר.{0,25}בלי לבנות/,/אקורדיון|מחיצ|מתקפל/],
+    [/הדמיה אדריכלית|הדמיות אדריכליות|דירה.{0,25}תלת מ/,/הדמיות|שירותי הדמיה|יצירת הדמיה|רינדור|המחשה אדריכלית/],
+  ]
+  const required=rules.filter(([re])=>re.test(q)).map(([,proof])=>proof)
+  if(parcel)required.push(/שליחויות|שילוח|משלוחי חבילות|חבילות.{0,25}יעד/)
+  const eligible=docs.filter(d=>d.exact||required.every(re=>re.test(d.body)))
+  for(const d of eligible){
+    if(stay){
+      const short=/שבת|חג|נופש|צימר|לילה|ימים|טווח קצר/.test(d.body)
+      d.priority=/דיר/.test(d.body)&&/לשבת|לחג/.test(d.body)?3:short&&/דיר/.test(d.body)?2:short?1:0
+    }
+    if(photo&&/צילום אירוע|צילומי אירוע|צילום תמונות/.test(d.body))d.specialist=true
+  }
+  return {docs:stay?eligible.filter(d=>d.exact||d.priority):eligible,
+    hint:parcel?' A package to be sent to a customer means a physical parcel. Include local couriers serving the requested area. ':''}
+}

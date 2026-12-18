@@ -1,7 +1,7 @@
 import {createClientFromRequest} from 'npm:@base44/sdk@0.8.54'
 import {eligibleCatalog} from '../../shared/searchCatalog.ts'
 import {match,shortlist} from '../../shared/businessSearch.js'
-import {coverage,alternate} from './coverage.js'
+import {coverage,alternate,refineOffers} from './coverage.js'
 
 export default async function(req){
  if(req.method!=='POST')return Response.json({error:'POST required'},{status:405})
@@ -18,7 +18,7 @@ export default async function(req){
      if(!Array.isArray(result?.data?.results))throw Error('incomplete')
      return result.data.results.map(b=>b.id)
    }
-   const data=await match(rows,query,opts=>api.integrations.Core.InvokeLLM(opts),expand,{more,seen:body.seen,coverage})
+   const data=await match(rows,query,opts=>api.integrations.Core.InvokeLLM(opts),expand,{more,seen:body.seen,coverage,refineOffers})
    return Response.json(data)
  }catch{return Response.json({error:'search unavailable'},{status:503})}
 }
