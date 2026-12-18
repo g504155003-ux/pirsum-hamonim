@@ -135,12 +135,12 @@ function BusinessFeedCard({ b }) {
 }
 
 // The three filters above every card list on the home page: באזור | בתחום | בקהילה (shared component)
-const matchFeed = (b, f) => matchFilter({ cities: b?.cities, field: b?.mainCategory, communities: b?.communities }, f);
-const PlaceFieldCommunity = ({ feed, value, onChange }) => (
+export const matchFeed = (b, f) => matchFilter({ cities: b?.cities, field: b?.mainCategory, communities: b?.communities }, f);
+export const PlaceFieldCommunity = ({ feed, value, onChange }) => (
   <PlaceFieldCommunityFilter areas={feed.cities} fields={feed.categories.map((c) => c.name)} value={value} onChange={onChange} />
 );
 
-function NoMatch({ onClear }) {
+export function NoMatch({ onClear }) {
   return (
     <Card tone="soft" className="flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
       <p className="ds-sm font-semibold text-[var(--ds-blue)]">אין כרגע תוצאות לסינון הזה. שווה להרחיב אותו או להציץ שוב בקרוב.</p>
@@ -264,23 +264,22 @@ export function BotQuiz() {
 
 // ---------- deals / products ----------
 
-const DEAL_FILTERS = [
+export const DEAL_FILTERS = [
   ['new', 'הכי חדשים'],
   ['ending', 'נגמרים בקרוב'],
   ['online', 'אונליין'],
 ];
 
-export function DealsSection({ feed, user }) {
-  const [filter, setFilter] = useState('new');
-  const [f, setF] = useState(EMPTY_FILTER);
-  const list = useMemo(() => {
-    const all = feed.deals.filter((d) => matchFeed(d.business, f));
-    if (filter === 'ending') return all.filter((d) => d.ends).sort((a, b) => new Date(a.ends) - new Date(b.ends));
-    if (filter === 'online') return all.filter((d) => d.business.cities.includes('ארצי')); // "ארצי" is how businesses mark online / nationwide service
-    return all;
-  }, [feed.deals, filter, f]);
+// filter + sort the deal cards (shared by the home section and the all-deals page)
+export function filterDeals(deals, filter, f) {
+  const all = deals.filter((d) => matchFeed(d.business, f));
+  if (filter === 'ending') return all.filter((d) => d.ends).sort((a, b) => new Date(a.ends) - new Date(b.ends));
+  if (filter === 'online') return all.filter((d) => d.business.cities.includes('ארצי')); // "ארצי" is how businesses mark online / nationwide service
+  return all;
+}
 
-  // likes: which deals this user liked (their own DealLike rows) + local overrides after a click
+// likes: which deals this user liked (their own DealLike rows) + local overrides after a click
+export function useDealLikes(feed, user) {
   const { data: myLikes = [] } = useQuery({
     queryKey: ['my-deal-likes', user?.email],
     enabled: !!user?.email,
@@ -312,12 +311,20 @@ export function DealsSection({ feed, user }) {
       setTouched((t) => ({ ...t, [d.likeKey]: cur }));
     }
   };
+  return { likeState, toggleLike };
+}
+
+export function DealsSection({ feed, user }) {
+  const [filter, setFilter] = useState('new');
+  const [f, setF] = useState(EMPTY_FILTER);
+  const list = useMemo(() => filterDeals(feed.deals, filter, f), [feed.deals, filter, f]);
+  const { likeState, toggleLike } = useDealLikes(feed, user);
 
   if (!feed.deals.length) return null;
 
   return (
     <Shell id="deals">
-      <SectionHead title="מבצעים" highlight="חדשים" className="mb-6" />
+      <SectionHead title="מבצעים" highlight="חדשים" link="/rankings/promos" linkLabel="לכל המבצעים החדשים" className="mb-6" />
       <div className="mb-8 flex flex-wrap items-center gap-2">
         {DEAL_FILTERS.map(([k, l]) => <Chip key={k} active={filter === k} onClick={() => setFilter(k)}>{l}</Chip>)}
         <span aria-hidden className="mx-1 h-5 w-px bg-[var(--ds-border-soft)]" />
@@ -335,7 +342,7 @@ export function DealsSection({ feed, user }) {
 }
 
 // Deal card (Figma "מבצעים חדשים"): yellow-outlined label, business + validity chips, details link and likes
-function DealCard({ d, like, onLike }) {
+export function DealCard({ d, like, onLike }) {
   return (
     <Link to={d.business.url} className="group block h-full">
       <article className="flex h-full flex-col overflow-hidden rounded-[22px] border-[0.5px] border-[rgba(17,69,122,0.5)] bg-white shadow-[0_0_20px_rgba(17,69,122,0.12)] transition-shadow group-hover:shadow-[0_6px_28px_rgba(17,69,122,0.22)]">
