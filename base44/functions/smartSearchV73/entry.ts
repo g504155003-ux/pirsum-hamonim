@@ -22,4 +22,4 @@ export default async function(req){
    return Response.json(data)
  }catch{return Response.json({error:'search unavailable'},{status:503})}
 }
-// Revision 3: distinguish combined catalogue categories from services.
+// Revision 4: require short-term rental evidence.

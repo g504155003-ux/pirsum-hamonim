@@ -47,7 +47,7 @@ export function refineOffers(query, docs) {
   for(const d of eligible){
     if(stay){
       const evidence=d.body.replaceAll('דירות להשכרה ונופש','')
-      const short=/שבת|(?:^| )[בל]?חג(?:ים)?(?: |$)|נופש|צימר|לילה|ימים|טווח קצר/.test(evidence)
+      const short=/שבת|(?:^| )[בל]?חג(?:ים)?(?: |$)|נופש|צימר|ללילה|לכמה ימים|לימים ספורים|טווח קצר/.test(evidence)
       d.priority=/דיר/.test(evidence)&&/(?:^| )ל(?:שבת|חג)(?:ות|ים)?(?: |$)/.test(evidence)?3:short&&/דיר/.test(d.body)?2:short?1:0
     }
     if(photo&&/צילום אירוע|צילומי אירוע|צילום תמונות/.test(d.body))d.specialist=true
