@@ -33,3 +33,13 @@ test('no second judge for already-seen candidates',async()=>{
  const r=await search('צילום אירועים',assert.fail,async()=>['a'],{more:true,seen:['a']})
  assert.deepEqual(r.results,[])
 })
+test('maintain direct service evidence and prefer explicit holiday rentals',async()=>{
+ const {refineOffers}=await import('../base44/functions/smartSearchV73/coverage.js')
+ const data=[{id:'a',name:'צימר בגליל',description:'דירת נופש'},{id:'b',name:'אירוח',description:'דירה להשכרה לשבת או לחג'}]
+ const r=await match(data,'מחפש דירה לחג',async()=>({matches:[pick,{...pick,key:1,fit:90}]}),assert.fail,{coverage,refineOffers})
+ assert.deepEqual(r.results.map(x=>x.id),['b','a'])
+ const candidates=[{body:'משרד ניקיון'},{body:'ניקוי שטיחים בבית'}]
+ assert.deepEqual(refineOffers('ניקוי שטיח',candidates).docs,[candidates[1]])
+ const parcels=[{body:'שליחויות'},{body:'השכרת דירה'}]
+ assert.deepEqual(refineOffers('לשלוח חבילה',parcels).docs,[parcels[0]])
+})
