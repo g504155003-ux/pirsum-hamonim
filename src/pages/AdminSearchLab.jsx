@@ -44,11 +44,11 @@ export default function AdminSearchLab() {
           throw new Error('גרסת מנוע החיפוש אינה זמינה. אין להציג תוצאות לא מאומתות.');
         }
         const first = Math.round(performance.now()-started);
-        if (version === '73' && data.can_expand) {
+        if (['73','8'].includes(version) && data.can_expand) {
           const seen = new Set(data.results.map(x=>x.id));
           try {
-            const {data: extra} = await base44.functions.invoke('smartSearchV73', {query:term, phase:'more', seen:[...seen]});
-            if (extra?.search_version !== 73 || !Array.isArray(extra.results)) throw Error();
+            const {data: extra} = await base44.functions.invoke('smartSearchV'+version, {query:term, phase:'more', seen:[...seen]});
+            if (extra?.search_version !== Number(version) || !Array.isArray(extra.results)) throw Error();
             data.results = data.results.concat(extra.results.filter(b=>!seen.has(b.id)&&seen.add(b.id))).slice(0,20);
             data.partial ||= extra.partial;
           } catch { data.partial = true; }
@@ -101,7 +101,7 @@ export default function AdminSearchLab() {
       </div>
       {mode === 'search' && <label className="flex gap-3 items-center">גרסת מנוע
         <select value={version} disabled={busy} className="border rounded-lg px-4 py-2" onChange={e=>{setVersion(e.target.value);setResult(null);setError('')}}>
-          {['73','72','7','6','5','2'].map(v=><option key={v} value={v}>{v==='73'?'V7.3':v==='72'?'V7.2':v==='7'?'V7.1':'V'+v}</option>)}
+          {['8','73','72','7','6','5','2'].map(v=><option key={v} value={v}>{v==='73'?'V7.3':v==='72'?'V7.2':v==='7'?'V7.1':'V'+v}</option>)}
         </select></label>}
       {mode === 'search' && <div className="flex flex-wrap gap-2">{SAMPLES.map(text =>
         <button key={text} type="button" className="rounded-lg bg-slate-100 text-sm px-3 py-2 hover:bg-slate-200"
