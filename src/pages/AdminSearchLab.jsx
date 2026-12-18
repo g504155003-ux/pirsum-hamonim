@@ -12,7 +12,7 @@ const SAMPLES = [
 
 export default function AdminSearchLab() {
   const [access, setAccess] = useState('checking');
-  const [version,setVersion]=useState('73');
+  const [version,setVersion]=useState('8');
   const [mode, setMode] = useState('search');
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([]);

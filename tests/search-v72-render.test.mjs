@@ -30,11 +30,11 @@ test('render retains order, promotion, six results, reason and qualification',()
 })
 test('single client deduplicates, handles recovery and fails closed on rate limits',async()=>{
  const invoke=[]
- globalThis.__invoke=async fn=>{invoke.push(fn);if(fn==='smartSearchV73')throw Error();return {data:{search_version:72,results:[{id:'b'},{id:'a'},{id:'b'}]}}}
+ globalThis.__invoke=async fn=>{invoke.push(fn);if(fn==='smartSearchV8')throw Error();return {data:{search_version:73,results:[{id:'b'},{id:'a'},{id:'b'}]}}}
  const result=await findBusinesses('צלם')
  assert.deepEqual(result.ids,['b','a'])
  assert.equal(result.partial,false)
- assert.deepEqual(invoke,['smartSearchV73','smartSearchV72'])
+ assert.deepEqual(invoke,['smartSearchV8','smartSearchV73'])
  globalThis.__invoke=async()=>{throw Object.assign(Error('quota'),{status:429})}
  await assert.rejects(findBusinesses('צלם'),/quota/)
 })
@@ -44,7 +44,7 @@ test('both banners and chat share one extension, retain order and isolate later 
  let calls=0
  globalThis.__invoke=async (_,body)=>{
     calls++
-    return {data:{search_version:73,can_expand:!body.phase,results:body.phase?[{id:'b'},{id:'a'},{id:'a'}]:[{id:'b',match_reason:'צילום'}]}}
+    return {data:{search_version:8,can_expand:!body.phase,results:body.phase?[{id:'b'},{id:'a'},{id:'a'}]:[{id:'b',match_reason:'צילום'}]}}
  }
  const term='צילום', initial=await findBusinesses(term)
  assert.equal(initial.pending,true)
@@ -67,8 +67,22 @@ test('both banners and chat share one extension, retain order and isolate later 
  client.clear()
 })
 test('waits on empty first pass and skips extension for clarification',async()=>{
- globalThis.__invoke=async (_,body)=>({data:{search_version:73,can_expand:true,results:body.phase?[{id:'c'}]:[]}})
+ globalThis.__invoke=async (_,body)=>({data:{search_version:8,can_expand:true,results:body.phase?[{id:'c'}]:[]}})
  assert.deepEqual((await findBusinesses('מקום')).ids,['c'])
- globalThis.__invoke=async()=>({data:{search_version:73,clarification:'איזה שירות?',results:[]}})
+ globalThis.__invoke=async()=>({data:{search_version:8,clarification:'איזה שירות?',results:[]}})
  assert.equal((await findBusinesses('אירוע')).clarification,'איזה שירות?')
+})
+
+test('recovery keeps supplement on the same engine',async()=>{
+ const calls=[],client=new QueryClient()
+ globalThis.__invoke=async (fn,body)=>{
+  calls.push(fn)
+  if(fn==='smartSearchV8')throw Error('unavailable')
+  return {data:{search_version:73,results:[{id:body.phase?'two':'one'}],can_expand:!body.phase}}
+ }
+ const initial=await findBusinesses('בקשה')
+ const all=await completeSearch(client,'בקשה',initial)
+ assert.deepEqual(all.ids,['one','two'])
+ assert.deepEqual(calls,['smartSearchV8','smartSearchV73','smartSearchV73'])
+ client.clear()
 })
