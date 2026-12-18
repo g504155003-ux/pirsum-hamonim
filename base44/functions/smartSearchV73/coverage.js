@@ -31,6 +31,7 @@ export function refineOffers(query, docs) {
   const stay=/דיר[הת]/.test(q)&&/שבת|בחג|לחג|סוף השבוע/.test(q)
   const photo=/^(?:מחפש |צריך )?(?:צלם|צילום) ל?(?:בר מצווה|בר מצוה|בת מצווה|בת מצוה|אירוע|חתונה)$/.test(q)
   const rules=[
+    [/(?:עיצוב[י]?|סידור[י]?|מגש[י]?) פירות|מגשי פרות/,/(?:עיצוב[י]?|סידור[י]?|מגש[י]?) פ[י]?רות(?! ברים)|פ[י]?רות מעוצב/],
     [/פטיפור/,/פטיפור|פטי פור/],
     [/גינגל/,/גינגל|כתיבת (?:שיר|מילים|המנו)|כותב[ת]? שיר/],
     [/כתם.{0,20}שטיח|ניקוי.{0,20}שטיח/,/שטיח/],
@@ -45,8 +46,9 @@ export function refineOffers(query, docs) {
   const eligible=docs.filter(d=>d.exact||required.every(re=>re.test(d.body)))
   for(const d of eligible){
     if(stay){
-      const short=/שבת|חג|נופש|צימר|לילה|ימים|טווח קצר/.test(d.body)
-      d.priority=/דיר/.test(d.body)&&/לשבת|לחג/.test(d.body)?3:short&&/דיר/.test(d.body)?2:short?1:0
+      const evidence=d.body.replaceAll('דירות להשכרה ונופש','')
+      const short=/שבת|(?:^| )[בל]?חג(?:ים)?(?: |$)|נופש|צימר|לילה|ימים|טווח קצר/.test(evidence)
+      d.priority=/דיר/.test(evidence)&&/(?:^| )ל(?:שבת|חג)(?:ות|ים)?(?: |$)/.test(evidence)?3:short&&/דיר/.test(d.body)?2:short?1:0
     }
     if(photo&&/צילום אירוע|צילומי אירוע|צילום תמונות/.test(d.body))d.specialist=true
   }

@@ -31,4 +31,3 @@ export async function eligibleCatalog(api){
   }
   return [...rows.values()].filter(d=>!d.is_draft&&isBusinessActiveSubscription(d))
 }
-
