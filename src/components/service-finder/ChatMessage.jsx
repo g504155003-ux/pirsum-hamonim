@@ -47,7 +47,7 @@ export default function ChatMessage({ message, businessIds = [], offerEmail = fa
                     )}
                 </div>}
 
-                {!isUser && <BusinessResultsRow ids={businessIds} matches={message.matches} partial={message.partial} offerEmail={offerEmail} />}
+                {!isUser && <BusinessResultsRow ids={businessIds} matches={message.matches} partial={message.partial} checking={message.checking} offerEmail={offerEmail} />}
             </div>
         </div>
     );

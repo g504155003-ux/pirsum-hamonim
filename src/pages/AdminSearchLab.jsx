@@ -12,7 +12,7 @@ const SAMPLES = [
 
 export default function AdminSearchLab() {
   const [access, setAccess] = useState('checking');
-  const [version,setVersion]=useState('72');
+  const [version,setVersion]=useState('73');
   const [mode, setMode] = useState('search');
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([]);
@@ -43,7 +43,17 @@ export default function AdminSearchLab() {
         if (response?.status >= 400 || data?.search_version !== (version === '5' ? 2 : Number(version)) || !Array.isArray(data?.results)) {
           throw new Error('גרסת מנוע החיפוש אינה זמינה. אין להציג תוצאות לא מאומתות.');
         }
-        setResult({ type: 'search', version, elapsed: Math.round(performance.now()-started), partial:data.partial, clarification:data.clarification, businesses: data.results, content: null, keywords: data.keywords || [] });
+        const first = Math.round(performance.now()-started);
+        if (version === '73' && data.can_expand) {
+          const seen = new Set(data.results.map(x=>x.id));
+          try {
+            const {data: extra} = await base44.functions.invoke('smartSearchV73', {query:term, phase:'more', seen:[...seen]});
+            if (extra?.search_version !== 73 || !Array.isArray(extra.results)) throw Error();
+            data.results = data.results.concat(extra.results.filter(b=>!seen.has(b.id)&&seen.add(b.id))).slice(0,20);
+            data.partial ||= extra.partial;
+          } catch { data.partial = true; }
+        }
+        setResult({ type: 'search', version, first, elapsed: Math.round(performance.now()-started), partial:data.partial, clarification:data.clarification, businesses: data.results, content: null, keywords: data.keywords || [] });
       } else {
         const requestMessages = [...messages, { role: 'user', content: term }];
         const response = await base44.functions.invoke('agentSearchV2', {
@@ -91,7 +101,7 @@ export default function AdminSearchLab() {
       </div>
       {mode === 'search' && <label className="flex gap-3 items-center">גרסת מנוע
         <select value={version} disabled={busy} className="border rounded-lg px-4 py-2" onChange={e=>{setVersion(e.target.value);setResult(null);setError('')}}>
-          {['72','7','6','5','2'].map(v=><option key={v} value={v}>{v==='72'?'V7.2':v==='7'?'V7.1':'V'+v}</option>)}
+          {['73','72','7','6','5','2'].map(v=><option key={v} value={v}>{v==='73'?'V7.3':v==='72'?'V7.2':v==='7'?'V7.1':'V'+v}</option>)}
         </select></label>}
       {mode === 'search' && <div className="flex flex-wrap gap-2">{SAMPLES.map(text =>
         <button key={text} type="button" className="rounded-lg bg-slate-100 text-sm px-3 py-2 hover:bg-slate-200"
@@ -103,7 +113,7 @@ export default function AdminSearchLab() {
           maxLength={350} className="flex-1 min-w-0 border rounded-lg px-4 py-3" />
         <button type="submit" disabled={busy || !query.trim()}
           className="rounded-lg bg-teal-700 text-white px-6 py-3 disabled:opacity-50">
-          {busy ? 'מחפש...' : 'בדוק חיפוש V'+(mode==='search'?(version==='72'?'7.2':version==='7'?'7.1':version):'2')}</button>
+          {busy ? 'מחפש...' : 'בדוק חיפוש V'+(mode==='search'?(version==='73'?'7.3':version==='72'?'7.2':version==='7'?'7.1':version):'2')}</button>
       </form>
       {error && <p role="alert" className="text-red-700 bg-red-50 border border-red-100 rounded-lg p-3">{error}</p>}
     </section>
@@ -115,9 +125,9 @@ export default function AdminSearchLab() {
     </section>}
 
     {result && <section className="space-y-4" aria-label="תוצאות הניסוי">
-      <div className="flex justify-between items-center"><h2 className="text-xl font-bold">תוצאות מנוע V{result.version==='72'?'7.2':result.version==='7'?'7.1':result.version || 2}</h2>
+      <div className="flex justify-between items-center"><h2 className="text-xl font-bold">תוצאות מנוע V{result.version==='73'?'7.3':result.version==='72'?'7.2':result.version==='7'?'7.1':result.version || 2}</h2>
         <span className="text-slate-500">נמצאו {result.businesses?.length || 0} עסקים</span></div>
-      {result.elapsed!=null && <p>זמן תגובה {result.elapsed} אלפיות שנייה</p>}
+      {result.elapsed!=null && <p>תשובה ראשונה תוך {result.first} אלפיות שנייה, זמן כולל {result.elapsed} אלפיות שנייה</p>}
       {result.partial && <p role="status">הבדיקה חלקית. יש לאמת את ההתאמות.</p>}
       {result.clarification && <p>{result.clarification}</p>}
       {result.resolvedQuery && <p className="text-sm text-slate-600">כוונה שזוהתה: {result.resolvedQuery}</p>}

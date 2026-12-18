@@ -14,7 +14,7 @@ import useCompleteToolResults from '@/components/service-finder/useCompleteToolR
 import useBusinessResults from '@/components/service-finder/useBusinessResults';
 import { buildSeedContext, findSeed, isFollowUp, loadSearches, saveSearches } from '@/components/service-finder/heroSeed';
 
-import { findBusinesses } from '@/components/service-finder/findBusinesses';
+import { findBusinesses, searchKey, completeSearch } from '@/components/service-finder/findBusinesses';
 import { refine, isRefinement, compareOrDiscuss } from '@/components/service-finder/searchContext';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -49,8 +49,8 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     // results already found by the home search are shown as they are, without asking the agent again
     const [handedSeed] = useState(() => {
         if (!initialQuery || !initialIds?.length) return null;
-        const cached = queryClient.getQueryData(['business-finder-72', initialQuery]);
-        return { query: initialQuery, ids: initialIds, matches: cached?.matches, partial: cached?.partial };
+        const cached = queryClient.getQueryData(searchKey(initialQuery));
+        return { query: initialQuery, ids: initialIds, ...cached };
     });
     const [storedSearches, setStoredSearches] = useState(() => (handedSeed ? [{ ...handedSeed, after: 0 }] : []));
     const initialQueryRef = useRef(handedSeed ? '' : initialQuery);
@@ -147,7 +147,22 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
 
     useEffect(() => {
         scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages, isThinking, searching, storedSearches]);
+    }, [messages, isThinking, searching, storedSearches.length]);
+
+    useEffect(() => {
+        const id = conversation?.id;
+        if (!id || !storedSearches.length) return;
+        saveSearches(id, storedSearches);
+        let active = true;
+        for (const entry of storedSearches) {
+            if (!entry.pending) continue;
+            completeSearch(queryClient, entry.query, entry).then((finished) => {
+                if (!active || conversationRef.current?.id !== id) return;
+                setStoredSearches(old => old.map(s => s === entry ? {...s, ...finished} : s));
+            });
+        }
+        return () => { active = false; };
+    }, [conversation?.id, storedSearches, queryClient]);
 
     // returns true when there is nothing left to ask the agent
     const searchDirectly = async (query, conversationId, userCount) => {
@@ -165,15 +180,13 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                 return true;
             }
             const result = await queryClient.fetchQuery({
-                queryKey: ['business-finder-72', term],
+                queryKey: searchKey(term),
                 queryFn: () => findBusinesses(term),
                 staleTime: 60000,
                 retry: false,
             });
             if (conversationRef.current?.id !== conversationId) return true;
-            const next = [...searches, { ...result, query: term, display: query, after: userCount }];
-            saveSearches(conversationId, next);
-            setStoredSearches(next);
+            setStoredSearches(old => [...(old.length ? old : searches), { ...result, query: term, display: query, after: userCount }]);
             return true;
         } catch {
             if (conversationRef.current?.id === conversationId) {
@@ -289,7 +302,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
             const search = searches[nextSearch];
             const key = `search-${nextSearch}`;
             timeline.push({ key: `${key}-query`, message: { role: 'user', content: search.display || search.query } });
-            timeline.push({ key: `${key}-results`, message: { role: 'assistant', content: search.ids.length ? '' : search.clarification || 'לא נמצאו עסקים לפי התנאים החדשים. אפשר להרחיב את החיפוש.', matches: search.matches, partial: search.partial }, businessIds: search.ids, offerEmail: true });
+            timeline.push({ key: `${key}-results`, message: { role: 'assistant', content: search.ids.length ? '' : search.clarification || 'לא נמצאו עסקים לפי התנאים החדשים. אפשר להרחיב את החיפוש.', matches: search.matches, partial: search.partial, checking: search.pending }, businessIds: search.ids, offerEmail: true });
             nextSearch += 1;
         }
     };

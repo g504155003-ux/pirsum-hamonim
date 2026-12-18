@@ -9,7 +9,7 @@ import {StaticRouter} from 'react-router-dom/server.js'
 const require=createRequire(import.meta.url)
 const {QueryClient,QueryClientProvider}=require("@tanstack/react-query")
 const bundle=await build({
- stdin:{contents:"export {default as Row} from './src/components/service-finder/BusinessResultsRow.jsx'; export {findBusinesses} from './src/components/service-finder/findBusinesses.js';",resolveDir:process.cwd()},
+ stdin:{contents:"export {default as Row} from './src/components/service-finder/BusinessResultsRow.jsx'; export {findBusinesses,completeSearch,searchKey} from './src/components/service-finder/findBusinesses.js';",resolveDir:process.cwd()},
  write:false,platform:'node',format:'cjs',bundle:true,external:['react','react-dom','react-router-dom','@tanstack/react-query'],alias:{'@':process.cwd()+'/src'},
  plugins:[{name:'mock',setup(ctx){
   ctx.onResolve({filter:/^@\/(api\/base44Client|lib\/publicRecommendations|lib\/topicCovers|components\/PromoModal|components\/business\/businessSlug|components\/ui\/button)$/},args=>({path:args.path,namespace:'mock'}))
@@ -17,7 +17,7 @@ const bundle=await build({
  }}]})
 const out={}
 new Function('module','require',bundle.outputFiles[0].text)(out,require)
-const {Row,findBusinesses}=out.exports
+const {Row,findBusinesses,completeSearch,searchKey}=out.exports
 test('render retains order, promotion, six results, reason and qualification',()=>{
  const q=new QueryClient(),ids=['1','2','3','4','5','6','7']
  q.setQueryData(['service-finder-businesses',...ids],ids.map(id=>({id,name:'vendor'+id,has_recommendation:id==='2'})))
@@ -30,11 +30,45 @@ test('render retains order, promotion, six results, reason and qualification',()
 })
 test('single client deduplicates, handles recovery and fails closed on rate limits',async()=>{
  const invoke=[]
- globalThis.__invoke=async fn=>{invoke.push(fn);if(fn==='smartSearchV72')throw Error();return {data:{results:[{id:'b'},{id:'a'},{id:'b'}]}}}
+ globalThis.__invoke=async fn=>{invoke.push(fn);if(fn==='smartSearchV73')throw Error();return {data:{search_version:72,results:[{id:'b'},{id:'a'},{id:'b'}]}}}
  const result=await findBusinesses('צלם')
  assert.deepEqual(result.ids,['b','a'])
- assert.equal(result.partial,true)
- assert.deepEqual(invoke,['smartSearchV72','smartSearchV6'])
+ assert.equal(result.partial,false)
+ assert.deepEqual(invoke,['smartSearchV73','smartSearchV72'])
  globalThis.__invoke=async()=>{throw Object.assign(Error('quota'),{status:429})}
  await assert.rejects(findBusinesses('צלם'),/quota/)
+})
+
+test('both banners and chat share one extension, retain order and isolate later requests',async()=>{
+ const client=new QueryClient()
+ let calls=0
+ globalThis.__invoke=async (_,body)=>{
+    calls++
+    return {data:{search_version:73,can_expand:!body.phase,results:body.phase?[{id:'b'},{id:'a'},{id:'a'}]:[{id:'b',match_reason:'צילום'}]}}
+ }
+ const term='צילום', initial=await findBusinesses(term)
+ assert.equal(initial.pending,true)
+ assert.deepEqual(initial.ids,['b'])
+ client.setQueryData(searchKey(term),initial)
+ const [one,two]=await Promise.all([completeSearch(client,term,initial),completeSearch(client,term,initial)])
+ assert.equal(calls,2)
+ assert.deepEqual(one,two)
+ assert.equal(one.matches.b.reason,'צילום')
+ assert.deepEqual(client.getQueryData(searchKey(term)).ids,['b','a'])
+ const newer=await findBusinesses(term)
+ client.setQueryData(searchKey(term),newer)
+ await completeSearch(client,term,initial)
+ assert.equal(client.getQueryData(searchKey(term)).requestKey,newer.requestKey)
+ globalThis.__invoke=async()=>{throw Error('offline')}
+ const partial=await completeSearch(client,term,newer)
+ assert.equal(partial.partial,true)
+ assert.equal(partial.pending,false)
+ assert.deepEqual(partial.ids,['b'])
+ client.clear()
+})
+test('waits on empty first pass and skips extension for clarification',async()=>{
+ globalThis.__invoke=async (_,body)=>({data:{search_version:73,can_expand:true,results:body.phase?[{id:'c'}]:[]}})
+ assert.deepEqual((await findBusinesses('מקום')).ids,['c'])
+ globalThis.__invoke=async()=>({data:{search_version:73,clarification:'איזה שירות?',results:[]}})
+ assert.equal((await findBusinesses('אירוע')).clarification,'איזה שירות?')
 })
