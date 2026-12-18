@@ -15,6 +15,10 @@ export default function useBusinessResults(ids) {
         enabled: ids.length > 0,
         staleTime: 60_000,
         retry: false,
+        placeholderData: (previous, prior) => {
+            const before = prior?.queryKey.slice(1);
+            if (before?.length && before.length < ids.length && before.every((id, i) => id === ids[i])) return previous;
+        },
         queryFn: async () => {
             const [page, recommendationsPage] = await Promise.all([
                 base44.entities.Business.filter({

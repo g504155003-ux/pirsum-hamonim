@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Bot, Loader2 } from 'lucide-react';
-import { findBusinesses } from '@/components/service-finder/findBusinesses';
+import useBusinessSearch from '@/components/service-finder/useBusinessSearch';
 import { serviceWithin, shouldGuide } from '@/components/service-finder/searchContext';
 import { Button, Card, Chip } from '@/components/ds';
 import MicButton from '@/components/service-finder/MicButton';
@@ -32,25 +31,18 @@ export default function SituationBot({ intro, onShowNew }) {
     const [message, setMessage] = useState('');
     const situation = SITUATIONS.find((s) => s.key === situationKey);
 
-    const { data: result, isFetching, isError, refetch } = useQuery({
-        queryKey: ['business-finder-72', query],
-        enabled: !!query,
-        staleTime: 60000,
-        refetchOnWindowFocus: false,
-        retry: false,
-        queryFn: () => findBusinesses(query),
-    });
+    const { data: result, isFetching, isError, refetch, isStale } = useBusinessSearch(query);
     const ids = result?.ids;
 
 
     const resultsRef = useRef(null);
     useEffect(() => {
         if (query) resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, [query, ids]);
+    }, [query]);
 
     const run = (value) => {
         const clean = value.trim().slice(0, 500);
-        if (clean === query) refetch();
+        if (clean === query) { if (!isFetching && (isError || isStale)) refetch(); }
         else setQuery(clean);
     };
 
@@ -136,7 +128,7 @@ export default function SituationBot({ intro, onShowNew }) {
                                 <Button size="sm" variant="outline" onClick={() => refetch()}>ניסיון נוסף</Button>
                             </div>
                         ) : ids?.length ? (
-                            <BusinessResultsRow key={query} ids={ids} matches={result.matches} partial={result.partial} offerEmail />
+                            <BusinessResultsRow key={query} ids={ids} matches={result.matches} partial={result.partial} checking={result.pending} offerEmail />
                         ) : (
                             <p className="text-[15px]">{result?.clarification || 'לא נמצאו עסקים מתאימים. כדאי לנסח אחרת, או להמשיך עם העוזר החכם.'}</p>
                         )}

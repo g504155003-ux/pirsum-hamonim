@@ -5,7 +5,7 @@ import { base44 } from '@/api/base44Client';
 import BusinessCard from '@/components/agent/BusinessCard';
 import useBusinessResults from '@/components/service-finder/useBusinessResults';
 
-export default function BusinessResultsRow({ ids = [], offerEmail = false, matches = {}, partial = false }) {
+export default function BusinessResultsRow({ ids = [], offerEmail = false, matches = {}, checking = false, partial = false }) {
   const { data: businesses = [], isPending, isError, refetch } = useBusinessResults(ids);
   // idle | sending | sent | declined | login | error
   const [emailState, setEmailState] = useState('idle');
@@ -72,6 +72,7 @@ export default function BusinessResultsRow({ ids = [], offerEmail = false, match
     <div className="w-full">
             <p className="text-xs font-bold text-slate-500 mb-1.5">{countLabel}</p>
 
+            {checking && <p role="status" className="text-sm text-muted-foreground">בודקים אם יש עסקים מתאימים נוספים...</p>}
             {partial && <p role="status" className="text-sm text-amber-800">חלק מהבדיקות לא הושלמו. מומלץ לוודא את הפרטים מול העסק.</p>}
             {featuredCount > 0 &&
       <div className="ds-notice flex items-start gap-2 px-3 py-2 mb-2">

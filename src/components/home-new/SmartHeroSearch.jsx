@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { Search, Loader2 } from 'lucide-react';
-import { findBusinesses } from '@/components/service-finder/findBusinesses';
+import useBusinessSearch from '@/components/service-finder/useBusinessSearch';
 import { Button, Card } from '@/components/ds';
 import MicButton from '@/components/service-finder/MicButton';
 import BusinessResultsRow from '@/components/service-finder/BusinessResultsRow';
@@ -53,20 +52,13 @@ export default function SmartHeroSearch() {
   const resultsRef = useRef(null);
   const placeholder = useTypingPlaceholder(!focused && !value);
 
-  const { data: result, isFetching, isError, refetch } = useQuery({
-        queryKey: ['business-finder-72', query],
-        enabled: !!query,
-        staleTime: 60000,
-        refetchOnWindowFocus: false,
-        retry: false,
-        queryFn: () => findBusinesses(query),
-    });
+  const { data: result, isFetching, isError, refetch, isStale } = useBusinessSearch(query);
     const ids = result?.ids;
 
 
   useEffect(() => {
     if (query) resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [query, ids]);
+  }, [query]);
 
   const run = (text) => {
     const clean = text.trim().slice(0, 200);
@@ -76,7 +68,7 @@ export default function SmartHeroSearch() {
     }
     setMessage('');
     setValue(clean);
-    if (clean === query) refetch();
+    if (clean === query) { if (!isFetching && (isError || isStale)) refetch(); }
     else setQuery(clean);
   };
 
@@ -145,7 +137,7 @@ export default function SmartHeroSearch() {
                 <Button size="sm" variant="outline" onClick={() => refetch()}>ניסיון נוסף</Button>
               </div>
             ) : ids?.length ? (
-              <BusinessResultsRow key={query} ids={ids} matches={result.matches} partial={result.partial} offerEmail />
+              <BusinessResultsRow key={query} ids={ids} matches={result.matches} partial={result.partial} checking={result.pending} offerEmail />
             ) : (
               <p className="text-[15px]">{result?.clarification || 'לא נמצאו עסקים מתאימים. כדאי לנסח אחרת, או להמשיך עם העוזר החכם.'}</p>
             )}
