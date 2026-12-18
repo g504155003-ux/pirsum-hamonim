@@ -54,6 +54,7 @@ import VideoGuide from './pages/VideoGuide';
 import CategoryBrowse from './pages/CategoryBrowse';
 import BusinessRanking from './pages/BusinessRanking';
 import NewestBusinesses from './pages/NewestBusinesses';
+import AllDeals from './pages/AllDeals';
 import AllCategories from './pages/AllCategories';
 import GoogleCalendarMonthly from './pages/GoogleCalendarMonthly';
 import TzintukSettings from './pages/TzintukSettings';
@@ -177,6 +178,7 @@ const AuthenticatedApp = () => {
       <Route path="/SyncDashboard" element={<LayoutWrapper currentPageName="SyncDashboard"><SyncDashboard /></LayoutWrapper>} />
       <Route path="/category/:superSlug" element={<LayoutWrapper currentPageName="CategoryBrowse"><CategoryBrowse /></LayoutWrapper>} />
       <Route path="/category/:superSlug/:subSlug" element={<LayoutWrapper currentPageName="CategoryBrowse"><CategoryBrowse /></LayoutWrapper>} />
+      <Route path="/rankings/promos" element={<LayoutWrapper currentPageName="BusinessRanking"><AllDeals /></LayoutWrapper>} />
       <Route path="/rankings/:type" element={<LayoutWrapper currentPageName="BusinessRanking"><BusinessRanking /></LayoutWrapper>} />
       <Route path="/newest" element={<LayoutWrapper currentPageName="NewestBusinesses"><NewestBusinesses /></LayoutWrapper>} />
       <Route path="/all-categories" element={<LayoutWrapper currentPageName="AllCategories"><AllCategories /></LayoutWrapper>} />
