@@ -1,4 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // Shape proportions in em (see .ds-hl in ds.css)
@@ -71,11 +73,19 @@ export default function SectionHead({ title, highlight, highlightFirst = false, 
         </H>
         {subtitle && <p className="ds-xs mt-2 text-[var(--ds-ink-muted)]"><span className="max-sm:hidden">· </span>{subtitle}</p>}
       </div>
-      {link && (
-        <a href={link} className="ds-sm font-semibold text-[var(--ds-ink)] hover:underline">
-          {linkLabel} ←
-        </a>
-      )}
+      {link && (() => {
+        // soft pill + yellow arrow disc; the arrow slides left on hover. Internal paths navigate inside the app.
+        const cls = 'group inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[var(--ds-surface-blue)] py-1.5 pe-2 ps-4 text-[14px] font-bold text-[var(--ds-blue)] transition-colors hover:bg-[#dfe8f3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-yellow)] focus-visible:ring-offset-2';
+        const inner = (
+          <>
+            {linkLabel}
+            <span aria-hidden className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ds-yellow)] transition-transform group-hover:-translate-x-0.5"><ArrowLeft className="h-4 w-4" /></span>
+          </>
+        );
+        return /^(https?:|#)/.test(link)
+          ? <a href={link} className={cls}>{inner}</a>
+          : <Link to={link} className={cls}>{inner}</Link>;
+      })()}
     </div>
   );
 }
