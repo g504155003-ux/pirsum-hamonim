@@ -15,7 +15,7 @@ import useBusinessResults from '@/components/service-finder/useBusinessResults';
 import { buildSeedContext, findSeed, isFollowUp, loadSearches, saveSearches } from '@/components/service-finder/heroSeed';
 
 import { findBusinesses, searchKey, completeSearch } from '@/components/service-finder/findBusinesses';
-import { refine, isRefinement, compareOrDiscuss } from '@/components/service-finder/searchContext';
+import { refine, isRefinement, compareOrDiscuss, isServiceRequest } from '@/components/service-finder/searchContext';
 import { useQueryClient } from '@tanstack/react-query';
 
 const AGENT_NAME = 'ServiceFinderAgent';
@@ -169,7 +169,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         try {
             const narrowing = !!lastSearch && isRefinement(query);
             const answerToQuestion = lastSearch?.clarification && !lastSearch.ids?.length;
-            const newRequest = /(?:מחפש|צריך|צריכ|תמצא|תמצאי|איך מחלקים|איפה מוכר|איפה שוכר|מי יכול|רוצה לקנות|אני רוצה)/.test(query);
+            const newRequest = isServiceRequest(query);
             if (!narrowing && !newRequest && (compareOrDiscuss(query) || ((lastSearch || userCount) && isFollowUp(query, lastBusinesses)))) return false;
             const term = answerToQuestion && !narrowing && !newRequest
                 ? lastSearch.query + ' — הבהרה: ' + query

@@ -31,7 +31,13 @@ export function compareOrDiscuss(q){
   return /^(?:שלום$|תודה$|כן$|לא$|מי מהם|מי הכי|ספר לי|תן לי עוד|תראה לי עוד|עוד |איך מגיעים|אפשר לקבל|שלח|מה ההבדל|אילו מהם|מה המחיר|טלפון|תשווה|פרטים|מה הכתובת|איך יוצרים קשר)/.test(q.trim())
 }
 export function shouldGuide(situation, text){
-  if(!situation)return false
+  if(!situation || (isServiceRequest(text) && !/רוצה להוציא ספר/.test(text)))return false
   // Vague planning requests should get suggestions; explicit jobs go straight to search.
   return !/(?:צריך|צריכ|מחפש|רוצה (?!להוציא ספר)|רוצים (?!להוציא ספר)|דרוש|עזרה ב|צלם|צילום|צילומים|קייטרינג|תזמור|קלידן|חשמלאי|ניקיון|ניקוי|אינסטל|הזמנ|מגשי|עיצוב|שיפוצניק|צבעי|מוביל|מי יכול|איפה|מצבר|חשמל|פרחים|שולחנות|הסעות|מוזיקה|מוסיקה|אולם|קונדיטור|מתנות|מגנט|עימוד|כריכ|עריכ|חשבונ|אתר|בניית|הובלה|בעל מקצוע)/.test(text)
+}
+
+// Distinguish a fresh request from questions referring to the displayed cards.
+export function isServiceRequest(text){
+  if(/(?:^| )(?:אותו|אותם|איתם|איתו|מהם|אליהם|אליו|הראשון|השני|השלישי|שלו|שלהם)(?= |[?.!]|$)/.test(text))return false
+  return /(?:מחפש|צריך|צריכ|תמצא|תמצאי|איך מחלקים|איפה מוכר|איפה שוכר|מי יכול|רוצה לקנות|אני רוצה|אני מבקש|מעוניי|היכן ניתן|איפה (?:אפשר|ניתן|משיגים|קונים|מזמינים)|מי (?:מספק|מציע|משכיר|מוכר|נותן שירות)|זקוק ל)/.test(text)
 }
