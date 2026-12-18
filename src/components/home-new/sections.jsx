@@ -173,9 +173,12 @@ export function WhatsNew({ feed }) {
         <PlaceFieldCommunity feed={feed} value={f} onChange={setF} />
       </div>
       {items.length ? (
-        <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((b) => <BusinessFeedCard key={b.key} b={b} />)}
-        </div>
+        <>
+          <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((b) => <BusinessFeedCard key={b.key} b={b} />)}
+          </div>
+          <div className="mt-8 flex justify-center"><Button as={Link} to="/newest" variant="yellow" arrow>לכל העסקים</Button></div>
+        </>
       ) : <NoMatch onClear={() => setF(EMPTY_FILTER)} />}
     </Shell>
   );
@@ -331,9 +334,12 @@ export function DealsSection({ feed, user }) {
         <PlaceFieldCommunity feed={feed} value={f} onChange={setF} />
       </div>
       {list.length ? (
-        <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {list.slice(0, 6).map((d) => <DealCard key={d.key} d={d} like={d.likeKey ? likeState(d) : null} onLike={() => toggleLike(d)} />)}
-        </div>
+        <>
+          <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {list.slice(0, 6).map((d) => <DealCard key={d.key} d={d} like={d.likeKey ? likeState(d) : null} onLike={() => toggleLike(d)} />)}
+          </div>
+          <div className="mt-8 flex justify-center"><Button as={Link} to="/rankings/promos" variant="yellow" arrow>לכל המבצעים החדשים</Button></div>
+        </>
       ) : filterActive(f) ? <NoMatch onClear={() => setF(EMPTY_FILTER)} /> : (
         <Card tone="soft" className="p-6"><p className="ds-sm font-semibold text-[var(--ds-blue)]">אין כרגע מבצעים כאלה. שווה להציץ שוב בקרוב.</p></Card>
       )}
