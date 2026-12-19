@@ -189,6 +189,21 @@ def skip_closed_stores(source):
     source.discover = discover
 
 
+STALE_AFTER_HOURS = 24
+
+
+def recent(price_time):
+    """True when the chain's stored prices are less than STALE_AFTER_HOURS old (times are Israel local time)."""
+    if not price_time:
+        return False
+    try:
+        from zoneinfo import ZoneInfo
+        now = dt.datetime.now(ZoneInfo("Asia/Jerusalem")).replace(tzinfo=None)
+        return now - dt.datetime.fromisoformat(str(price_time)[:19]) < dt.timedelta(hours=STALE_AFTER_HOURS)
+    except Exception:  # noqa: BLE001 - when unsure, fail loudly as before
+        return False
+
+
 def main():
     dry = "--dry-run" in sys.argv
     limit = int(sys.argv[sys.argv.index("--max-stores") + 1]) if "--max-stores" in sys.argv else None
@@ -199,6 +214,7 @@ def main():
         relay = Gateway().call({"action": "relay_config"})          # kept in the database, not in the repo
         if relay.get("url") and relay.get("token"):
             os.environ["IL_RELAY_URL"], os.environ["IL_RELAY_TOKEN"] = relay["url"], relay["token"]
+    have = (None, None, 0)
     if not dry and not limit and "--force" not in sys.argv:
         have = imported_times(source.CHAIN_ID)
         if nothing_new(source, have):
@@ -248,7 +264,13 @@ def main():
             raise SystemExit(1)
         return
     if failed_p > listed_p * MAX_FAILED_SHARE or failed_m > max(listed_m, 1) * MAX_FAILED_SHARE:
-        raise SystemExit("Too many source files failed; the existing snapshot is kept")
+        message = "Too many source files failed; the existing snapshot is kept"
+        if recent(have[0]):
+            # The chain itself published broken files (e.g. Osher Ad, 19.12.2026); yesterday's prices stay on the
+            # site, so this is a warning, not a failed job and an e-mail. Fails once the data is over a day old.
+            print(f"::warning::{chain}: {message} (stored prices are from {have[0]})", flush=True)
+            return
+        raise SystemExit(message)
     if dry or limit:
         return
     gateway = Gateway()
