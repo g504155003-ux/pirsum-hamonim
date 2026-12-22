@@ -85,6 +85,9 @@ export function useHomeFeed() {
   const recCounts = home.recommendationCounts || {};
   const recommended = (home.recommended || []).slice(0, 12).map((b) => ({ ...biz(b), recommendations: recCounts[b.id] || 0 }));
 
+  // businesses that actively promote themselves (same list as the main branch: paid, or with promotion points)
+  const promoting = (home.promoting || []).slice(0, 12).map(biz);
+
   // "טרי מהשבוע": the freshest mix of deals, products and new businesses
   const fresh = [
     ...dealCards.slice(0, 6).map((d) => ({ key: d.key, title: d.title, sub: d.business.name, image: d.image, url: d.business.url, tag: d.badge, created: d.created })),
@@ -105,6 +108,7 @@ export function useHomeFeed() {
     isLoading: home.isLoading,
     newest,
     recommended,
+    promoting,
     deals: dealCards,
     products: productCards,
     news,
