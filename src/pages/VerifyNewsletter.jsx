@@ -42,9 +42,9 @@ export default function VerifyNewsletter() {
                         <div className="bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto">
                             <CheckCircle className="w-12 h-12 text-green-600" />
                         </div>
-                        <h2 className="text-2xl font-black text-slate-900">נרשמת לניוזלטר בהצלחה! 🎉</h2>
+                        <h2 className="text-2xl font-black text-slate-900">הצטרפת לקטלוג המבצעים בהצלחה! 🎉</h2>
                         <p className="text-slate-600 leading-relaxed">
-                            כתובת המייל שלך אומתה ואתה מנוי לניוזלטר המבצעים של פרסום המונים.
+                            כתובת המייל שלך אומתה ואתה מנוי לקטלוג המבצעים של פרסום המונים.
                             <br />תקבל עדכונים על מבצעים והטבות ישירות למייל.
                         </p>
                         <Link to="/">
