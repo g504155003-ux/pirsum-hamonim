@@ -114,7 +114,7 @@ export default function SiteHeader({ user, isCheckingAuth, onOpenMenu, onOpenAss
 
         <nav id="tour-nav-desktop" className="me-auto ms-[min(6vw,110px)] hidden items-center gap-[clamp(20px,2.5vw,47px)] lg:flex" aria-label="ניווט ראשי">
           <Link to="/newest" className={NAV_LINK}>מה חדש</Link>
-          <MegaMenu label="עסקים ובעלי מקצוע" showIcon={false} triggerClassName={cn(NAV_LINK, "inline-flex items-center gap-1 h-10")} />
+          <MegaMenu label="כל התחומים" showIcon={false} triggerClassName={cn(NAV_LINK, "inline-flex items-center gap-1 h-10")} />
           <ToolsMenu label="כלים לעסק" showIcon={false} triggerClassName={cn(NAV_LINK, "inline-flex items-center gap-1 h-10")} />
         </nav>
 
