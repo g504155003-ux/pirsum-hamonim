@@ -81,6 +81,10 @@ export function useHomeFeed() {
 
   const newest = [...(previewBiz ? [previewBiz] : []), ...(home.newest || []).filter((b) => b.id !== previewBiz?.id)].slice(0, 12).map(biz);
 
+  // most recommended businesses (same ranking as the main branch: by number of recommendations, only those with at least one)
+  const recCounts = home.recommendationCounts || {};
+  const recommended = (home.recommended || []).slice(0, 12).map((b) => ({ ...biz(b), recommendations: recCounts[b.id] || 0 }));
+
   // "טרי מהשבוע": the freshest mix of deals, products and new businesses
   const fresh = [
     ...dealCards.slice(0, 6).map((d) => ({ key: d.key, title: d.title, sub: d.business.name, image: d.image, url: d.business.url, tag: d.badge, created: d.created })),
@@ -100,6 +104,7 @@ export function useHomeFeed() {
   return {
     isLoading: home.isLoading,
     newest,
+    recommended,
     deals: dealCards,
     products: productCards,
     news,
