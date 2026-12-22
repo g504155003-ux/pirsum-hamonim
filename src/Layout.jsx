@@ -7,6 +7,7 @@ import MobileSidebar from "@/components/layout/MobileSidebar";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
+import CategoryPanelHost from "@/components/categories/CategoryPanelHost";
 import { OnboardingProvider } from "@/components/onboarding/OnboardingContext";
 import TourSpotlight from "@/components/onboarding/TourSpotlight";
 import BusinessOwnerWelcomeModal from "@/components/layout/BusinessOwnerWelcomeModal";
@@ -334,6 +335,7 @@ export default function Layout({ children }) {
             <AssistantDrawer open={isAssistantOpen} onOpenChange={setIsAssistantOpen} user={user} initialQuery={assistantQuery} initialIds={assistantIds} onInitialQuerySent={() => { setAssistantQuery(''); setAssistantIds([]); }} />
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
+            <CategoryPanelHost />
         
         <main className="flex-grow flex flex-col">
             <AppBreadcrumbs />
