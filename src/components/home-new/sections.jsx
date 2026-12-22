@@ -195,6 +195,22 @@ export function RecommendedSection({ feed }) {
   );
 }
 
+// ---------- businesses that promote themselves ----------
+
+export function PromotingSection({ feed }) {
+  const items = (feed.promoting || []).slice(0, 6);
+  if (!items.length) return null;
+  return (
+    <Shell id="promoting">
+      <SectionHead title="עסקים" highlight="שמקדמים" subtitle="עסקים שמקדמים את עצמם באופן פעיל ושולחים עדכונים ללקוחות" link="/rankings/promoting" linkLabel="לכל העסקים שמקדמים" className="mb-8" />
+      <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((b) => <BusinessFeedCard key={b.id} b={b} />)}
+      </div>
+      <div className="mt-8 flex justify-center"><Button as={Link} to="/rankings/promoting" variant="yellow" arrow>לכל העסקים שמקדמים</Button></div>
+    </Shell>
+  );
+}
+
 // ---------- the 3-question bot ----------
 
 // Inline copy of update-to-smile.svg (inline, so the animation starts when it mounts — an <img> shares one clock per URL).
