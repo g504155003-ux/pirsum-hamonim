@@ -152,23 +152,17 @@ export function NoMatch({ onClear }) {
 export function WhatsNew({ feed }) {
   const [f, setF] = useState(EMPTY_FILTER);
 
-  const pool = useMemo(() => {
-    const deals = feed.deals.map((d) => ({ ...d.business, businessName: d.business.name, key: d.key, name: d.title, description: `${d.business.name}${d.business.city ? ' · ' + d.business.city : ''}`, image: d.image, category: d.badge, created: d.created }));
-    const products = feed.products.map((p) => ({ ...p.business, businessName: p.business.name, key: `p${p.id}`, name: p.name, description: p.description || p.business.name, image: p.image_url || p.business.image, category: 'מוצר חדש', created: p.created_date }));
-    const biz = feed.newest.map((b) => ({ ...b, key: `b${b.id}`, category: b.category || 'עסק חדש' }));
-    // take turns — a new business, a deal, a product — so no single kind floods the feed
-    const mixed = [];
-    for (let i = 0; i < Math.max(biz.length, deals.length, products.length); i++) [biz[i], deals[i], products[i]].forEach((x) => x && mixed.push(x));
-    return mixed;
-  }, [feed]);
+  // only the newest businesses (deals and products have their own sections below)
+  const items = useMemo(
+    () => feed.newest.filter((b) => matchFeed(b, f)).slice(0, 6).map((b) => ({ ...b, key: `b${b.id}`, category: b.category || 'עסק חדש' })),
+    [feed.newest, f],
+  );
 
-  const items = useMemo(() => pool.filter((x) => matchFeed(x, f)).slice(0, 6), [pool, f]);
-
-  if (!pool.length) return null;
+  if (!feed.newest.length) return null;
 
   return (
     <Shell id="whats-new">
-      <SectionHead title="מה" highlight="חדש" link="/newest" linkLabel="לכל העסקים" className="mb-6" />
+      <SectionHead title="עסקים" highlight="חדשים" link="/newest" linkLabel="לכל העסקים החדשים" className="mb-6" />
       <div className="mb-8 flex flex-wrap items-center gap-2">
         <PlaceFieldCommunity feed={feed} value={f} onChange={setF} />
       </div>
@@ -177,7 +171,7 @@ export function WhatsNew({ feed }) {
           <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((b) => <BusinessFeedCard key={b.key} b={b} />)}
           </div>
-          <div className="mt-8 flex justify-center"><Button as={Link} to="/newest" variant="yellow" arrow>לכל העסקים</Button></div>
+          <div className="mt-8 flex justify-center"><Button as={Link} to="/newest" variant="yellow" arrow>לכל העסקים החדשים</Button></div>
         </>
       ) : <NoMatch onClear={() => setF(EMPTY_FILTER)} />}
     </Shell>
