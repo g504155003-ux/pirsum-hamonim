@@ -9,7 +9,7 @@ import HomeArticlesSection from '@/components/home/HomeArticlesSection';
 import DealsCatalogBox from '@/components/home-new/DealsCatalogBox';
 import CategoryStrip from '@/components/categories/CategoryStrip';
 import {
-  Shell, HomeHero, WhatsNew, BotQuiz, DealsSection, RecommendedSection, ProductsSection, ToolsBlock, NewsSection, CategoriesSection, JoinBanner,
+  Shell, HomeHero, WhatsNew, BotQuiz, DealsSection, RecommendedSection, PromotingSection, ProductsSection, ToolsBlock, NewsSection, CategoriesSection, JoinBanner,
 } from '@/components/home-new/sections';
 
 // Home page in the מ'חדש language (Figma 331:243) — "בכל כניסה — יש חדש".
@@ -72,6 +72,7 @@ export default function HomePage() {
         <RecommendedSection feed={feed} />
         <BotQuiz feed={feed} />
         <WhatsNew feed={feed} user={user} />
+        <PromotingSection feed={feed} />
         <Shell>
           <HomeArticlesSection />
         </Shell>
