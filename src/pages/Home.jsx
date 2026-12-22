@@ -6,6 +6,7 @@ import PromoColumn, { usePromoColumn } from '@/components/home-new/PromoColumn';
 import { useOnboarding } from '@/components/onboarding/OnboardingContext';
 import { useHomeFeed } from '@/components/home-new/useHomeFeed';
 import HomeArticlesSection from '@/components/home/HomeArticlesSection';
+import DealsCatalogBox from '@/components/home-new/DealsCatalogBox';
 import {
   Shell, HomeHero, WhatsNew, BotQuiz, DealsSection, ProductsSection, ToolsBlock, NewsSection, CategoriesSection, JoinBanner,
 } from '@/components/home-new/sections';
@@ -65,6 +66,7 @@ export default function HomePage() {
         <PromoColumn ad={promo} />
         <HomeHero feed={feed} />
         <DealsSection feed={feed} user={user} />
+        <DealsCatalogBox />
         <BotQuiz feed={feed} />
         <WhatsNew feed={feed} user={user} />
         <Shell>
