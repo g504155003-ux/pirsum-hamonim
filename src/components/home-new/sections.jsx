@@ -3,7 +3,7 @@ import { categoryIconFor } from '@/lib/categoryIcons';
 import BusinessLikeButton from '@/components/BusinessLikeButton';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { MapPin, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, ShoppingCart, X, Heart } from 'lucide-react';
+import { MapPin, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, ShoppingCart, X, Heart, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -125,6 +125,7 @@ function BusinessFeedCard({ b }) {
               <div className="h-px bg-[rgba(17,69,122,0.13)]" />
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {b.city && <span className={FEED_CHIP}><MapPin className="h-4 w-4" />{b.city}</span>}
+                {b.recommendations > 0 && <span className={FEED_CHIP}><Star className="h-4 w-4" />{b.recommendations === 1 ? 'המלצה אחת' : `${b.recommendations} המלצות`}</span>}
                 <BusinessLikeButton businessId={b.id} className="ms-auto" />
               </div>
           </div>
@@ -174,6 +175,22 @@ export function WhatsNew({ feed }) {
           <div className="mt-8 flex justify-center"><Button as={Link} to="/newest" variant="yellow" arrow>לכל העסקים החדשים</Button></div>
         </>
       ) : <NoMatch onClear={() => setF(EMPTY_FILTER)} />}
+    </Shell>
+  );
+}
+
+// ---------- the most recommended businesses ----------
+
+export function RecommendedSection({ feed }) {
+  const items = feed.recommended.slice(0, 6);
+  if (!items.length) return null;
+  return (
+    <Shell id="recommended">
+      <SectionHead title="המומלצים" highlight="ביותר" subtitle="העסקים שקיבלו את מירב ההמלצות מהקהילה" link="/rankings/recommended" linkLabel="לכל העסקים המומלצים" className="mb-8" />
+      <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((b) => <BusinessFeedCard key={b.id} b={b} />)}
+      </div>
+      <div className="mt-8 flex justify-center"><Button as={Link} to="/rankings/recommended" variant="yellow" arrow>לכל העסקים המומלצים</Button></div>
     </Shell>
   );
 }
