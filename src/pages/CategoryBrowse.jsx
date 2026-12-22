@@ -7,6 +7,7 @@ import { sortBusinessesImagesFirst } from '@/lib/promotionUtils';
 import BusinessCard from '@/components/BusinessCard';
 import PlaceFieldCommunityFilter, { EMPTY_FILTER, matchFilter, businessCities, areaOptions } from '@/components/PlaceFieldCommunityFilter';
 import { Loader2, ChevronLeft, Home as HomeIcon, ArrowLeft } from 'lucide-react';
+import CategorySideMenu from '@/components/categories/CategorySideMenu';
 
 const toSlug = (name) => name.trim().replace(/\s+/g, '-');
 
@@ -194,7 +195,9 @@ export default function CategoryBrowse() {
             )}
 
             {/* Business Grid */}
-            <div className="container mx-auto px-4 py-8">
+            <div className="container mx-auto flex items-start gap-8 px-4 py-8">
+                <CategorySideMenu />
+                <div className="min-w-0 flex-1">
                 {businesses.length > 0 && (
                     <div className="ds-root mb-6 flex flex-wrap items-center gap-2">
                         <PlaceFieldCommunityFilter areas={areas} fields={fields} value={f} onChange={setF} />
@@ -206,7 +209,7 @@ export default function CategoryBrowse() {
                         <button type="button" onClick={() => setF(EMPTY_FILTER)} className="text-[14px] font-bold text-[var(--ds-blue)] underline underline-offset-4">ניקוי הסינון</button>
                     </div>
                 ) : businesses.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                         {shown.map(business => (
                             <BusinessCard key={business.id} business={business} />
                         ))}
@@ -219,6 +222,7 @@ export default function CategoryBrowse() {
                         </Link>
                     </div>
                 )}
+                </div>
             </div>
 
             {/* SEO Content */}
