@@ -7,6 +7,7 @@ import { useOnboarding } from '@/components/onboarding/OnboardingContext';
 import { useHomeFeed } from '@/components/home-new/useHomeFeed';
 import HomeArticlesSection from '@/components/home/HomeArticlesSection';
 import DealsCatalogBox from '@/components/home-new/DealsCatalogBox';
+import CategoryStrip from '@/components/categories/CategoryStrip';
 import {
   Shell, HomeHero, WhatsNew, BotQuiz, DealsSection, RecommendedSection, ProductsSection, ToolsBlock, NewsSection, CategoriesSection, JoinBanner,
 } from '@/components/home-new/sections';
@@ -65,6 +66,7 @@ export default function HomePage() {
       <div className={promo ? 'home-has-aside relative' : 'relative'}>
         <PromoColumn ad={promo} />
         <HomeHero feed={feed} />
+        <CategoryStrip />
         <DealsSection feed={feed} user={user} />
         <DealsCatalogBox />
         <RecommendedSection feed={feed} />
