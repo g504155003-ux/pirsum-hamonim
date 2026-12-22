@@ -8,7 +8,7 @@ import { useHomeFeed } from '@/components/home-new/useHomeFeed';
 import HomeArticlesSection from '@/components/home/HomeArticlesSection';
 import DealsCatalogBox from '@/components/home-new/DealsCatalogBox';
 import {
-  Shell, HomeHero, WhatsNew, BotQuiz, DealsSection, ProductsSection, ToolsBlock, NewsSection, CategoriesSection, JoinBanner,
+  Shell, HomeHero, WhatsNew, BotQuiz, DealsSection, RecommendedSection, ProductsSection, ToolsBlock, NewsSection, CategoriesSection, JoinBanner,
 } from '@/components/home-new/sections';
 
 // Home page in the מ'חדש language (Figma 331:243) — "בכל כניסה — יש חדש".
@@ -67,6 +67,7 @@ export default function HomePage() {
         <HomeHero feed={feed} />
         <DealsSection feed={feed} user={user} />
         <DealsCatalogBox />
+        <RecommendedSection feed={feed} />
         <BotQuiz feed={feed} />
         <WhatsNew feed={feed} user={user} />
         <Shell>
