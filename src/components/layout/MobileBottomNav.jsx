@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from "@/lib/utils";
+import { openCategoryPanel } from "@/components/categories/useCategoryTree";
 
 export default function MobileBottomNav({ onOpenMenu }) {
     const location = useLocation();
@@ -31,7 +32,7 @@ export default function MobileBottomNav({ onOpenMenu }) {
     const items = [
         { label: 'בית', icon: Home, path: createPageUrl("Home") },
         { label: 'חיפוש', icon: Search, path: createPageUrl("Search") },
-        { label: 'אינדקס', icon: LayoutGrid, path: createPageUrl("Directory") },
+        { label: 'תחומים', icon: LayoutGrid, path: createPageUrl("Directory"), onClick: openCategoryPanel },
         { label: 'מועדפים', icon: Heart, path: createPageUrl("Favorites") },
     ];
 
@@ -48,6 +49,19 @@ export default function MobileBottomNav({ onOpenMenu }) {
                     <div className="flex justify-around items-center px-1 py-1">
                         {items.map((item) => {
                             const isActive = location.pathname === item.path;
+                            if (item.onClick) {
+                                return (
+                                    <button
+                                        key={item.label}
+                                        type="button"
+                                        onClick={item.onClick}
+                                        className="flex flex-col items-center justify-center min-h-[52px] px-1 py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition-all flex-1 max-w-[76px]"
+                                    >
+                                        <item.icon className="w-6 h-6 mb-1" strokeWidth={2} />
+                                        <span className="text-[12px] leading-none">{item.label}</span>
+                                    </button>
+                                );
+                            }
                             return (
                                 <Link
                                     key={item.label}
