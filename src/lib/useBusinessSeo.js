@@ -193,6 +193,9 @@ export function useBusinessSeo(effectiveBusiness, approvedReviews, canonicalUrlP
             document.head.appendChild(script);
         }
         script.text = JSON.stringify(finalSchema);
+        // The JSON-LD belongs to this business page only: drop it when the business or its
+        // reviews change, and on unmount, so a stale graph never stays in the head.
+        return () => script.remove();
 
     }, [effectiveBusiness, approvedReviews, canonicalUrlProp]);
 }

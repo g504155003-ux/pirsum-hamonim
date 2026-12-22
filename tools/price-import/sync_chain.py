@@ -70,18 +70,24 @@ class Gateway:
         self.token, self.renew_at = None, 0
         self.wasted = 0.0            # seconds spent on failed attempts and pauses, across all calls of this job
 
-    def call(self, body):
-        if time.monotonic() >= self.renew_at:
+    def renew(self, force=False):
+        """GitHub's sign-in token lasts only a few minutes; get a fresh one before it runs out."""
+        if force or time.monotonic() >= self.renew_at:
             url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
             url += ("&" if "?" in url else "?") + urlencode({"audience": AUDIENCE})
             request = Request(url, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
             with urlopen(request, timeout=30) as r:
                 self.token = json.load(r)["value"]
             self.renew_at = time.monotonic() + 120
+
+    def call(self, body):
+        self.renew()
+        renewed = False
         raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
         last, attempts, slow = None, 3, False
         attempt = 0
         while attempt < attempts:
+            self.renew()      # a call that keeps retrying for minutes must not go on with an expired token (20.12.2026)
             request = Request(ENDPOINT, data=raw, headers={"Authorization": "Bearer " + self.token,
                                                            "Content-Type": "application/json"})
             started = time.monotonic()
@@ -91,6 +97,10 @@ class Gateway:
             except HTTPError as error:
                 detail = error.read(600).decode(errors="replace")      # fixed gateway codes only
                 last = RuntimeError("Gateway HTTP " + str(error.code) + ": " + detail)
+                if error.code == 401 and not renewed:
+                    self.renew(force=True)
+                    renewed = True
+                    continue
                 if error.code < 500:
                     break
                 # The database is restarting, reloading its schema (PGRST002) or too busy to answer in time
@@ -189,6 +199,21 @@ def skip_closed_stores(source):
     source.discover = discover
 
 
+STALE_AFTER_HOURS = 24
+
+
+def recent(price_time):
+    """True when the chain's stored prices are less than STALE_AFTER_HOURS old (times are Israel local time)."""
+    if not price_time:
+        return False
+    try:
+        from zoneinfo import ZoneInfo
+        now = dt.datetime.now(ZoneInfo("Asia/Jerusalem")).replace(tzinfo=None)
+        return now - dt.datetime.fromisoformat(str(price_time)[:19]) < dt.timedelta(hours=STALE_AFTER_HOURS)
+    except Exception:  # noqa: BLE001 - when unsure, fail loudly as before
+        return False
+
+
 def main():
     dry = "--dry-run" in sys.argv
     limit = int(sys.argv[sys.argv.index("--max-stores") + 1]) if "--max-stores" in sys.argv else None
@@ -199,13 +224,23 @@ def main():
         relay = Gateway().call({"action": "relay_config"})          # kept in the database, not in the repo
         if relay.get("url") and relay.get("token"):
             os.environ["IL_RELAY_URL"], os.environ["IL_RELAY_TOKEN"] = relay["url"], relay["token"]
+    have = (None, None, 0)
     if not dry and not limit and "--force" not in sys.argv:
         have = imported_times(source.CHAIN_ID)
-        if nothing_new(source, have):
-            print("The published files are already imported; nothing to do", flush=True)
-            return
-        if still_publishing(source, have):
-            return
+        try:
+            if nothing_new(source, have):
+                print("The published files are already imported; nothing to do", flush=True)
+                return
+            if still_publishing(source, have):
+                return
+        except Exception as error:  # noqa: BLE001
+            # The chain's own server did not answer (Osher Ad and Rami Levy, 20.12.2026). The stored prices stay;
+            # a warning while they are under a day old, a failed job after that.
+            if recent(have[0]):
+                print(f"::warning::{chain}: the chain's server did not answer ({type(error).__name__}); "
+                      f"the stored prices from {have[0]} stay", flush=True)
+                return
+            raise
     model = ChainModel(source.CHAIN_ID, source.CHAIN_NAME, markings=getattr(source, "MARKINGS", False),
                        nationwide=getattr(source, "NATIONWIDE", False))
     listed_p, failed_p = collect(source, model, "PriceFull", model.add_price_file, limit)
@@ -248,7 +283,13 @@ def main():
             raise SystemExit(1)
         return
     if failed_p > listed_p * MAX_FAILED_SHARE or failed_m > max(listed_m, 1) * MAX_FAILED_SHARE:
-        raise SystemExit("Too many source files failed; the existing snapshot is kept")
+        message = "Too many source files failed; the existing snapshot is kept"
+        if recent(have[0]):
+            # The chain itself published broken files (e.g. Osher Ad, 19.12.2026); yesterday's prices stay on the
+            # site, so this is a warning, not a failed job and an e-mail. Fails once the data is over a day old.
+            print(f"::warning::{chain}: {message} (stored prices are from {have[0]})", flush=True)
+            return
+        raise SystemExit(message)
     if dry or limit:
         return
     gateway = Gateway()
