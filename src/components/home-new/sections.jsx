@@ -398,7 +398,7 @@ export function DealCard({ d, like, onLike }) {
   return (
     <Link to={d.business.url} className="group block h-full">
       <article className="flex h-full flex-col overflow-hidden rounded-[22px] border-[0.5px] border-[rgba(17,69,122,0.5)] bg-white shadow-[0_0_20px_rgba(17,69,122,0.12)] transition-shadow group-hover:shadow-[0_6px_28px_rgba(17,69,122,0.22)]">
-        <Thumb src={d.image} className="aspect-[384/169] w-full" />
+        <Thumb src={d.image} fit={isTopicCover(d.image) ? 'cover' : 'contain'} className="aspect-[384/169] w-full" />
         <div className="flex flex-1 flex-col items-start gap-2 px-4 pb-3 pt-3.5">
           <span className="inline-flex h-6 items-center rounded-full border border-[var(--ds-yellow)] bg-[#fef3cd] px-2.5 text-[12.3px] text-[var(--ds-blue)]">{d.label || d.badge}</span>
           <h3 className="line-clamp-2 text-[17px] font-bold leading-[1.35] text-[var(--ds-blue)]">{d.title}</h3>
