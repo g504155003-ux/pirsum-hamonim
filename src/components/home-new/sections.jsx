@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { MapPin, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, ShoppingCart, X, Heart, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { isTopicCover } from '@/lib/topicCovers';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { getIconByKey } from '@/lib/iconMap';
@@ -24,10 +25,11 @@ export function Shell({ id, tone, children, className }) {
   );
 }
 
-function Thumb({ src, className }) {
+function Thumb({ src, className, fit = 'cover' }) {
   // the image grows a little inside its frame when the card (.group) is hovered
+  // fit="contain": the whole picture is shown (like the main branch's cards), on a soft background
   return src
-    ? <div className={cn('ds-zoom-frame overflow-hidden', className)}><img src={src} alt="" loading="lazy" className="ds-zoom-img h-full w-full object-cover" /></div>
+    ? <div className={cn('ds-zoom-frame overflow-hidden', fit === 'contain' && 'bg-[var(--ds-surface-blue)]', className)}><img src={src} alt="" loading="lazy" className={cn('ds-zoom-img h-full w-full', fit === 'contain' ? 'object-contain' : 'object-cover')} /></div>
     : <div className={cn('bg-[var(--ds-surface-blue)]', className)} aria-hidden />;
 }
 
@@ -107,7 +109,8 @@ function BusinessFeedCard({ b }) {
     <Link to={b.url} className="group block h-full">
       <div className="flex h-full flex-col overflow-hidden rounded-[25px] border-[0.5px] border-[rgba(17,69,122,0.5)] bg-white shadow-[0_0_20px_rgba(17,69,122,0.15)] transition-shadow group-hover:shadow-[0_0_28px_rgba(17,69,122,0.26)]">
         <div className="relative">
-          <Thumb src={b.image} className="aspect-[384/169] w-full" />
+          {/* the business's own picture is shown whole; only the generic category cover fills the frame */}
+          <Thumb src={b.image} fit={isTopicCover(b.image) ? 'cover' : 'contain'} className="aspect-[384/169] w-full" />
           {b.category && (
             <span className="absolute left-5 top-4 inline-flex h-6 items-center rounded-full border border-[var(--ds-yellow)] bg-[#fef3cd] px-2.5 text-[12.3px] text-[var(--ds-blue)]">{b.category}</span>
           )}
