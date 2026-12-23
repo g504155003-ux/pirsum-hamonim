@@ -86,7 +86,7 @@ export async function fetchIsraelTraffic(accessToken: string, propertyId: string
     };
 }
 
-export type GaPageViews = { path: string; views: number; shortId: string | null };
+export type GaPageViews = { path: string; views: number; engagementSeconds: number; shortId: string | null };
 
 const SHORT_ID_RE = /-([a-f0-9]{8})$/i;
 
@@ -106,26 +106,40 @@ export function shortIdFromPath(path: string): string | null {
 }
 
 // צפיות בדפי עסק לפי נתיב, בתנועה מישראל בלבד
-export async function fetchIsraelBusinessPageViews(accessToken: string, propertyId: string, date: string): Promise<GaPageViews[]> {
-    const data = await gaFetch(`${GA_DATA_URL}/properties/${propertyId}:runReport`, accessToken, {
+// adminFiltered=false כשהממד המותאם is_admin עדיין לא הוגדר ב-Google Analytics (הסינון לא פועל)
+export async function fetchIsraelBusinessPageViews(accessToken: string, propertyId: string, date: string): Promise<{ rows: GaPageViews[]; adminFiltered: boolean }> {
+    const israelFilter = { filter: { fieldName: 'country', stringFilter: { matchType: 'EXACT', value: 'Israel' } } };
+    const notAdminFilter = {
+        notExpression: { filter: { fieldName: 'customUser:is_admin', stringFilter: { matchType: 'EXACT', value: 'true' } } },
+    };
+    const run = (dimensionFilter: any) => gaFetch(`${GA_DATA_URL}/properties/${propertyId}:runReport`, accessToken, {
         method: 'POST',
         body: JSON.stringify({
             dateRanges: [{ startDate: date, endDate: date }],
             dimensions: [{ name: 'pagePath' }],
-            metrics: [{ name: 'screenPageViews' }],
-            dimensionFilter: {
-                filter: { fieldName: 'country', stringFilter: { matchType: 'EXACT', value: 'Israel' } },
-            },
+            metrics: [{ name: 'screenPageViews' }, { name: 'userEngagementDuration' }],
+            dimensionFilter,
             orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
             limit: 1000,
         }),
     });
 
+    let data: any;
+    let adminFiltered = true;
+    try {
+        data = await run({ andGroup: { expressions: [israelFilter, notAdminFilter] } });
+    } catch (err) {
+        console.warn('GA admin filter unavailable (custom dimension is_admin not defined?):', err);
+        adminFiltered = false;
+        data = await run(israelFilter);
+    }
+
     const rows: GaPageViews[] = [];
     for (const row of (data?.rows || [])) {
         const path = row?.dimensionValues?.[0]?.value || '';
         const views = Number(row?.metricValues?.[0]?.value || 0);
-        if (views > 0) rows.push({ path, views, shortId: shortIdFromPath(path) });
+        const engagementSeconds = Number(row?.metricValues?.[1]?.value || 0);
+        if (views > 0) rows.push({ path, views, engagementSeconds, shortId: shortIdFromPath(path) });
     }
-    return rows;
+    return { rows, adminFiltered };
 }
