@@ -74,8 +74,8 @@ export function useHomeFeed() {
       const b = byId[d.business_id];
       return { key: `d-${d.id}`, title: d.title, badge: d.kind === 'new' ? 'חדש' : 'מבצע', label: d.badge_label || null, likeKey: d.id, image: d.image_url || coverOf(b), ends: d.ends_at, created: d.created_date, business: biz(b) };
     }),
-    ...(home.promos || []).map((b) => ({ key: `p-${b.id}`, title: `מבצע ב${b.name}`, badge: 'מבצע', likeKey: `promo:${b.id}`, image: b.temporary_image_url, ends: b.temporary_image_expiry_date, created: b.updated_date, business: biz(b), isPdf: /pdf/i.test(b.temporary_image_url || '') })),
-  ].filter((x) => x.image && !x.isPdf).sort((a, b) => new Date(b.created) - new Date(a.created));
+    ...(home.promos || []).map((b) => ({ key: `p-${b.id}`, title: `מבצע ב${b.name}`, badge: 'מבצע', likeKey: `promo:${b.id}`, image: b.temporary_image_url, ends: b.temporary_image_expiry_date, created: b.updated_date, business: biz(b), isPdf: /\.pdf([?#]|$)/i.test(b.temporary_image_url || ''), isVideo: /\.(mp4|webm|mov|m4v|ogv)(\?|$)/i.test(b.temporary_image_url || ''), altImage: (b.image_urls || []).find(Boolean) || null })),
+  ].filter((x) => x.image && !x.isVideo).sort((a, b) => new Date(b.created) - new Date(a.created));
 
   const productCards = products.map((p) => ({ ...p, business: biz(byId[p.business_id]) }));
 
