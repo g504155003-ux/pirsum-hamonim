@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { MapPin, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, ShoppingCart, X, Heart, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isTopicCover } from '@/lib/topicCovers';
+import { pdfToImageUrl } from '@/lib/pdfToImage';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { getIconByKey } from '@/lib/iconMap';
@@ -395,10 +396,28 @@ export function DealsSection({ feed, user }) {
 
 // Deal card (Figma "מבצעים חדשים"): yellow-outlined label, business + validity chips, details link and likes
 export function DealCard({ d, like, onLike }) {
+  // like the main branch's promo cards: the business's own picture (2s) alternates with the deal's ad (3s);
+  // an ad that is a PDF is converted to an image once
+  const [adSrc, setAdSrc] = useState(d.isPdf ? null : d.image);
+  const [showAd, setShowAd] = useState(false);
+  useEffect(() => {
+    if (!d.isPdf) { setAdSrc(d.image); return undefined; }
+    let alive = true;
+    pdfToImageUrl(d.image).then((src) => { if (alive && src) setAdSrc(src); }).catch(() => {});
+    return () => { alive = false; };
+  }, [d.image, d.isPdf]);
+  const canRotate = !!d.altImage && !!adSrc;
+  useEffect(() => {
+    if (!canRotate) return undefined;
+    const t = setTimeout(() => setShowAd((p) => !p), showAd ? 3000 : 2000);
+    return () => clearTimeout(t);
+  }, [canRotate, showAd]);
+  const shownImage = canRotate ? (showAd ? adSrc : d.altImage) : (adSrc || d.altImage);
+
   return (
     <Link to={d.business.url} className="group block h-full">
       <article className="flex h-full flex-col overflow-hidden rounded-[22px] border-[0.5px] border-[rgba(17,69,122,0.5)] bg-white shadow-[0_0_20px_rgba(17,69,122,0.12)] transition-shadow group-hover:shadow-[0_6px_28px_rgba(17,69,122,0.22)]">
-        <Thumb src={d.image} fit={isTopicCover(d.image) ? 'cover' : 'contain'} className="aspect-[384/169] w-full" />
+        <Thumb src={shownImage} fit={isTopicCover(shownImage) ? 'cover' : 'contain'} className="aspect-[384/169] w-full" />
         <div className="flex flex-1 flex-col items-start gap-2 px-4 pb-3 pt-3.5">
           <span className="inline-flex h-6 items-center rounded-full border border-[var(--ds-yellow)] bg-[#fef3cd] px-2.5 text-[12.3px] text-[var(--ds-blue)]">{d.label || d.badge}</span>
           <h3 className="line-clamp-2 text-[17px] font-bold leading-[1.35] text-[var(--ds-blue)]">{d.title}</h3>
