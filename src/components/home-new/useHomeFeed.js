@@ -85,6 +85,9 @@ export function useHomeFeed() {
   const recCounts = home.recommendationCounts || {};
   const recommended = (home.recommended || []).slice(0, 12).map((b) => ({ ...biz(b), recommendations: recCounts[b.id] || 0 }));
 
+  // most viewed businesses (same ranking as the main branch)
+  const viewed = (home.viewed || []).slice(0, 12).map(biz);
+
   // businesses that actively promote themselves (same list as the main branch: paid, or with promotion points)
   const promoting = (home.promoting || []).slice(0, 12).map(biz);
 
@@ -108,6 +111,7 @@ export function useHomeFeed() {
     isLoading: home.isLoading,
     newest,
     recommended,
+    viewed,
     promoting,
     deals: dealCards,
     products: productCards,
