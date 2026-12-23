@@ -195,6 +195,22 @@ export function RecommendedSection({ feed }) {
   );
 }
 
+// ---------- the most viewed businesses ----------
+
+export function ViewedSection({ feed }) {
+  const items = (feed.viewed || []).slice(0, 6);
+  if (!items.length) return null;
+  return (
+    <Shell id="viewed">
+      <SectionHead title="הנצפים" highlight="ביותר" subtitle="העסקים שגולשים צפו בהם הכי הרבה בתקופה האחרונה" link="/rankings/viewed" linkLabel="לכל העסקים הנצפים" className="mb-8" />
+      <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((b) => <BusinessFeedCard key={b.id} b={b} />)}
+      </div>
+      <div className="mt-8 flex justify-center"><Button as={Link} to="/rankings/viewed" variant="yellow" arrow>לכל העסקים הנצפים</Button></div>
+    </Shell>
+  );
+}
+
 // ---------- businesses that promote themselves ----------
 
 export function PromotingSection({ feed }) {
