@@ -98,20 +98,28 @@ async function fetchInWindow(entityApi: any, field: string, startISO: string, en
 }
 
 function emptyRow() {
-    return { views: 0, phone_reveals: 0, phone_calls: 0, whatsapp: 0, website_clicks: 0, messages: 0, recommendations: 0 };
+    return { views: 0, engagement_seconds: 0, phone_reveals: 0, phone_calls: 0, whatsapp: 0, website_clicks: 0, messages: 0, recommendations: 0 };
 }
 
 function rowTotal(r: any): number {
     return r.views + r.phone_reveals + r.phone_calls + r.whatsapp + r.website_clicks + r.messages + r.recommendations;
 }
 
+// זמן צפייה ממוצע לצפייה (דקות:שניות) — זמן מעורבות כולל מ-Google Analytics חלקי מספר הצפיות
+function avgViewTime(engagementSeconds: number, views: number): string {
+    if (!views || !engagementSeconds) return '—';
+    const total = Math.round(engagementSeconds / views);
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
 function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: string, ga: any): string {
     const rowHtml = rows.length === 0
-        ? `<tr><td colspan="8" style="padding:24px;text-align:center;color:#64748b;">לא נרשמה פעילות אנושית מזוהה ביום זה.</td></tr>`
+        ? `<tr><td colspan="9" style="padding:24px;text-align:center;color:#64748b;">לא נרשמה פעילות אנושית מזוהה ביום זה.</td></tr>`
         : rows.map((r, i) => `
         <tr style="background-color:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:600;color:#0f172a;">${escapeHtml(r.name)}</td>
           <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.views}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${avgViewTime(r.engagement_seconds, r.views)}</td>
           <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.phone_reveals}</td>
           <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.phone_calls}</td>
           <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.whatsapp}</td>
@@ -165,6 +173,7 @@ function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: st
         <tr style="background:#f1f5f9;color:#0f172a;">
           <th style="padding:10px 12px;text-align:right;font-weight:800;border-bottom:1px solid #e2e8f0;">עסק</th>
           <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">צפיות</th>
+          <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">זמן צפייה ממוצע (דקות)</th>
           <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">הצגת טלפון</th>
           <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">חיוגים</th>
           <th style="padding:10px 8px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">וואטסאפ</th>
@@ -178,6 +187,7 @@ function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: st
         <tr style="background:#0f172a;color:#ffffff;font-weight:800;">
           <td style="padding:12px;text-align:right;">סה״כ (${rows.length} עסקים)</td>
           <td style="padding:12px 8px;text-align:center;">${totals.views}</td>
+          <td style="padding:12px 8px;text-align:center;">${avgViewTime(totals.engagement_seconds, totals.views)}</td>
           <td style="padding:12px 8px;text-align:center;">${totals.phone_reveals}</td>
           <td style="padding:12px 8px;text-align:center;">${totals.phone_calls}</td>
           <td style="padding:12px 8px;text-align:center;">${totals.whatsapp}</td>
@@ -189,7 +199,7 @@ function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: st
     </table>
 
     <div style="background:#f8fafc;border-right:4px solid #dc2626;border-radius:8px;padding:12px 16px;margin-top:20px;font-size:13px;color:#475569;">
-      הצפיות לפי עסק נלקחות מ-Google Analytics ומציגות תנועה מישראל בלבד. הלחיצות והפניות נרשמות באתר, בהחרגת בוטים וסורקים מוכרים ובהחרגת תנועה שזוהתה מחוץ לישראל.
+      הצפיות וזמן הצפייה לפי עסק נלקחים מ-Google Analytics ומציגים תנועה מישראל בלבד, ללא מנהלים מחוברים. זמן הצפייה הוא זמן מעורבות פעילה בדף (ממוצע לצפייה, ובעסק עם כמה דפים — ממוצע משוקלל של כולם); לא כולל זמן שהלשונית פתוחה ברקע.${ga && ga.adminFiltered === false ? ' <b>שים לב: סינון המנהלים בצפיות עדיין לא פעיל — חסרה הגדרה ב-Google Analytics.</b>' : ''} הלחיצות והפניות נרשמות באתר, בהחרגת בוטים וסורקים מוכרים ובהחרגת תנועה שזוהתה מחוץ לישראל.
     </div>
     <p style="margin:18px 0 0;font-size:14px;color:#475569;">לצפייה מלאה: <a href="${origin}/AdminAnalytics" style="color:#dc2626;font-weight:700;text-decoration:none;">אנליטיקס בממשק הניהול</a></p>
   </div>
@@ -288,7 +298,8 @@ export default async function (req: Request): Promise<Response> {
             const propertyId = await resolvePropertyId(accessToken, savedProperty[0]?.value || null);
             ga = await fetchIsraelTraffic(accessToken, propertyId, reportDate);
 
-            const pageViews = await fetchIsraelBusinessPageViews(accessToken, propertyId, reportDate);
+            const { rows: pageViews, adminFiltered } = await fetchIsraelBusinessPageViews(accessToken, propertyId, reportDate);
+            ga.adminFiltered = adminFiltered;
             // כתובת דף העסק מסתיימת ב-8 התווים הראשונים של מזהה העסק
             const needed = new Set(pageViews.map((p) => p.shortId).filter(Boolean) as string[]);
             const idByShortId = new Map<string, string>();
@@ -303,7 +314,9 @@ export default async function (req: Request): Promise<Response> {
                 if (!pv.shortId) continue;
                 const businessId = idByShortId.get(pv.shortId);
                 if (!businessId) continue;
-                rowFor(businessId).views += pv.views;
+                const gaRow = rowFor(businessId);
+                gaRow.views += pv.views;
+                gaRow.engagement_seconds += pv.engagementSeconds;
             }
         } catch (err) {
             console.error('sendDailyActivitySummary google analytics error:', err);
@@ -340,6 +353,7 @@ export default async function (req: Request): Promise<Response> {
 
         const totals = rows.reduce((acc, r) => {
             acc.views += r.views;
+            acc.engagement_seconds += r.engagement_seconds;
             acc.phone_reveals += r.phone_reveals;
             acc.phone_calls += r.phone_calls;
             acc.whatsapp += r.whatsapp;
