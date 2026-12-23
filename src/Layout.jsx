@@ -124,11 +124,25 @@ export default function Layout({ children }) {
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
+                try { if (localStorage.getItem('ga_is_admin') === '1') gtag('set', 'user_properties', { is_admin: 'true' }); } catch (e) {}
                 gtag('config', 'G-0JX67WSP79');
             `;
       document.head.appendChild(gaConfig);
     }
   }, []);
+
+  // סימון מנהלים ב-Google Analytics (משתמש מחובר עם תפקיד admin) — לסינון הצפיות בדוח היומי
+  useEffect(() => {
+    if (!user) return;
+    try {
+      if (user.role === 'admin') {
+        localStorage.setItem('ga_is_admin', '1');
+        if (typeof window.gtag === 'function') window.gtag('set', 'user_properties', { is_admin: 'true' });
+      } else {
+        localStorage.removeItem('ga_is_admin');
+      }
+    } catch (e) { /* ignore */ }
+  }, [user]);
 
   // Track Music Campaign
   useEffect(() => {
