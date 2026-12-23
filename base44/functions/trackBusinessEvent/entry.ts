@@ -20,6 +20,14 @@ export default async function (req: Request): Promise<Response> {
             return Response.json({ counted: false, reason: 'bot' });
         }
 
+        // לחיצות של מנהל מחובר אינן נספרות
+        try {
+            const me = await base44.auth.me();
+            if (me?.role === 'admin') return Response.json({ counted: false, reason: 'admin' });
+        } catch (_) {
+            // לא מחובר — ממשיכים כרגיל
+        }
+
         const country = await countryCodeForRequest(req);
 
         await base44.asServiceRole.entities.BusinessAnalyticsEvent.create({
