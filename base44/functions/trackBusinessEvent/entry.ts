@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { isBotUserAgent } from '../../shared/botDetection.ts';
 import { countryCodeForRequest } from '../../shared/geoCountry.ts';
+import { trackMarketingEvent } from '../../shared/marketingEvents.ts';
 
 const ALLOWED_EVENTS = new Set(['phone_revealed', 'phone_call', 'whatsapp_click', 'website_click']);
 const ALLOWED_SOURCES = new Set(['business_page', 'business_card', 'landing_page']);
@@ -39,6 +40,14 @@ export default async function (req: Request): Promise<Response> {
             is_bot: false,
             country,
         });
+
+        // מדידת שיווק: ניסיון חיוג (לא חשיפת מספר) — פעם אחת לכל אירוע חיוג שנספר
+        if (eventType === 'phone_call') {
+            trackMarketingEvent(base44, 'business_call_tapped', {
+                business_id: businessId,
+                source: ALLOWED_SOURCES.has(source) ? source : 'business_page',
+            });
+        }
 
         return Response.json({ counted: true });
     } catch (error) {
