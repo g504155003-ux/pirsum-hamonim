@@ -30,6 +30,9 @@ Deno.serve(async (req) => {
         try {
             const user = await base44.auth.me();
             if (user) {
+                if (user.role === 'admin') {
+                    return Response.json({ counted: false, reason: 'admin' });
+                }
                 isOwner = business.created_by === user.email || business.owner_email === user.email;
             }
         } catch (_) {

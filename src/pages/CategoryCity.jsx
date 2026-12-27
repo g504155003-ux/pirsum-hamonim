@@ -1,6 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { publicPageQuery, usePublicHead } from '@/lib/publicPageSeo';
+import { createBusinessUrl } from '@/components/business/businessSlug';
+import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Building2, MapPin, Tag, ChevronLeft, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -33,138 +36,106 @@ function FaqItem({ question, answer }) {
 
 
 
+const cardFields = ['id','name','categories','main_category','locations','addresses','description',
+    'image_urls','phone_numbers','payment_plan','temporary_image_expiry_date','temporary_image_hidden',
+    'temporary_image_url','business_video_url'];
+const locations = [...new Set([...MAIN_CITIES, ...Object.keys(CITY_NEIGHBORHOODS),
+    ...Object.values(CITY_NEIGHBORHOODS).flat()])].sort((a,b) => b.length - a.length);
+
+function parsePage(slug, category, city) {
+    if (slug) {
+        const known = locations.find(loc => slug.endsWith('-' + loc.replace(/\s+/g, '-')));
+        const split = known ? slug.length - known.length - 1 : slug.lastIndexOf('-');
+        if (split < 1) return null;
+        category = slug.slice(0, split).replace(/-/g, ' ');
+        city = known || slug.slice(split + 1);
+    }
+    if (!category || !city) return null;
+    return { category, city, slug: slug || (category + '-' + city).replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '') };
+}
+
+async function categoryBusinesses(category) {
+    // The SDK translates this predicate and projection to a server-side query.
+    // Keep city matching shared with the menu, including national coverage.
+    const query = { is_active: true, $or: [{ main_category: category }, { categories: { $in: [category] } }] };
+    const records = new Map();
+    const limit = 200;
+    for (let skip = 0; ; skip += limit) {
+        const rows = await base44.entities.Business.filter(query, '-created_date', limit, skip, cardFields);
+        if (!Array.isArray(rows)) throw new Error('Invalid business result');
+        const previous = records.size;
+        for (const row of rows) records.set(row.id, row);
+        if (rows.length < limit) return [...records.values()];
+        if (records.size === previous) throw new Error('Repeated results page');
+    }
+}
+
 export default function CategoryCity() {
-    // Support both new clean URL /c/:slug and legacy ?category=&city= params
-    const pathParts = window.location.pathname.split('/');
-    const slugFromPath = pathParts[1] === 'c' ? decodeURIComponent(pathParts[2] || '') : null;
-    const params = new URLSearchParams(window.location.search);
-    const slug = slugFromPath || params.get('slug');
-    const categoryParam = params.get('category');
-    const cityParam = params.get('city');
-
-    const [pageData, setPageData] = useState(null);
-    const [businesses, setBusinesses] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [notFound, setNotFound] = useState(false);
-
+    const { pathname, search } = useLocation();
+    const params = new URLSearchParams(search);
+    const fromPath = pathname.startsWith('/c/');
+    let slug = params.get('slug');
+    if (fromPath) {
+        try { slug = decodeURIComponent(pathname.split('/')[2]); }
+        catch { slug = ''; }
+    }
+    const parsed = parsePage(slug, params.get('category'), params.get('city'));
+    const key = parsed?.slug;
+    const redirect = !fromPath && !slug && !!key;
     useEffect(() => {
-        // כתובות ישנות /CategoryCity?category=..&city=.. → הכתובת הנקייה /c/:slug (מניעת כפילויות באינדקס)
-        if (!slugFromPath && categoryParam && cityParam && !params.get('slug')) {
-            const cleanSlug = `${categoryParam}-${cityParam}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
-            if (cleanSlug) {
-                window.location.replace(`/c/${encodeURIComponent(cleanSlug)}`);
-                return;
-            }
-        }
-        const load = async () => {
-            setIsLoading(true);
-            try {
-                // Parse slug to extract category and city
-                let category = categoryParam;
-                let city = cityParam;
+        if (redirect) window.location.replace('/c/' + encodeURIComponent(key));
+    }, [redirect, key]);
 
-                if (slug && !category && !city) {
-                    // Decode slug: category-city format
-                    // CRITICAL: Use known cities/neighborhoods to split correctly
-                    // (both categories AND cities can contain hyphens, e.g. "מאפרת-כלות-וערב" / "תל-אביב")
-                    const decoded = decodeURIComponent(slug);
-                    const allCities = [
-                        ...MAIN_CITIES,
-                        ...Object.keys(CITY_NEIGHBORHOODS),
-                        ...Object.values(CITY_NEIGHBORHOODS).flat(),
-                    ];
-                    // Try matching the longest known city/neighborhood at the end of the slug
-                    const sortedCities = [...new Set(allCities)].sort((a, b) => b.length - a.length);
-                    for (const knownCity of sortedCities) {
-                        const citySlug = knownCity.replace(/\s+/g, '-');
-                        if (decoded.endsWith('-' + citySlug)) {
-                            city = knownCity;
-                            const categorySlug = decoded.slice(0, decoded.length - citySlug.length - 1);
-                            category = categorySlug.replace(/-/g, ' ');
-                            break;
-                        }
-                    }
-                    // Fallback to old behavior if no city matched
-                    if (!city) {
-                        const parts = decoded.split('-');
-                        if (parts.length >= 2) {
-                            city = parts[parts.length - 1];
-                            category = parts.slice(0, -1).join(' ');
-                        }
-                    }
-                }
-
-                if (!category || !city) {
-                    setNotFound(true);
-                    setIsLoading(false);
-                    return;
-                }
-
-                // Try to find a customized page in DB
-                const slugToSearch = slug || (category && city ? `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '') : null);
-                let pages = slugToSearch ? await base44.entities.CategoryCityPage.filter({ slug: slugToSearch }) : [];
-                let page = pages && pages.length > 0 ? pages[0] : null;
-
-                // If not found, create a dynamic page object
-                if (!page) {
-                    page = {
-                        category,
-                        city,
-                        slug: slugToSearch || `${category}-${city}`,
-                        h1_title: `${category} ב${city}`,
-                        meta_title: `${category} ב${city} | פרסום המונים`,
-                        meta_description: `עסקים בתחום ${category} ב${city}. מצאו שירותים וביקורות של עסקים חרדיים בקהילה.`,
-                    };
-                }
-
-                setPageData(page);
-
-                // SEO
-                document.title = page.meta_title || `${page.category} ב${page.city} | פרסום המונים`;
-                const setMeta = (name, content, prop = false) => {
-                    const attr = prop ? 'property' : 'name';
-                    let tag = document.querySelector(`meta[${attr}="${name}"]`);
-                    if (!tag) { tag = document.createElement('meta'); tag.setAttribute(attr, name); document.head.appendChild(tag); }
-                    tag.content = content;
-                };
-                setMeta('description', page.meta_description || '');
-                setMeta('og:title', page.meta_title || '', true);
-                setMeta('og:description', page.meta_description || '', true);
-
-                // Canonical URL — always point to the clean /c/:slug path
-                const canonicalSlug = page.slug;
-                const canonicalUrl = `https://pirsum-hamonim.com/c/${encodeURIComponent(canonicalSlug)}`;
-                let canonicalTag = document.querySelector('link[rel="canonical"]');
-                if (!canonicalTag) {
-                    canonicalTag = document.createElement('link');
-                    canonicalTag.rel = 'canonical';
-                    document.head.appendChild(canonicalTag);
-                }
-                canonicalTag.href = canonicalUrl;
-
-                // Fetch businesses
-                const allBusinesses = await base44.entities.Business.filter({ is_active: true });
-
-                // Use shared logic — same as CategoryCityLinks menu
-                const filtered = allBusinesses.filter(b => businessMatchesCategoryCity(b, page.category, page.city));
-                setBusinesses(sortBusinessesImagesFirst(filtered));
-
-                // robots: מאנדקסים רק דף שיש בו לפחות עסק אחד שמוגדר במפורש בעיר/שכונה (אותו כלל כמו ב-sitemap).
-                // דף ריק / דף שרק יורש עסקים מעיר-האם או "ארצי" נשאר זמין לגולשים, אך לא נכנס לאינדקס.
-                const hasRealContent = allBusinesses.some(b => businessExplicitlyMatchesCategoryCity(b, page.category, page.city));
-                let robotsTag = document.querySelector('meta[name="robots"]');
-                if (!robotsTag) { robotsTag = document.createElement('meta'); robotsTag.setAttribute('name', 'robots'); document.head.appendChild(robotsTag); }
-                robotsTag.content = hasRealContent ? 'index, follow' : 'noindex, follow';
-
-            } catch (err) {
-                console.error(err);
-                setNotFound(true);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        load();
-    }, [slug, categoryParam, cityParam]);
+    const pageQuery = useQuery({
+        ...publicPageQuery(['category-city-meta', key], async () => {
+            const pages = await base44.entities.CategoryCityPage.filter({ slug: key }, '-created_date', 1);
+            if (!Array.isArray(pages)) throw new Error('Invalid category result');
+            return pages[0] || null;
+        }),
+        enabled: !!key && !redirect
+    });
+    const pageData = parsed && { ...parsed, ...(pageQuery.data || {}) };
+    const category = pageData?.category;
+    const city = pageData?.city;
+    const listing = useQuery({
+        ...publicPageQuery(['category-city-cards', category], () => categoryBusinesses(category)),
+        enabled: !!category && pageQuery.data !== undefined && !redirect
+    });
+    const businesses = useMemo(() => sortBusinessesImagesFirst(
+        (listing.data || []).filter(b => businessMatchesCategoryCity(b, category, city))
+    ), [listing.data, category, city]);
+    const alternatives = useMemo(() => {
+        if (businesses.length || !listing.data) return [];
+        const parent = NEIGHBORHOOD_TO_CITY[city];
+        return listing.data.filter(b => b.id && b.name)
+            .sort((a, b) => parent ? Number(businessMatchesCategoryCity(b, category, parent))
+                - Number(businessMatchesCategoryCity(a, category, parent)) : 0)
+            .slice(0, 4);
+    }, [businesses, listing.data, category, city]);
+    const items = useMemo(() => businesses.map(b => ({
+        name: b.name, path: createBusinessUrl(b.id, b.name)
+    })), [businesses]);
+    const ready = !!key && !redirect && pageQuery.data !== undefined && listing.data !== undefined;
+    const failed = !ready && (pageQuery.isError || listing.isError);
+    const notFound = !key;
+    const isLoading = !notFound && !ready && !failed;
+    const label = key ? category + ' ב' + city : 'העמוד לא נמצא';
+    usePublicHead({
+        title: pageData?.meta_title || label + ' | פרסום המונים',
+        description: pageData?.meta_description || (key ? 'עסקים בתחום ' + label + ' בפרסום המונים.' : label),
+        path: key ? '/c/' + encodeURIComponent(key) : pathname,
+        indexable: ready ? listing.data.some(b => businessExplicitlyMatchesCategoryCity(b, category, city)) : undefined,
+        items: ready ? items : undefined
+    });
+    if (failed) {
+        const request = pageQuery.isError ? pageQuery : listing;
+        return (
+            <div dir="rtl" role="alert" className="flex flex-col items-center justify-center min-h-screen text-center p-6">
+                <h2 className="font-bold text-xl mb-3">לא הצלחנו לטעון את העסקים כרגע</h2>
+                <Button onClick={() => request.refetch()} disabled={request.isFetching}>נסו שוב</Button>
+            </div>
+        );
+    }
 
     const parentCity = pageData ? NEIGHBORHOOD_TO_CITY[pageData.city] : null;
 
@@ -266,6 +237,19 @@ export default function CategoryCity() {
                         <Building2 className="w-12 h-12 text-slate-200 mx-auto mb-3" />
                         <h2 className="text-xl font-bold text-slate-800 mb-2">עדיין אין עסקים בתחום זה</h2>
                         <p className="text-slate-500 mb-6">היה הראשון לפרסם את העסק שלך ב{pageData.category} ב{parentCity || pageData.city}{parentCity ? ` – שכונת ${pageData.city}` : ''}</p>
+                        {alternatives.length > 0 && (
+                            <div className="mt-4">
+                                <h3 className="font-bold mb-2">עסקים בתחום באזורים אחרים</h3>
+                                <div className="flex flex-wrap justify-center gap-2">
+                                    {alternatives.map(b => (
+                                        <Link key={b.id} to={createBusinessUrl(b.id, b.name)}
+                                            className="rounded-full bg-teal-50 text-teal-800 px-3 py-1.5 text-sm">
+                                            {b.name}{b.locations?.length ? ' · ' + b.locations.slice(0, 2).join(', ') : ''}
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                     </section>
                 )}
 

@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.41';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
 import { normalizeEmail, ownershipReason, requestIp } from '../../shared/businessOwnership.ts';
+import { trackMarketingEvent } from '../../shared/marketingEvents.ts';
 
 /**
  * פעולות ציבוריות בדף העסק: שליחת הודעה לבעל העסק והוספת המלצה.
@@ -52,6 +53,9 @@ export default async function (req: Request): Promise<Response> {
                 status: 'pending',
                 sent_date: new Date().toISOString()
             });
+
+            // מדידת שיווק: פניית לקוח חדשה — ללא תוכן ההודעה ופרטים אישיים
+            trackMarketingEvent(base44, 'business_inquiry_submitted', { business_id: business.id });
 
             // שליחה מיידית לבעל העסק — הכתובת נקבעת בצד השרת לפי owner_email של העסק
             let ownerNotified = false;
@@ -154,6 +158,9 @@ export default async function (req: Request): Promise<Response> {
                 business_owner_approved: false,
                 admin_approved: false
             });
+
+            // מדידת שיווק: המלצה חדשה שנשלחה (לא אישורים או עדכונים) — ללא פרטים אישיים
+            trackMarketingEvent(base44, 'business_recommendation_submitted', { business_id: business.id });
 
             // התראה לבעל העסק — הכתובת נקבעת בשרת
             if (ownerEmail) {
