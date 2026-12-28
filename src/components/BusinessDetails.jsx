@@ -1,4 +1,6 @@
 import { getPublicRecommendations } from '@/lib/publicRecommendations';
+import { localProfile } from '@/lib/localSearchPilot';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import BusinessForm from './BusinessForm';
@@ -403,7 +405,8 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         const defaultTitle = window.location.pathname.startsWith('/b/')
             ? effectiveBusiness.name
             : `${effectiveBusiness.name} - פרסום המונים`;
-        const title = effectiveBusiness.seo_title || defaultTitle;
+        const pilot = window.location.pathname.startsWith('/b/') ? localProfile(business) : null;
+        const title = pilot?.title || effectiveBusiness.seo_title || defaultTitle;
         document.title = title;
 
         const stripHtml = (html) => html ? html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
@@ -412,7 +415,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         const combinedDesc = shortDesc && longDesc
             ? `${shortDesc} ${longDesc}`.substring(0, 160).trim()
             : shortDesc || longDesc || `כל הפרטים על ${effectiveBusiness.name} בפרסום המונים.`;
-        const description = effectiveBusiness.seo_description || combinedDesc;
+        const description = pilot?.description || effectiveBusiness.seo_description || combinedDesc;
         let metaDescription = document.querySelector('meta[name="description"]');
         if (!metaDescription) {
             metaDescription = document.createElement('meta');
@@ -431,10 +434,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             metaKeywords.content = effectiveBusiness.keywords.join(', ');
         }
 
-        const shortId = (effectiveBusiness.id || '').slice(0, 8);
-        const cleanName = (effectiveBusiness.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
-        const canonicalSlug = `${cleanName}-${shortId}`;
-        const canonicalUrl = canonicalUrlProp || `https://pirsum-hamonim.com/b/${encodeURIComponent(canonicalSlug)}`;
+        const canonicalUrl = canonicalUrlProp || 'https://pirsum-hamonim.com' + createBusinessUrl(business.id, business.name);
         let linkCanonical = document.querySelector('link[rel="canonical"]');
         if (!linkCanonical) {
             linkCanonical = document.createElement('link');
@@ -505,7 +505,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                 "addressLocality": addresses[0].city || "",
                 "addressCountry": "IL"
             };
-        } else if (locations.length > 0) {
+        } else if (!pilot && locations.length > 0) {
             schemaData.address = {
                 "@type": "PostalAddress",
                 "addressLocality": locations[0],
@@ -513,7 +513,10 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             };
         }
         if (allCities.length > 0) {
-            schemaData.areaServed = allCities.map(city => ({ "@type": "City", "name": city }));
+            schemaData.areaServed = allCities.map(city => pilot && !pilot.cities.includes(city)
+                ? { "@type": "Place", "name": city === "ארצי" ? "ישראל" : city }
+                : { "@type": "City", "name": city });
+            if (pilot) schemaData.knowsAbout = [pilot.topic, ...categories];
         }
         if (openingHoursSpecs.length > 0) {
             schemaData.openingHoursSpecification = openingHoursSpecs;
