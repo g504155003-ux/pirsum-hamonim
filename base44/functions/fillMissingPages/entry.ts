@@ -49,7 +49,7 @@ export default async function (req) {
     const body = await req.json().catch(() => ({}));
     const dryRun = body?.dry_run === true;
     const maxAi = clamp(body?.max_ai, 10, 30);
-    const maxBusinesses = clamp(body?.max_businesses, 60, 100);
+    const maxBusinesses = clamp(body?.max_businesses, 45, 45); // Base44 מגביל ל-50 פעולות bulkCreate בדקה
     const db = base44.asServiceRole.entities;
 
     const businesses = await listAll(db.Business, { is_active: true }, '-created_date');
