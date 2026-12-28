@@ -26,7 +26,8 @@
           "then": "end",
           "with": {
             "args": {
-              "dry_run": true
+              "max_ai": 10,
+              "max_businesses": 60
             },
             "function_name": "fillMissingPages"
           }
