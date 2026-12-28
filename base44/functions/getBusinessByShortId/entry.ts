@@ -78,11 +78,11 @@ async function loadById(base44: any, businessId: string) {
 
 // A legacy prefix is not unique. Resolve it before accessing the prefix cache.
 async function resolveLegacy(entity: any, prefix: string, slug: unknown) {
-    const matches = new Map<string, string>();
+    const matches = new Map<string, {name: string; active: boolean}>();
     for (let skip = 0; ; skip += 500) {
-        const batch = await entity.list('-created_date', 500, skip, ['id', 'name']);
+        const batch = await entity.list('-created_date', 500, skip, ['id', 'name', 'is_active']);
         for (const row of batch) {
-            if (row.id?.startsWith(prefix)) matches.set(row.id, row.name || '');
+            if (row.id?.startsWith(prefix)) matches.set(row.id, { name: row.name || '', active: row.is_active !== false });
         }
         if (batch.length < 500) break;
         if (skip >= 9500) throw new Error('Legacy lookup incomplete');
@@ -92,7 +92,7 @@ async function resolveLegacy(entity: any, prefix: string, slug: unknown) {
     const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, '-')
         .replace(/[^\u0590-\u05ffa-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
     const label = normalize(slug.replace(/-?[a-f0-9]{6}$/i, ''));
-    const exact = [...matches].filter(([, name]) => label && normalize(name) === label);
+    const exact = [...matches].filter(([, row]) => row.active && label && normalize(row.name) === label);
     return exact.length === 1 ? exact[0][0] : null;
 }
 
