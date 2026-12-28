@@ -135,7 +135,7 @@ export default function BusinessClean() {
             ) : (
                 <BusinessDetails key={business.id} business={business} onBack={() => navigate(-1)} />
             )}
-            <BusinessSeoLinks businessId={business.id} businessName={business.name} profile={pilot} business={business} />
+            <BusinessSeoLinks businessId={business.id} profile={pilot} business={business} />
         </>
     );
 }
