@@ -141,12 +141,13 @@ Deno.serve(async (req) => {
             });
         } catch (err) {
             // האינדקס יתעדכן בניסיון הבא — הלוג מאפשר לאבחן כשל כתיבה
-            console.error('index write failed:', err?.message || String(err));
+            console.error('index write failed:', err instanceof Error ? err.message : String(err));
         }
         writeCache(short_id, publicBusiness);
         return Response.json({ business: publicBusiness });
 
     } catch (err) {
-        return Response.json({ error: err.message }, { status: 500 });
+        console.error('Business lookup failed', err instanceof Error ? err.message : String(err));
+        return Response.json({ error: 'לא ניתן לטעון את העסק כעת' }, { status: 500 });
     }
 });
