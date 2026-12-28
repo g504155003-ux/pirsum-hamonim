@@ -27,7 +27,7 @@
           "with": {
             "args": {
               "max_ai": 10,
-              "max_businesses": 60
+              "max_businesses": 45
             },
             "function_name": "fillMissingPages"
           }
