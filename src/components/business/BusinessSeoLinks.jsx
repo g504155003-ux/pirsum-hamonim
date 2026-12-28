@@ -21,10 +21,13 @@ function makeCategoryCitySlug(category, city) {
 // Pilot pages describe coverage without turning each area into a storefront.
 export default function BusinessSeoLinks(props) {
     const { business, profile } = props;
-    if (!profile || !business) return <OriginalLinks {...props} businessName={business ? undefined : props.businessName} />;
+    if (!profile || !business) return <OriginalLinks {...props} />;
     const links = new Map();
-    for (const city of profile.cities.filter(c => MAIN_CITIES.includes(c))) {
-        for (const category of (business.categories || []).filter(c => typeof c === 'string' && c.trim())) {
+    const cities = profile.cities.filter(c => MAIN_CITIES.includes(c));
+    const categories = (business.categories || []).filter(c => typeof c === 'string' && c.trim());
+    const priority = c => profile.topic.includes(c) ? 0 : 1;
+    for (const category of categories.sort((a,b) => priority(a) - priority(b))) {
+        for (const city of cities) {
             if (!businessExplicitlyMatchesCategoryCity(business, category, city)) continue;
             const slug = makeCategoryCitySlug(category, city);
             if (slug.replace(/-/g, ' ') !== category + ' ' + city) continue;
