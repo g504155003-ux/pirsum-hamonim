@@ -732,8 +732,8 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                  ))}
                              </div>
                          ) : videoUrl ? (
-                             <div className="bg-slate-900 h-full rounded-2xl overflow-hidden flex items-center justify-center relative">
-                                 <video src={videoUrl} controls preload="metadata" playsInline className="h-full aspect-[9/16] max-w-full object-contain" />
+                             <div className="bg-slate-900 h-[400px] rounded-2xl overflow-hidden flex items-center justify-center relative">
+                                 <video src={videoUrl} controls preload="metadata" playsInline className="w-full h-full object-contain" />
                                  <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 pointer-events-none"><PlayCircle className="w-3 h-3" />סרטון העסק</span>
                              </div>
                          ) : (
@@ -746,7 +746,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
 
                 {videoUrl && (
                     <div className="md:hidden mb-8 rounded-3xl overflow-hidden bg-slate-900 flex items-center justify-center shadow-sm" dir="rtl">
-                        <video src={videoUrl} controls preload="metadata" playsInline className="max-h-[60vh] aspect-[9/16] object-contain" />
+                        <video src={videoUrl} controls preload="metadata" playsInline className="w-full max-h-[60vh] object-contain" />
                     </div>
                 )}
 
