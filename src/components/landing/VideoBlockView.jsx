@@ -12,7 +12,7 @@ export default function VideoBlockView({ block, business, isEditing, onUpdate, c
     <div className={containerClass} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
       <div className="w-full max-w-4xl mx-auto">
         {(p.title || isEditing) && (
-          <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate?.({ title: v })} as="h2" className="font-bold mb-6" style={{ fontSize: fs(s, 1.8) }} placeholder="כותרת לסרטון (לא חובה)" />
+          <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate?.({ title: v })} as="h2" className="font-bold mb-6 empty:before:content-[attr(data-placeholder)] empty:before:opacity-50" style={{ fontSize: fs(s, 1.8) }} placeholder="כותרת לסרטון (לא חובה)" />
         )}
         {videoUrl ? (
           <video
