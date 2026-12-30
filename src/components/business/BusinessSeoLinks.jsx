@@ -7,6 +7,7 @@
  *
  * מטרה: לאפשר ל-Googlebot לגלות את כל דפי ה-SEO דרך crawling פנימי (Silo Structure).
  */
+import { MAIN_CITIES, businessExplicitlyMatchesCategoryCity } from '@/lib/businessLocationUtils';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -17,7 +18,43 @@ function makeCategoryCitySlug(category, city) {
     return `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
 }
 
-export default function BusinessSeoLinks({ businessId, currentSlug, category, city, businessName }) {
+// Pilot pages describe coverage without turning each area into a storefront.
+export default function BusinessSeoLinks(props) {
+    const { business, profile } = props;
+    if (!profile || !business) return <OriginalLinks {...props} />;
+    const links = new Map();
+    const cities = profile.cities.filter(c => MAIN_CITIES.includes(c));
+    const categories = (business.categories || []).filter(c => typeof c === 'string' && c.trim());
+    const priority = c => profile.topic.includes(c) ? 0 : 1;
+    for (const category of categories.sort((a,b) => priority(a) - priority(b))) {
+        for (const city of cities) {
+            if (!businessExplicitlyMatchesCategoryCity(business, category, city)) continue;
+            const slug = makeCategoryCitySlug(category, city);
+            if (slug.replace(/-/g, ' ') !== category + ' ' + city) continue;
+            links.set(slug, category + ' ב' + city);
+            if (links.size >= 6) break;
+        }
+        if (links.size >= 6) break;
+    }
+    return (
+        <section dir="rtl" className="container mx-auto px-4 pb-12">
+            <div className="max-w-4xl mx-auto bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                <h2 className="text-xl font-bold text-slate-900">{business.name} – {profile.topic}</h2>
+                {profile.areas.length > 0 && <p className="mt-2 text-slate-700">אזורי פעילות: {profile.areas.join(' · ')}</p>}
+                {links.size > 0 && <>
+                    <h3 className="mt-5 font-bold">עסקים לפי תחום ועיר</h3>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        {[...links].map(([slug, label]) => (
+                            <Link key={slug} to={'/c/' + encodeURIComponent(slug)} className="rounded-xl bg-teal-50 text-teal-800 px-3 py-2 hover:underline">{label}</Link>
+                        ))}
+                    </div>
+                </>}
+            </div>
+        </section>
+    );
+}
+
+function OriginalLinks({ businessId, currentSlug, category, city, businessName }) {
     // Query 1: דפי SEO נוספים של אותו עסק
     const { data: seoPages = [] } = useQuery({
         queryKey: ['business-seo-links', businessId],

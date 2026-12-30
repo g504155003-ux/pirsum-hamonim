@@ -3,7 +3,8 @@
  * נתיב: /:businessSlug/:categorySlug/:citySlug
  * דף עם תוכן ייחודי לכל שילוב עסק×קטגוריה×עיר (לא duplicate של דף העסק הרגיל)
  */
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect } from 'react';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -65,6 +66,21 @@ export default function BusinessSeoPage() {
         staleTime: 1000 * 60 * 5,
         retry: false,
     });
+
+    // Clear a stale SPA/self reference while resolving the business, never guess an ID.
+    useLayoutEffect(() => {
+        const current = business?.business;
+        const tags = Array.from(document.head.querySelectorAll('link[rel="canonical"]'));
+        if (!current?.id) {
+            tags.forEach(t => t.remove());
+            return;
+        }
+        const canonical = tags[0] || document.createElement('link');
+        canonical.rel = 'canonical';
+        canonical.href = 'https://pirsum-hamonim.com' + createBusinessUrl(current.id, current.name);
+        if (!canonical.isConnected) document.head.appendChild(canonical);
+        tags.slice(1).forEach(t => t.remove());
+    }, [business?.business?.id, business?.business?.name, businessSlug, categorySlug, citySlug]);
 
     // Canonical: הדף ההיררכי /עסק/קטגוריה/עיר מציג את אותו עסק כמו /b/... ולכן מצביע ל-canonical של דף העסק הראשי
     // (BusinessDetails קובע אותו כברירת מחדל כשלא מועבר canonicalUrl) — כך גוגל מאחדת את האותות לדף אחד.

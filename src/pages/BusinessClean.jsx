@@ -2,6 +2,7 @@
  * BusinessClean — דף עסק בכתובת נקייה
  * נתיב: /b/:slug  (פורמט: שם-עסק-XXXXXX)
  */
+import { localProfile } from '@/lib/localSearchPilot';
 import React, { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -24,10 +25,10 @@ export default function BusinessClean() {
     try { shortId = extractShortIdFromSlug(slug)?.toLowerCase(); } catch { shortId = null; }
 
     const { data: business, isLoading, error, refetch, isFetching } = useQuery({
-        queryKey: ['business-clean', shortId],
+        queryKey: ['business-clean', shortId, shortId?.length === 6 ? slug : null],
         queryFn: async () => {
             if (!shortId) throw new Error('כתובת עסק לא תקינה');
-            const res = await getBusinessByShortId({ short_id: shortId });
+            const res = await getBusinessByShortId({ short_id: shortId, slug });
             const found = res?.data?.business || res?.business;
             if (!found?.id || !found.id.startsWith(shortId)) throw new Error('Invalid business response');
             return found;
@@ -40,9 +41,10 @@ export default function BusinessClean() {
     const label = (slug || '').replace(/-?[a-f0-9]{6,8}$/i, '').replace(/-/g, ' ').trim();
     const name = business?.name || label || 'עסק';
     const missing = !shortId || error?.notFound || error?.response?.status === 404 || error?.status === 404;
+    const pilot = localProfile(business);
     usePublicHead({
-        title: business?.seo_title || business?.name || name + ' | פרסום המונים',
-        description: business?.seo_description || business?.description?.slice(0, 160) || 'כל הפרטים על ' + name + ' בפרסום המונים.',
+        title: pilot?.title || business?.seo_title || business?.name || name + ' | פרסום המונים',
+        description: pilot?.description || business?.seo_description || business?.description?.slice(0, 160) || 'כל הפרטים על ' + name + ' בפרסום המונים.',
         path: business ? createBusinessUrl(business.id, business.name) : window.location.pathname,
         indexable: business ? true : undefined
     });
@@ -141,7 +143,7 @@ export default function BusinessClean() {
             ) : (
                 <BusinessDetails key={business.id} business={business} onBack={() => navigate(-1)} />
             )}
-            <BusinessSeoLinks businessId={business.id} />
+            <BusinessSeoLinks businessId={business.id} profile={pilot} business={business} />
         </>
     );
 }

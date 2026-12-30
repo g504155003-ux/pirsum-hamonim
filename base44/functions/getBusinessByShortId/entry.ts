@@ -76,12 +76,39 @@ async function loadById(base44: any, businessId: string) {
     }
 }
 
+// A legacy prefix is not unique. Resolve it before accessing the prefix cache.
+async function resolveLegacy(entity: any, prefix: string, slug: unknown) {
+    const matches = new Map<string, {name: string; active: boolean}>();
+    for (let skip = 0; ; skip += 500) {
+        const batch = await entity.list('-created_date', 500, skip, ['id', 'name', 'is_active']);
+        for (const row of batch) {
+            if (row.id?.startsWith(prefix)) matches.set(row.id, { name: row.name || '', active: row.is_active !== false });
+        }
+        if (batch.length < 500) break;
+        if (skip >= 9500) throw new Error('Legacy lookup incomplete');
+    }
+    if (matches.size === 1) return matches.keys().next().value;
+    if (typeof slug !== 'string') return null;
+    const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, '-')
+        .replace(/[^\u0590-\u05ffa-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    const label = normalize(slug.replace(/-?[a-f0-9]{6}$/i, ''));
+    const exact = [...matches].filter(([, row]) => row.active && label && normalize(row.name) === label);
+    return exact.length === 1 ? exact[0][0] : null;
+}
+
 Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     try {
-        const { short_id } = await req.json().catch(() => ({}));
-        if (!short_id || (short_id.length !== 8 && short_id.length !== 6)) {
+        const { short_id, slug } = await req.json().catch(() => ({}));
+        if (typeof short_id !== "string" || !/^[a-f0-9]{6}([a-f0-9]{2})?$/.test(short_id)) {
             return Response.json({ error: 'short_id חסר או לא תקין' }, { status: 400 });
+        }
+
+        if (short_id.length === 6) {
+            const id = await resolveLegacy(base44.asServiceRole.entities.Business, short_id, slug);
+            const business = id ? await loadById(base44, id) : null;
+            if (!business || business.is_active === false) return Response.json({ error: 'לא נמצא' }, { status: 404 });
+            return Response.json({ business: pickPublic(business) });
         }
 
         const cached = readCache(short_id);
@@ -114,12 +141,13 @@ Deno.serve(async (req) => {
             });
         } catch (err) {
             // האינדקס יתעדכן בניסיון הבא — הלוג מאפשר לאבחן כשל כתיבה
-            console.error('index write failed:', err?.message || String(err));
+            console.error('index write failed:', err instanceof Error ? err.message : String(err));
         }
         writeCache(short_id, publicBusiness);
         return Response.json({ business: publicBusiness });
 
     } catch (err) {
-        return Response.json({ error: err.message }, { status: 500 });
+        console.error('Business lookup failed', err instanceof Error ? err.message : String(err));
+        return Response.json({ error: 'לא ניתן לטעון את העסק כעת' }, { status: 500 });
     }
 });

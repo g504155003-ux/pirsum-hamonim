@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { absoluteImageUrl, coverOf } from '@/lib/topicCovers';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 import { buildOpeningHoursSchema } from '@/lib/openingHoursUtils';
+import { localProfile } from '@/lib/localSearchPilot';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 
 // Title, meta description/keywords, canonical, Open Graph and schema.org JSON-LD for a business page.
 // Moved as is from the classic BusinessDetails page so every template (classic + the four new ones) gets it.
@@ -21,7 +23,10 @@ export function useBusinessSeo(effectiveBusiness, approvedReviews, canonicalUrlP
         const defaultTitle = window.location.pathname.startsWith('/b/')
             ? effectiveBusiness.name
             : `${effectiveBusiness.name} - פרסום המונים`;
-        const title = effectiveBusiness.seo_title || defaultTitle;
+        // The December local-search pilot rewrites title and description of its businesses only;
+        // localProfile already keeps the editor's seo_title / seo_description when they are set.
+        const pilot = window.location.pathname.startsWith('/b/') ? localProfile(business) : null;
+        const title = pilot?.title || effectiveBusiness.seo_title || defaultTitle;
         document.title = title;
 
         const stripHtml = (html) => html ? html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
@@ -30,7 +35,7 @@ export function useBusinessSeo(effectiveBusiness, approvedReviews, canonicalUrlP
         const combinedDesc = shortDesc && longDesc
             ? `${shortDesc} ${longDesc}`.substring(0, 160).trim()
             : shortDesc || longDesc || `כל הפרטים על ${effectiveBusiness.name} בפרסום המונים.`;
-        const description = effectiveBusiness.seo_description || combinedDesc;
+        const description = pilot?.description || effectiveBusiness.seo_description || combinedDesc;
         let metaDescription = document.querySelector('meta[name="description"]');
         if (!metaDescription) {
             metaDescription = document.createElement('meta');
@@ -49,10 +54,8 @@ export function useBusinessSeo(effectiveBusiness, approvedReviews, canonicalUrlP
             metaKeywords.content = effectiveBusiness.keywords.join(', ');
         }
 
-        const shortId = (effectiveBusiness.id || '').slice(0, 8);
-        const cleanName = (effectiveBusiness.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
-        const canonicalSlug = `${cleanName}-${shortId}`;
-        const canonicalUrl = canonicalUrlProp || `https://pirsum-hamonim.com/b/${encodeURIComponent(canonicalSlug)}`;
+        // One URL builder for links, sitemap and canonical (createBusinessUrl: /b/name-first8OfId)
+        const canonicalUrl = canonicalUrlProp || 'https://pirsum-hamonim.com' + createBusinessUrl(business.id, business.name);
         let linkCanonical = document.querySelector('link[rel="canonical"]');
         if (!linkCanonical) {
             linkCanonical = document.createElement('link');
@@ -121,7 +124,7 @@ export function useBusinessSeo(effectiveBusiness, approvedReviews, canonicalUrlP
                 "addressLocality": addresses[0].city || "",
                 "addressCountry": "IL"
             };
-        } else if (locations.length > 0) {
+        } else if (!pilot && locations.length > 0) {
             schemaData.address = {
                 "@type": "PostalAddress",
                 "addressLocality": locations[0],
@@ -129,7 +132,11 @@ export function useBusinessSeo(effectiveBusiness, approvedReviews, canonicalUrlP
             };
         }
         if (allCities.length > 0) {
-            schemaData.areaServed = allCities.map(city => ({ "@type": "City", "name": city }));
+            // A pilot business truly serves the cities it named; its wider regions stay plain places.
+            schemaData.areaServed = allCities.map(city => pilot && !pilot.cities.includes(city)
+                ? { "@type": "Place", "name": city === "ארצי" ? "ישראל" : city }
+                : { "@type": "City", "name": city });
+            if (pilot) schemaData.knowsAbout = [pilot.topic, ...categories];
         }
         if (openingHoursSpecs.length > 0) {
             schemaData.openingHoursSpecification = openingHoursSpecs;

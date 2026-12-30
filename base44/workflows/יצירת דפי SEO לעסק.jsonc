@@ -2,7 +2,7 @@
   "name": "\u05d9\u05e6\u05d9\u05e8\u05ea \u05d3\u05e4\u05d9 SEO \u05dc\u05e2\u05e1\u05e7",
   "description": "",
   "trigger": {
-    "condition": "${ (.trigger.data.is_active == true) }",
+    "condition": "${ .trigger.data.is_active == true and (.trigger.event_type == \"create\" or any(.trigger.changed_fields[]; IN(\"is_active\", \"name\", \"description\", \"categories\", \"locations\", \"addresses\"))) }",
     "config": {
       "trigger_type": "entity",
       "events": [
@@ -31,5 +31,8 @@
         }
       }
     ]
+  },
+  "x-base44-migrated-from-automation": {
+    "legacy_payload_function": "generateBusinessSeoPages"
   }
 }
