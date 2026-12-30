@@ -67,6 +67,22 @@
       ],
       "description": "\u05e9\u05dd \u05d4\u05e9\u05d5\u05dc\u05d7 \u05e9\u05e0\u05e9\u05dc\u05d7 \u05d1\u05e4\u05d5\u05e2\u05dc"
     },
+    "sender_key": {
+      "type": ["string", "null"],
+      "description": "מייל השולח בצורה אחידה — לספירת הודעות יומית"
+    },
+    "hold_reason": {
+      "type": ["string", "null"],
+      "description": "למה ההודעה לא נמסרה: daily_limit (ממתינה לאישור מנהל) / no_owner_email / owner_unsubscribed / send_failed"
+    },
+    "admin_seen_at": {
+      "type": ["string", "null"],
+      "description": "מתי מנהל סימן שראה את ההודעה"
+    },
+    "admin_seen_by": {
+      "type": ["string", "null"],
+      "description": "מי מהמנהלים סימן שראה את ההודעה"
+    },
     "description": {
       "type": "string",
       "description": "\u05d4\u05e2\u05e8\u05d5\u05ea \u05e4\u05e0\u05d9\u05de\u05d9\u05d5\u05ea \u05e2\u05dc \u05d4\u05d4\u05d5\u05d3\u05e2\u05d4 (\u05e2\u05d3 1000 \u05ea\u05d5\u05d5\u05d9\u05dd)"

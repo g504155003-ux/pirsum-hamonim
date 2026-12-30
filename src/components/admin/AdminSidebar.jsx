@@ -28,7 +28,7 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
         { id: 'quick-actions', label: 'פעולות מהירות', icon: Zap },
         { id: 'invite-sender', label: 'שליחת הזמנות', icon: Mail },
         { id: 'designer-invites', label: 'הזמנות לגרפיקאים', icon: Palette },
-        { id: 'contact-messages', label: 'הודעות ממתינות', icon: MessageSquare, countKey: 'contactMessages' },
+        { id: 'contact-messages', label: 'הודעות לעסקים', icon: MessageSquare, countKey: 'contactMessages' },
         { id: 'pending-recommendations', label: 'המלצות ממתינות', icon: Star, countKey: 'pendingRecommendations' },
         { id: 'featured-banners', label: 'ניהול באנרים', icon: Image },
         { id: 'boost-businesses', label: 'קידום עסקים בבית', icon: Trophy },

@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.41';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
 import { normalizeEmail, ownershipReason, requestIp } from '../../shared/businessOwnership.ts';
 import { trackMarketingEvent } from '../../shared/marketingEvents.ts';
+import { asList, confirmToSender, DAILY_SENDER_LIMIT, deliverToOwner, HOLD, israelDayStartIso, notifyAdmins } from '../../shared/contactMessages.ts';
 
 /**
  * פעולות ציבוריות בדף העסק: שליחת הודעה לבעל העסק והוספת המלצה.
@@ -43,12 +44,27 @@ export default async function (req: Request): Promise<Response> {
                 return Response.json({ error: 'Missing required fields' }, { status: 400 });
             }
 
-            const created = await base44.asServiceRole.entities.ContactMessage.create({
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) || senderEmail.length > 200 || senderName.length > 120 || message.length > 5000) {
+                return Response.json({ error: 'Invalid fields' }, { status: 400 });
+            }
+
+            const messages = base44.asServiceRole.entities.ContactMessage;
+            const senderKey = normalizeEmail(senderEmail);
+            const todayBySender = { sender_key: senderKey, sent_date: { $gte: israelDayStartIso() } };
+
+            // אותה הודעה, מאותו שולח לאותו עסק, באותו יום — לא נשלחת פעמיים
+            const earlier = asList(await messages.filter({ ...todayBySender, business_id: business.id }, '-sent_date', 50));
+            if (earlier.some((m: any) => String(m.message || '').trim() === message)) {
+                return Response.json({ success: true, outcome: 'duplicate' });
+            }
+
+            const created = await messages.create({
                 business_id: business.id,
                 business_name: businessName,
                 business_owner_email: ownerEmail,
                 sender_name: senderName,
                 sender_email: senderEmail,
+                sender_key: senderKey,
                 message,
                 status: 'pending',
                 sent_date: new Date().toISOString()
@@ -57,62 +73,24 @@ export default async function (req: Request): Promise<Response> {
             // מדידת שיווק: פניית לקוח חדשה — ללא תוכן ההודעה ופרטים אישיים
             trackMarketingEvent(base44, 'business_inquiry_submitted', { business_id: business.id });
 
-            // שליחה מיידית לבעל העסק — הכתובת נקבעת בצד השרת לפי owner_email של העסק
-            let ownerNotified = false;
-            if (ownerEmail) {
-                const safeName = escapeHtml(senderName);
-                const safeSenderEmail = escapeHtml(senderEmail);
-                const safeBody = escapeHtml(message).replace(/\n/g, '<br>');
-                const safeBusinessName = escapeHtml(businessName);
-                const subject = `הודעה חדשה מלקוח פוטנציאלי - ${businessName}`;
-                const fromName = 'פרסום המונים - הודעת לקוח';
-                const html = `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #0f172a;">קיבלת הודעה חדשה מאתר פרסום המונים</h2>
-                        <p>לקוח פוטנציאלי שלח אליך הודעה לגבי העסק שלך: <strong>${safeBusinessName}</strong></p>
-                        <hr>
-                        <p><strong>שם השולח:</strong> ${safeName}</p>
-                        <p><strong>אימייל השולח:</strong> ${safeSenderEmail}</p>
-                        <p><strong>תוכן ההודעה:</strong></p>
-                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; margin: 15px 0; color: #334155;">
-                            ${safeBody}
-                        </div>
-                        <hr>
-                        <p>תוכל להשיב לשולח ישירות במייל: <a href="mailto:${safeSenderEmail}" style="color: #0d9488; text-decoration: none;">${safeSenderEmail}</a></p>
-                        <p style="font-size: 12px; color: #666; margin-top: 20px;">💡 טיפ: לחיצה על "תשובה" תשלח את המייל ישירות ללקוח.</p>
-                    </div>`;
+            // הספירה נעשית אחרי השמירה וכוללת את ההודעה הנוכחית, כדי ששליחות במקביל לא יעקפו את המגבלה
+            const todayCount = asList(await messages.filter(todayBySender, '-sent_date', DAILY_SENDER_LIMIT + 1)).length;
 
-                try {
-                    const sendRes = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
-                        to: ownerEmail,
-                        subject,
-                        html,
-                        from_name: fromName,
-                        reply_to: senderEmail,
-                        business_id: business.id,
-                        business_name: businessName,
-                        email_type: 'message'
-                    });
-                    const result = sendRes?.data || sendRes;
-                    ownerNotified = result?.success === true;
-
-                    if (ownerNotified) {
-                        await base44.asServiceRole.entities.ContactMessage.update(created.id, {
-                            status: 'approved',
-                            approved_date: new Date().toISOString(),
-                            sent_subject: subject,
-                            sent_html: html,
-                            sent_from_name: fromName
-                        });
-                    } else {
-                        console.error('Owner email not sent:', result?.error || 'unknown error');
-                    }
-                } catch (err) {
-                    console.error('Failed to email business owner:', err);
-                }
+            let holdReason: string | null;
+            if (todayCount > DAILY_SENDER_LIMIT) {
+                holdReason = HOLD.DAILY_LIMIT;
+                await messages.update(created.id, { hold_reason: holdReason });
+            } else {
+                holdReason = (await deliverToOwner(base44, created, ownerEmail)).holdReason;
             }
 
-            return Response.json({ success: true, id: created?.id || null, owner_notified: ownerNotified });
+            await Promise.allSettled([
+                notifyAdmins(base44, created, holdReason),
+                holdReason ? Promise.resolve() : confirmToSender(base44, created),
+            ]);
+
+            const outcome = !holdReason ? 'sent' : holdReason === HOLD.DAILY_LIMIT ? 'awaiting_approval' : 'not_delivered';
+            return Response.json({ success: true, outcome, owner_notified: !holdReason });
         }
 
         if (type === 'recommendation') {

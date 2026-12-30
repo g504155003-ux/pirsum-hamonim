@@ -15,7 +15,8 @@ export default function BusinessMessagesModal({ open, onClose, business }) {
         queryFn: async () => {
             if (!business?.id) return [];
             const all = await base44.entities.ContactMessage.list('-sent_date');
-            return (all || []).filter(m => m.business_id === business.id);
+            // הודעה שנעצרה בגלל המגבלה היומית מוצגת לבעל העסק רק אחרי אישור מנהל
+            return (all || []).filter(m => m.business_id === business.id && m.hold_reason !== 'daily_limit');
         },
         enabled: !!business?.id && open,
         staleTime: 0,
