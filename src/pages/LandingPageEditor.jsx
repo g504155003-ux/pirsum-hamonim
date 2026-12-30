@@ -200,7 +200,7 @@ export default function LandingPageEditor() {
       )}
 
       {/* Top Toolbar */}
-      <div className="sticky top-16 md:top-20 z-40 bg-white border-b border-slate-200 shadow-sm">
+      <div className="sticky top-16 md:top-28 2xl:top-20 z-40 bg-white border-b border-slate-200 shadow-sm">
         <div className="flex items-center justify-between px-4 py-2.5 gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <Button variant="ghost" size="sm" onClick={() => navigate(`/Dashboard`)} className="text-slate-600 flex-shrink-0">

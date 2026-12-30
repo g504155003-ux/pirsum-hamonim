@@ -905,7 +905,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                         )}
 
                         {/* Contact Card */}
-                        <div className="bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/50 border border-slate-100 sticky top-24">
+                        <div className="bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/50 border border-slate-100 sticky top-32 2xl:top-24">
                             <h3 className="text-lg font-bold text-slate-900 mb-6">פרטי התקשרות</h3>
 
                             {hasOpeningHours(effectiveBusiness) && (

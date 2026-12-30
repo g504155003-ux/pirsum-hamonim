@@ -59,7 +59,7 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
     };
 
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto hidden lg:block w-72 flex-shrink-0">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sticky top-32 2xl:top-24 max-h-[calc(100vh-9rem)] 2xl:max-h-[calc(100vh-8rem)] overflow-y-auto hidden lg:block w-72 flex-shrink-0">
             <h3 className="text-slate-900 font-bold mb-4 px-2">תפריט ניהול</h3>
             <nav className="space-y-1">
                 {menuItems.map((item) => {

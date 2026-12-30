@@ -334,10 +334,10 @@ export default function Layout({ children }) {
         
         {/* Header */}
         <header className="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-100">
-          <div className="container mx-auto px-4 h-16 md:h-auto lg:h-20 flex justify-between items-center md:flex-wrap md:gap-2 md:py-2 lg:flex-nowrap lg:gap-3 lg:py-0">
+          <div className="container mx-auto px-4 h-16 md:h-auto 2xl:h-20 flex justify-between items-center md:flex-wrap md:gap-2 md:py-2 2xl:flex-nowrap 2xl:gap-3 2xl:py-0">
             
             {/* Logo - Row 1 (tablet) / rightmost (desktop) */}
-            <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-first lg:order-1 mr-auto md:mr-0 flex-shrink-0">
+            <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-first 2xl:order-1 mr-auto md:mr-0 flex-shrink-0">
                <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight relative inline-block">
                  פרסום המונים
                  <span className="text-teal-600 text-3xl">.</span>
@@ -351,7 +351,7 @@ export default function Layout({ children }) {
             </Link>
 
             {/* עוזר חכם - Row 1 (tablet) */}
-            <button type="button" onClick={() => setIsAssistantOpen(true)} aria-label="העוזר החכם - מוצא השירותים" className="hidden md:flex relative group lg:order-3 z-10 shrink-0">
+            <button type="button" onClick={() => setIsAssistantOpen(true)} aria-label="העוזר החכם - מוצא השירותים" className="hidden md:flex relative group 2xl:order-3 z-10 shrink-0">
                 <div className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 mb-1">
                     <Bot className="w-5 h-5 lg:w-6 lg:h-6" />
                 </div>
@@ -370,13 +370,13 @@ export default function Layout({ children }) {
             {/* האיזור האישי - Row 1 (tablet) */}
             {!isCheckingAuth && (
             user ?
-            <button onClick={() => {window.location.href = createPageUrl('Dashboard');}} className="hidden md:block text-slate-900 hover:text-teal-600 font-bold whitespace-nowrap lg:order-9 text-base md:text-base lg:text-base">
+            <button onClick={() => {window.location.href = createPageUrl('Dashboard');}} className="hidden md:block text-slate-900 hover:text-teal-600 font-bold whitespace-nowrap 2xl:order-9 text-base md:text-base lg:text-base">
                   האיזור האישי
                 </button> :
 
             <button
               onClick={() => base44.auth.redirectToLogin(window.location.href)}
-              className="hidden md:block text-slate-900 font-bold hover:text-teal-600 text-sm md:text-xs lg:text-sm whitespace-nowrap lg:order-9">
+              className="hidden md:block text-slate-900 font-bold hover:text-teal-600 text-sm md:text-xs lg:text-sm whitespace-nowrap 2xl:order-9">
 
                   האיזור האישי
                 </button>)
@@ -386,7 +386,7 @@ export default function Layout({ children }) {
             {/* פרסם עסק בחינם - Row 1 (tablet) */}
             {!isCheckingAuth && (
             user ?
-            <Link to={createPageUrl("Dashboard")} className="hidden md:block lg:order-10">
+            <Link to={createPageUrl("Dashboard")} className="hidden md:block 2xl:order-10">
                   <Button id="tour-add-business" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 text-sm md:text-xs whitespace-nowrap">
                    פרסם עסק בחינם !
                   </Button>
@@ -395,7 +395,7 @@ export default function Layout({ children }) {
             <Button
               id="tour-add-business-guest"
               onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))}
-              className="hidden md:inline-flex bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all text-sm md:text-xs whitespace-nowrap lg:order-10">
+              className="hidden md:inline-flex bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all text-sm md:text-xs whitespace-nowrap 2xl:order-10">
               
                   פרסם עסק בחינם!
                 </Button>)
@@ -406,7 +406,7 @@ export default function Layout({ children }) {
             {user &&
             <Popover>
                 <PopoverTrigger asChild>
-                    <button className="hidden md:flex w-10 h-10 rounded-full bg-slate-100 items-center justify-center text-slate-700 font-bold hover:bg-slate-200 transition-colors lg:order-11">
+                    <button className="hidden md:flex w-10 h-10 rounded-full bg-slate-100 items-center justify-center text-slate-700 font-bold hover:bg-slate-200 transition-colors 2xl:order-11">
                         {user.full_name?.charAt(0) || <UserIcon className="w-5 h-5" />}
                     </button>
                 </PopoverTrigger>
@@ -443,28 +443,28 @@ export default function Layout({ children }) {
             }
 
             {/* נגישות - Row 1 (tablet) */}
-            <div className="hidden md:flex lg:order-12">
+            <div className="hidden md:flex 2xl:order-12">
               <AccessibilityMenu />
             </div>
 
             {/* Break - forces Row 2 on tablet (hidden on mobile + desktop) */}
-            <div className="hidden md:block md:basis-full md:h-0 lg:hidden" aria-hidden="true" />
+            <div className="hidden md:block md:basis-full md:h-0 2xl:hidden" aria-hidden="true" />
 
             {/* Search - Row 2 (tablet) */}
-            <div id="tour-search-desktop" className="hidden md:block flex-1 md:max-w-none md:mx-0 md:min-w-0 lg:max-w-xl lg:order-2">
+            <div id="tour-search-desktop" className="hidden md:block flex-1 md:max-w-none md:mx-0 md:min-w-0 2xl:max-w-xl 2xl:order-2">
                 <HeaderSearch />
             </div>
 
             {/* קטגוריות (MegaMenu) - Row 2 (tablet) */}
-            <div className="hidden md:block lg:order-4">
+            <div className="hidden md:block 2xl:order-4">
               <MegaMenu />
             </div>
 
             {/* Divider */}
-            <div className="hidden md:block w-px h-6 bg-slate-200 mx-2 md:mx-1 lg:mx-2 lg:order-5"></div>
+            <div className="hidden md:block w-px h-6 bg-slate-200 mx-2 md:mx-1 lg:mx-2 2xl:order-5"></div>
 
             {/* navItems - Row 2 (tablet) */}
-            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:gap-5 lg:gap-6 lg:order-7 lg:flex-shrink-0">
+            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:gap-5 lg:gap-6 2xl:order-7 lg:flex-shrink-0">
               {navItems.map((item) =>
               <Link
                 key={item.name}
@@ -483,7 +483,7 @@ export default function Layout({ children }) {
 
             {/* מועדפים - Row 2 (tablet, logged in only) */}
             {user &&
-            <Link to={createPageUrl("Favorites")} className="hidden md:block text-slate-600 hover:text-slate-900 font-medium lg:order-8 text-base md:text-base lg:text-base">
+            <Link to={createPageUrl("Favorites")} className="hidden md:block text-slate-600 hover:text-slate-900 font-medium 2xl:order-8 text-base md:text-base lg:text-base">
                 מועדפים
               </Link>
             }
