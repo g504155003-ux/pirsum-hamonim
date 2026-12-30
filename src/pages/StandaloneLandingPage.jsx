@@ -70,7 +70,7 @@ export default function StandaloneLandingPage() {
 
     return (
         <div className="min-h-screen bg-white" dir="rtl">
-            <LandingPageRenderer config={config} business={business} />
+            <LandingPageRenderer config={config} business={business} autoVideo />
             {/* כיתוב קבוע — לא ניתן להסרה על ידי המשתמש */}
             <footer className="text-center py-4 text-sm text-slate-500 bg-white border-t border-slate-100">
                 נבנה על ידי האתר לפרסום עסקים חרדיים{' '}
