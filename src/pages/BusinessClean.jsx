@@ -135,7 +135,7 @@ export default function BusinessClean() {
     return (
         <>
             {landingConfig ? (
-                <LandingPageRenderer config={landingConfig} business={business} />
+                <LandingPageRenderer config={landingConfig} business={business} autoVideo />
             ) : isNewTemplate(template) ? (
                 <BusinessTemplatePage business={business} template={template} />
             ) : (

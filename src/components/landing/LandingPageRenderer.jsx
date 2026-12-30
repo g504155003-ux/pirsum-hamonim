@@ -1,8 +1,11 @@
 import React from 'react';
 import BlockRenderer from './BlockRenderers';
 import FontLoader from './FontLoader';
+import { withAutoVideo } from '@/lib/landingBlocks';
 
-export default function LandingPageRenderer({ config, business, isEditing = false, onUpdateBlock = null, selectedBlockId = null }) {
+export default function LandingPageRenderer({ config: rawConfig, business, autoVideo = false, isEditing = false, onUpdateBlock = null, selectedBlockId = null }) {
+  const config = React.useMemo(() => (autoVideo ? withAutoVideo(rawConfig, business) : rawConfig), [autoVideo, rawConfig, business]);
+
   if (!config?.blocks?.length) {
     return (
       <div className="py-20 text-center text-slate-400">

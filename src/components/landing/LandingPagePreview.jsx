@@ -42,7 +42,7 @@ export default function LandingPagePreview({ config, business, onClose }) {
             device === 'mobile' ? 'w-[390px] min-h-[calc(100vh-7rem)]' : 'w-full max-w-5xl min-h-[calc(100vh-7rem)]'
           }`}
         >
-          <LandingPageRenderer config={config} business={business} />
+          <LandingPageRenderer config={config} business={business} autoVideo />
         </div>
       </div>
     </div>

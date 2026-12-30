@@ -3,7 +3,7 @@ import { GripVertical, ChevronUp, ChevronDown, Copy, Trash2 } from 'lucide-react
 
 export default function BlockEditorWrapper({ block, index, total, isSelected, onSelect, onDuplicate, onDelete, onMoveUp, onMoveDown, dragHandleProps, children }) {
   const blockTypeLabel = {
-    hero: 'כותרת', text: 'טקסט', image: 'תמונה', gallery: 'גלריה',
+    hero: 'כותרת', text: 'טקסט', image: 'תמונה', gallery: 'גלריה', video: 'סרטון',
     features: 'יתרונות', cta: 'קריאה לפעולה', contact: 'פרטי קשר', spacer: 'מפריד',
   }[block.type] || block.type;
 
