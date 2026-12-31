@@ -9,6 +9,7 @@ import AnimatedBlockWrapper from './AnimatedBlockWrapper';
 import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star, ChevronLeft, ChevronRight, ChevronDown, Link2, Share2, Check } from 'lucide-react';
 import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 import AddRecommendationBlockView from './AddRecommendationBlockView';
+import VideoBlockView from './VideoBlockView';
 import CompactOpeningHours from './CompactOpeningHours';
 import { contactOutcomeMessage } from '@/lib/contactOutcome';
 import { trackBusinessEvent } from '@/functions/trackBusinessEvent';
@@ -773,6 +774,7 @@ const BLOCK_VIEWS = {
   text: TextBlockView,
   image: ImageBlockView,
   gallery: GalleryBlockView,
+  video: (props) => <VideoBlockView {...props} containerClass={getContainerClass(props.block.style)} ff={ff} fs={fs} />,
   features: FeaturesBlockView,
   cta: CtaBlockView,
   contact: ContactBlockView,

@@ -167,6 +167,13 @@ export const BLOCK_TYPES = [
     defaultStyle: { bg_color: '#f8fafc', padding: 'medium', height: 'auto', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '16px' },
   },
   {
+    type: 'video',
+    label: 'סרטון העסק',
+    icon: 'Video',
+    defaultProps: { title: '' },
+    defaultStyle: { bg_color: '#ffffff', text_color: '#1e293b', padding: 'medium', align: 'center', height: 'auto', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '16px' },
+  },
+  {
     type: 'features',
     label: 'יתרונות / שירותים',
     icon: 'List',
@@ -420,6 +427,26 @@ export function createBlock(type) {
     props: JSON.parse(JSON.stringify(bt.defaultProps)),
     style: { ...bt.defaultStyle },
   };
+}
+
+// סרטון אוטומטי: לעסק יש סרטון ובדף אין בלוק סרטון — הוא מוצג אחרי הכותרת הראשית
+export function createAutoVideoBlock() {
+  return { ...createBlock('video'), id: 'auto-business-video' };
+}
+
+export function hasAutoVideoSlot(config, business) {
+  return !!business?.business_video_url && !!config?.blocks?.length && !config.blocks.some((b) => b.type === 'video');
+}
+
+export function getAutoVideoIndex(blocks) {
+  return Math.max(0, blocks.findIndex((b) => b.type === 'hero')) + 1;
+}
+
+export function withAutoVideo(config, business) {
+  if (config?.hide_video || !hasAutoVideoSlot(config, business)) return config;
+  const blocks = [...config.blocks];
+  blocks.splice(getAutoVideoIndex(blocks), 0, createAutoVideoBlock());
+  return { ...config, blocks };
 }
 
 import { extractLandingPalette } from '@/functions/extractLandingPalette';

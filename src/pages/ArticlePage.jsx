@@ -200,7 +200,7 @@ export default function ArticlePage() {
           </div>
         </article>
 
-        <aside className="lg:sticky lg:top-24 space-y-4">
+        <aside className="lg:sticky lg:top-32 2xl:top-24 space-y-4">
           <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
             <p className="text-[11px] font-bold text-teal-700">המומחה שמאחורי התוכן</p>
             <div className="flex items-center gap-3 mt-3">

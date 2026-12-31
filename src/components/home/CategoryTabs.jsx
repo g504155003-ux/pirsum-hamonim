@@ -77,7 +77,7 @@ export default function CategoryTabs({
   };
 
   return (
-    <div id="tour-categories-bar" className="sticky top-16 md:top-28 lg:top-20 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/60 shadow-sm transition-all duration-300 supports-[backdrop-filter]:bg-white/80">
+    <div id="tour-categories-bar" className="sticky top-16 md:top-28 lg:top-[116px] 2xl:top-20 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/60 shadow-sm transition-all duration-300 supports-[backdrop-filter]:bg-white/80">
             {/* קצה תחתון עם כפתור פתיחה — מובייל בלבד */}
             <button
         type="button"

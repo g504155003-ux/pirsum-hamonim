@@ -6,16 +6,17 @@ import { toast } from 'sonner';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { ArrowRight, Undo2, Redo2, Eye, Pencil, Save, Plus, Loader2, Power, X, Play, Info, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { createBlock, BLOCK_TYPES } from '@/lib/landingBlocks';
+import { createBlock, BLOCK_TYPES, hasAutoVideoSlot, getAutoVideoIndex } from '@/lib/landingBlocks';
+import AutoVideoSlot from '@/components/landing/AutoVideoSlot';
 import { createLandingPageSlug } from '@/lib/landingPageSlug';
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
 import BlockEditorWrapper from '@/components/landing/BlockEditorWrapper';
 import BlockSettingsPanel from '@/components/landing/BlockSettingsPanel';
 import LandingPagePreview from '@/components/landing/LandingPagePreview';
 import LandingPageSeoPanel from '@/components/landing/LandingPageSeoPanel';
-import { Layout, Type, Image as ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile, Mail, Timer, HelpCircle, MessageSquarePlus, Share2 } from 'lucide-react';
+import { Layout, Type, Image as ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile, Mail, Timer, HelpCircle, MessageSquarePlus, Share2, Video } from 'lucide-react';
 
-const BLOCK_ICONS = { Layout, Type, Image: ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile, Mail, Timer, HelpCircle, MessageSquarePlus, Share2 };
+const BLOCK_ICONS = { Layout, Type, Image: ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile, Mail, Timer, HelpCircle, MessageSquarePlus, Share2, Video };
 
 const EMPTY_CONFIG = { blocks: [] };
 
@@ -109,6 +110,16 @@ export default function LandingPageEditor() {
     setShowPalette(false);
   };
 
+  const toggleAutoVideo = (show) => pushHistory(prev => ({ ...prev, hide_video: !show }));
+
+  const convertAutoVideo = () => {
+    const newBlock = createBlock('video');
+    const blocks = [...config.blocks];
+    blocks.splice(getAutoVideoIndex(blocks), 0, newBlock);
+    pushHistory({ ...config, blocks });
+    setSelectedBlockId(newBlock.id);
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
     try {
@@ -164,6 +175,7 @@ export default function LandingPageEditor() {
   }
 
   const selectedBlock = config?.blocks.find(b => b.id === selectedBlockId);
+  const autoVideoAfter = hasAutoVideoSlot(config, business) ? getAutoVideoIndex(config.blocks) - 1 : -1;
   const canUndo = historyIndex > 0;
   const canRedo = historyIndex < history.length - 1;
 
@@ -188,7 +200,7 @@ export default function LandingPageEditor() {
       )}
 
       {/* Top Toolbar */}
-      <div className="sticky top-16 md:top-20 z-40 bg-white border-b border-slate-200 shadow-sm">
+      <div className="sticky top-16 md:top-28 lg:top-[116px] 2xl:top-20 z-40 bg-white border-b border-slate-200 shadow-sm">
         <div className="flex items-center justify-between px-4 py-2.5 gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <Button variant="ghost" size="sm" onClick={() => navigate(`/Dashboard`)} className="text-slate-600 flex-shrink-0">
@@ -267,6 +279,15 @@ export default function LandingPageEditor() {
                                   onUpdateBlock={updateBlockProps}
                                 />
                               </BlockEditorWrapper>
+                            )}
+                            {index === autoVideoAfter && (
+                              <AutoVideoSlot
+                                business={business}
+                                hidden={!!config.hide_video}
+                                previewMode={previewMode}
+                                onToggle={toggleAutoVideo}
+                                onConvert={convertAutoVideo}
+                              />
                             )}
                           </div>
                         )}

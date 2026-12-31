@@ -131,7 +131,7 @@ export default function BusinessClean() {
     return (
         <>
             {landingConfig ? (
-                <LandingPageRenderer config={landingConfig} business={business} />
+                <LandingPageRenderer config={landingConfig} business={business} autoVideo />
             ) : (
                 <BusinessDetails key={business.id} business={business} onBack={() => navigate(-1)} />
             )}
