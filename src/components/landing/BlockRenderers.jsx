@@ -12,6 +12,7 @@ import AddRecommendationBlockView from './AddRecommendationBlockView';
 import VideoBlockView from './VideoBlockView';
 import CompactOpeningHours from './CompactOpeningHours';
 import { contactOutcomeMessage } from '@/lib/contactOutcome';
+import BlockedSenderNotice from '@/components/BlockedSenderNotice';
 import { trackBusinessEvent } from '@/functions/trackBusinessEvent';
 
 const trackLandingEvent = (businessId, eventType) => {
@@ -413,7 +414,7 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', message: '' });
   const [status, setStatus] = useState('idle');
   const [outcomeText, setOutcomeText] = useState('');
-  const [isBlockedSender, setIsBlockedSender] = useState(false);
+  const [blockedSender, setBlockedSender] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -435,7 +436,7 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
       if (result !== 'blocked') trackLandingEvent(business?.id, 'contact_form_submit');
 
       // הודעת ההצלחה של דף הנחיתה מוצגת רק כשההודעה באמת הועברה
-      setIsBlockedSender(result === 'blocked');
+      setBlockedSender(result === 'blocked' ? { name: formData.name, email: formData.email } : null);
       setOutcomeText(result && result !== 'sent' ? contactOutcomeMessage(result) : '');
       setStatus('success');
       setFormData({ name: '', phone: '', email: '', message: '' });
@@ -451,8 +452,12 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
     return (
       <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
         <div className="max-w-2xl mx-auto text-center">
-          {!isBlockedSender && <div className="text-5xl mb-4">✓</div>}
-          <p className="font-bold text-lg">{outcomeText || p.success_message}</p>
+          {blockedSender ? <BlockedSenderNotice {...blockedSender} /> : (
+            <>
+              <div className="text-5xl mb-4">✓</div>
+              <p className="font-bold text-lg">{outcomeText || p.success_message}</p>
+            </>
+          )}
         </div>
       </div>
     );

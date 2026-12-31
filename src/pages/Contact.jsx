@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -13,7 +13,9 @@ const WHATSAPP_DISPLAY = '053-522-0700';
 
 export default function ContactPage() {
     const navigate = useNavigate();
-    const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+    const { state } = useLocation();
+    // מילוי מראש כשמגיעים מהודעת "הכתובת נעולה" (BlockedSenderNotice)
+    const [formData, setFormData] = useState({ name: '', email: '', message: '', ...state?.contactPrefill });
     const [isLoading, setIsLoading] = useState(false);
     const [status, setStatus] = useState({ type: '', message: '' });
 

@@ -26,6 +26,7 @@ import BusinessMap from '@/components/business/BusinessMap';
 import BusinessDistance from '@/components/business/BusinessDistance';
 import FavoriteButton from '@/components/FavoriteButton';
 import { contactOutcomeMessage } from '@/lib/contactOutcome';
+import BlockedSenderNotice from '@/components/BlockedSenderNotice';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 import { recordViewCount } from '@/functions/recordViewCount';
@@ -119,7 +120,7 @@ const ContactForm = ({ businessId, businessName }) => {
             });
 
             if (response?.data?.outcome === 'blocked') {
-                setStatus({ type: 'error', message: contactOutcomeMessage('blocked') });
+                setStatus({ type: 'blocked', message: '' });
                 return;
             }
 
@@ -163,6 +164,7 @@ const ContactForm = ({ businessId, businessName }) => {
                 </label>
             </div>
 
+            {status.type === 'blocked' && <BlockedSenderNotice name={senderName} email={senderEmail} />}
             {status.message && (
                 <div className={`p-3 rounded-lg text-sm font-medium ${status.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
                     {status.message}
