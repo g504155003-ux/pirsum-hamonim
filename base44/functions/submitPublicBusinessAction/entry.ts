@@ -50,6 +50,13 @@ export default async function (req: Request): Promise<Response> {
 
             const messages = base44.asServiceRole.entities.ContactMessage;
             const senderKey = normalizeEmail(senderEmail);
+
+            // כתובת שמנהל חסם: ההודעה לא נשמרת ולא נשלחת. ההשוואה בצורה אחידה, כך שנקודות או + בגימייל לא עוקפות
+            const blocked = asList(await base44.asServiceRole.entities.BlockedContactSender.filter({}, '-created_date', 1000));
+            if (blocked.some((b: any) => normalizeEmail(b.email) === senderKey)) {
+                return Response.json({ success: false, outcome: 'blocked' });
+            }
+
             const todayBySender = { sender_key: senderKey, sent_date: { $gte: israelDayStartIso() } };
 
             // אותה הודעה, מאותו שולח לאותו עסק, באותו יום — לא נשלחת פעמיים
