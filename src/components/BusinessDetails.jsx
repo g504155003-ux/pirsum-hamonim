@@ -118,6 +118,11 @@ const ContactForm = ({ businessId, businessName }) => {
                 message: message
             });
 
+            if (response?.data?.outcome === 'blocked') {
+                setStatus({ type: 'error', message: contactOutcomeMessage('blocked') });
+                return;
+            }
+
             setStatus({ type: 'success', message: contactOutcomeMessage(response?.data?.outcome) });
             setSenderName('');
             setSenderEmail('');
