@@ -17,7 +17,8 @@ import {
 } from '@/components/ui/dialog';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { buildSentEmailPreview } from '@/lib/sentEmailPreview';
-import { buildContactMessageEmailHtml, buildContactOwnerEmail, resolveContactOwnerEmailContent } from '@/lib/contactMessageEmail';
+import { buildContactMessageEmailHtml, resolveContactOwnerEmailContent } from '@/lib/contactMessageEmail';
+import { holdReasonLabel } from '@/lib/contactOutcome';
 
 const ADMIN_EMAIL_TYPES = {
     message: { label: 'הודעת מנהל', color: 'bg-slate-100 text-slate-700' },
@@ -33,8 +34,8 @@ const ADMIN_EMAIL_TYPES = {
 };
 
 const CONTACT_STATUS = {
-    pending: { label: 'ממתין לאישור', color: 'bg-yellow-100 text-yellow-700' },
-    approved: { label: 'אושר', color: 'bg-green-100 text-green-700' },
+    pending: { label: 'לא נמסרה', color: 'bg-yellow-100 text-yellow-700' },
+    approved: { label: 'נשלחה', color: 'bg-green-100 text-green-700' },
     rejected: { label: 'נדחה', color: 'bg-red-100 text-red-700' },
 };
 
@@ -149,18 +150,21 @@ export default function CommunicationLog() {
         });
 
         (contactMessages || []).forEach(m => {
+            const contactStatus = m.status === 'pending' && m.hold_reason === 'daily_limit'
+                ? { label: 'ממתינה לאישור', color: 'bg-yellow-100 text-yellow-700' }
+                : CONTACT_STATUS[m.status];
             items.push({
                 id: m.id,
                 type: 'contact_message',
                 filterType: 'contact_message',
                 source: 'הודעת לקוח',
-                sourceLabel: (CONTACT_STATUS[m.status]?.label) || m.status,
-                sourceColor: (CONTACT_STATUS[m.status]?.color) || 'bg-slate-100 text-slate-700',
+                sourceLabel: (contactStatus?.label) || m.status,
+                sourceColor: (contactStatus?.color) || 'bg-slate-100 text-slate-700',
                 recipient: m.business_owner_email,
                 subject: m.sender_name ? `מאת: ${m.sender_name}` : '—',
                 businessName: m.business_name,
                 sentDate: m.sent_date,
-                statusBadge: <Badge className={(CONTACT_STATUS[m.status]?.color) || 'bg-slate-100 text-slate-700'} gap-1><MessageSquare className="w-3 h-3" /> {(CONTACT_STATUS[m.status]?.label) || m.status}</Badge>,
+                statusBadge: <Badge className={(contactStatus?.color) || 'bg-slate-100 text-slate-700'} gap-1><MessageSquare className="w-3 h-3" /> {(contactStatus?.label) || m.status}</Badge>,
                 raw: m,
             });
         });
@@ -372,28 +376,13 @@ export default function CommunicationLog() {
     const handleApproveContactMessage = async (item) => {
         setActionLoading(item.id);
         try {
-            const ownerEmail = await resolveContactOwnerEmail(item);
-            if (!ownerEmail) return;
-            if (!confirm(`לאשר את ההודעה מ-${item.raw.sender_name} ולשלוח ל-${ownerEmail}?`)) return;
-            // אותה תבנית בדיוק כמו באישור המנהל — נשמרת לצורך שליחה חוזרת זהה
-            const ownerEmailContent = buildContactOwnerEmail(item.raw);
-            await base44.entities.ContactMessage.update(item.id, {
-                status: 'approved',
-                approved_date: new Date().toISOString(),
-                business_owner_email: ownerEmail,
-                sent_subject: ownerEmailContent.subject,
-                sent_html: ownerEmailContent.html,
-                sent_from_name: ownerEmailContent.from_name,
-            });
-            await sendEmailViaResend({
-                to: ownerEmail,
-                subject: ownerEmailContent.subject,
-                html: ownerEmailContent.html,
-                from_name: ownerEmailContent.from_name,
-                reply_to: item.raw.sender_email,
-            });
+            if (!confirm(`לשלוח את ההודעה מ-${item.raw.sender_name} לבעל העסק "${item.raw.business_name}"?`)) return;
+            const response = await base44.functions.invoke('deliverContactMessage', { id: item.id });
+            const res = response?.data;
             await loadAll();
-            alert('✅ ההודעה אושרה ונשלחה לבעל העסק!');
+            alert(res?.success
+                ? '✅ ההודעה נשלחה לבעל העסק!'
+                : `ההודעה לא נמסרה: ${holdReasonLabel(res?.hold_reason)}`);
         } catch (e) {
             alert('שגיאה באישור: ' + e.message);
         } finally {

@@ -11,7 +11,7 @@ import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 import AddRecommendationBlockView from './AddRecommendationBlockView';
 import VideoBlockView from './VideoBlockView';
 import CompactOpeningHours from './CompactOpeningHours';
-import { notifyContactMessage } from '@/functions/notifyContactMessage';
+import { contactOutcomeMessage } from '@/lib/contactOutcome';
 import { trackBusinessEvent } from '@/functions/trackBusinessEvent';
 
 const trackLandingEvent = (businessId, eventType) => {
@@ -412,6 +412,8 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', message: '' });
   const [status, setStatus] = useState('idle');
+  const [outcomeText, setOutcomeText] = useState('');
+  const [isBlockedSender, setIsBlockedSender] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -420,7 +422,7 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
     try {
       const fullMessage = formData.message + (formData.phone ? `\n\nטלפון: ${formData.phone}` : '');
       // ההודעה נוצרת בצד השרת — מייל בעל העסק אינו נחשף לדפדפן
-      await base44.functions.invoke('submitPublicBusinessAction', {
+      const response = await base44.functions.invoke('submitPublicBusinessAction', {
         type: 'contact',
         business_id: business?.id || '',
         sender_name: formData.name,
@@ -428,22 +430,13 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
         message: fullMessage
       });
 
+      const result = response?.data?.outcome;
       // רישום אירוע שליחת הודעה מדף הנחיתה למדדי העסק
-      trackLandingEvent(business?.id, 'contact_form_submit');
+      if (result !== 'blocked') trackLandingEvent(business?.id, 'contact_form_submit');
 
-      // שליחת התראה למנהלים — פעולת שרת ממוקדת (הנמענים נקבעים בשרת בלבד)
-      try {
-        await notifyContactMessage({
-          source: 'landing_page',
-          business_name: business?.name || '',
-          sender_name: formData.name,
-          sender_email: formData.email,
-          message: fullMessage
-        });
-      } catch (err) {
-        console.error('Failed to send admin notification', err);
-      }
-
+      // הודעת ההצלחה של דף הנחיתה מוצגת רק כשההודעה באמת הועברה
+      setIsBlockedSender(result === 'blocked');
+      setOutcomeText(result && result !== 'sent' ? contactOutcomeMessage(result) : '');
       setStatus('success');
       setFormData({ name: '', phone: '', email: '', message: '' });
     } catch (err) {
@@ -458,8 +451,8 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
     return (
       <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
         <div className="max-w-2xl mx-auto text-center">
-          <div className="text-5xl mb-4">✓</div>
-          <p className="font-bold text-lg">{p.success_message}</p>
+          {!isBlockedSender && <div className="text-5xl mb-4">✓</div>}
+          <p className="font-bold text-lg">{outcomeText || p.success_message}</p>
         </div>
       </div>
     );

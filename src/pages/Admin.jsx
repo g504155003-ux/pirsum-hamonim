@@ -14,6 +14,7 @@ import AdminInviteSender from '@/components/AdminInviteSender';
 import AdminDesignerInviteSender from '@/components/AdminDesignerInviteSender';
 import AdminUpdateSender from '@/components/AdminUpdateSender';
 import AdminContactMessages from '@/components/AdminContactMessages';
+import { countNeedsAttention } from '@/lib/contactOutcome';
 import AdminPendingRecommendations from '@/components/AdminPendingRecommendations';
 import AdminRestrictedDates from '@/components/AdminRestrictedDates';
 import AdminFeaturedBanners from '@/components/admin/AdminFeaturedBanners';
@@ -857,7 +858,10 @@ export default function AdminPage() {
     const [tzintukConnectedCount, setTzintukConnectedCount] = useState(0);
     const [allAdminEmails, setAllAdminEmails] = useState([]);
     const [whatsappFloatingEnabled, setWhatsappFloatingEnabled] = useState(false);
-    const [activeSection, setActiveSection] = useState('system-settings');
+    const [activeSection, setActiveSection] = useState(() =>
+        // קישור ישיר מהמייל למנהלים: /Admin?section=contact-messages
+        new URLSearchParams(window.location.search).get('section') === 'contact-messages' ? 'contact-messages' : 'system-settings'
+    );
 
     // סקשנים של עסקים — כולם נטענים יחד, לחיצה גוללת לנכון
     const businessSections = new Set(['required-alerts', 'draft-businesses', 'pending-businesses', 'pending-changes', 'active-businesses']);
@@ -870,12 +874,12 @@ export default function AdminPage() {
                 base44.entities.BusinessInvite.list().catch(() => []),
                 base44.entities.SystemSetting.filter({ key: 'enable_ai_onboarding' }).catch(() => []),
                 base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' }).catch(() => []),
-                base44.entities.ContactMessage.filter({ status: 'pending' }).catch(() => []),
+                base44.entities.ContactMessage.list('-sent_date', 500).catch(() => []),
                 base44.entities.Recommendation.filter({ admin_approved: false, business_owner_approved: true }).catch(() => []),
                 base44.entities.AdminEmail.list('-sent_at', 500).catch(() => [])
             ]);
             setAllAdminEmails(adminEmails || []);
-            setPendingContactMessages(contactMsgs.length);
+            setPendingContactMessages(countNeedsAttention(contactMsgs));
             setPendingRecommendations(recs.length);
             const delReqs = await base44.entities.BusinessDeletionRequest.filter({ status: 'pending' }).catch(() => []);
             setPendingDeletionRequests((delReqs || []).length);
@@ -1716,7 +1720,7 @@ export default function AdminPage() {
             {activeSection === 'update-sender' && <div id="update-sender"><AdminUpdateSender /></div>}
             {activeSection === 'invite-sender' && <div id="invite-sender"><AdminInviteSender /></div>}
             {activeSection === 'designer-invites' && <div id="designer-invites"><AdminDesignerInviteSender /></div>}
-            {activeSection === 'contact-messages' && <div id="contact-messages"><AdminContactMessages /></div>}
+            {activeSection === 'contact-messages' && <div id="contact-messages"><AdminContactMessages onCountChange={setPendingContactMessages} /></div>}
             {activeSection === 'pending-recommendations' && <div id="pending-recommendations"><AdminPendingRecommendations /></div>}
             {activeSection === 'newsletter-manager' && <div id="newsletter-manager"><AdminNewsletterManager /></div>}
             {activeSection === 'featured-banners' && <div id="featured-banners"><AdminFeaturedBanners /></div>}

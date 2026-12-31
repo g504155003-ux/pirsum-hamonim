@@ -25,7 +25,7 @@ import DocumentPreview from '@/components/business/DocumentPreview';
 import BusinessMap from '@/components/business/BusinessMap';
 import BusinessDistance from '@/components/business/BusinessDistance';
 import FavoriteButton from '@/components/FavoriteButton';
-import { notifyContactMessage } from '@/functions/notifyContactMessage';
+import { contactOutcomeMessage } from '@/lib/contactOutcome';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 import { recordViewCount } from '@/functions/recordViewCount';
@@ -110,7 +110,7 @@ const ContactForm = ({ businessId, businessName }) => {
 
         try {
             // ההודעה נוצרת בצד השרת — מייל בעל העסק אינו נחשף לדפדפן
-            await base44.functions.invoke('submitPublicBusinessAction', {
+            const response = await base44.functions.invoke('submitPublicBusinessAction', {
                 type: 'contact',
                 business_id: businessId,
                 sender_name: senderName,
@@ -118,20 +118,12 @@ const ContactForm = ({ businessId, businessName }) => {
                 message: message
             });
 
-            // שליחת התראה למנהלים — פעולת שרת ממוקדת (הנמענים נקבעים בשרת בלבד)
-            try {
-                await notifyContactMessage({
-                    source: 'business_page',
-                    business_name: businessName,
-                    sender_name: senderName,
-                    sender_email: senderEmail,
-                    message: message
-                });
-            } catch (err) {
-                console.error('Failed to send admin notification', err);
+            if (response?.data?.outcome === 'blocked') {
+                setStatus({ type: 'error', message: contactOutcomeMessage('blocked') });
+                return;
             }
 
-            setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה! בעל העסק יחזור אליך בהקדם.' });
+            setStatus({ type: 'success', message: contactOutcomeMessage(response?.data?.outcome) });
             setSenderName('');
             setSenderEmail('');
             setMessage('');
