@@ -3,7 +3,8 @@ import { base44 } from '@/api/base44Client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Mail, Check, CheckCheck, X, Send, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import BlockedSendersPanel from '@/components/admin/BlockedSendersPanel';
+import { Ban, Loader2, Mail, Check, CheckCheck, X, Send, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
 import {
@@ -31,6 +32,7 @@ function DeliveryBadge({ message }) {
 
 export default function AdminContactMessages({ onCountChange }) {
     const [messages, setMessages] = useState([]);
+    const [blocked, setBlocked] = useState([]);
     const [admin, setAdmin] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
@@ -51,8 +53,14 @@ export default function AdminContactMessages({ onCountChange }) {
         }
     };
 
+    const loadBlocked = async () => {
+        const list = await base44.entities.BlockedContactSender.list('-created_date', 1000);
+        setBlocked(Array.isArray(list) ? list : []);
+    };
+
     useEffect(() => {
         load();
+        loadBlocked().catch((error) => console.error('Failed to load blocked senders:', error));
         base44.auth.me().then(setAdmin).catch(() => {});
     }, []);
 
@@ -78,9 +86,11 @@ export default function AdminContactMessages({ onCountChange }) {
         setBusyId(id);
         try {
             await action();
+            return true;
         } catch (error) {
             console.error(errorText, error);
             alert(errorText);
+            return false;
         } finally {
             setBusyId(null);
         }
@@ -106,6 +116,31 @@ export default function AdminContactMessages({ onCountChange }) {
             await load();
             if (!response?.data?.success) alert(`ההודעה לא נמסרה: ${holdReasonLabel(response?.data?.hold_reason)}`);
         }, 'השליחה נכשלה. נסו שוב.');
+    };
+
+    const sameEmail = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+    const isBlocked = (email) => blocked.some((b) => sameEmail(b.email, email));
+
+    const block = async (rawEmail) => {
+        const email = String(rawEmail || '').trim().toLowerCase();
+        if (!email) return false;
+        if (isBlocked(email)) {
+            alert('הכתובת כבר חסומה.');
+            return false;
+        }
+        if (!confirm(`לחסום את ${email}? לא יהיה אפשר לשלוח מהכתובת הזו הודעות לעסקים.`)) return false;
+        return run('block', async () => {
+            await base44.entities.BlockedContactSender.create({ email, blocked_by: admin?.full_name || admin?.email || null });
+            await loadBlocked();
+        }, 'החסימה לא נשמרה. נסו שוב.');
+    };
+
+    const unblock = (entry) => {
+        if (!confirm(`לבטל את החסימה של ${entry.email}?`)) return;
+        run('block', async () => {
+            await base44.entities.BlockedContactSender.delete(entry.id);
+            await loadBlocked();
+        }, 'ביטול החסימה נכשל. נסו שוב.');
     };
 
     const reject = (message) => {
@@ -175,7 +210,8 @@ export default function AdminContactMessages({ onCountChange }) {
                     })}
                 </div>
             </CardHeader>
-            <CardContent className="pt-6">
+            <CardContent className="pt-6 space-y-6">
+                <BlockedSendersPanel blocked={blocked} onBlock={block} onUnblock={unblock} disabled={busyId !== null} />
                 {loadError && <p className="text-red-700 text-center py-4">טעינת ההודעות נכשלה. לחצו על רענון.</p>}
                 {!loadError && filtered.length === 0 && <p className="text-slate-500 text-center py-8">{activeTab.empty}</p>}
                 <div className="space-y-4">
@@ -232,6 +268,14 @@ export default function AdminContactMessages({ onCountChange }) {
                                                 סמן כחדשה
                                             </Button>
                                         </>
+                                    )}
+                                    {isBlocked(message.sender_email) ? (
+                                        <Badge className="mr-auto bg-red-100 text-red-800 hover:bg-red-100">השולח חסום</Badge>
+                                    ) : (
+                                        <Button size="sm" variant="ghost" onClick={() => block(message.sender_email)} disabled={disabled} className="mr-auto text-red-700 hover:text-red-800">
+                                            <Ban className="w-4 h-4 ml-2" />
+                                            חסום שולח
+                                        </Button>
                                     )}
                                 </div>
                             </div>
