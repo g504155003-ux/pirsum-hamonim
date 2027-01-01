@@ -7,13 +7,14 @@ import FavoriteButton from './FavoriteButton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { trackBusinessEvent } from '@/functions/trackBusinessEvent';
+import { browserTimezone } from '@/lib/browserTimezone';
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import BusinessForm from './BusinessForm';
 import PromoModal from './PromoModal';
 import { isPdfUrl, pdfToImageUrl } from '@/lib/pdfToImage';
 
 const trackEvent = (businessId, eventType) => {
-    trackBusinessEvent({ businessId, eventType, source: 'business_card' }).catch(() => {});
+    trackBusinessEvent({ businessId, eventType, source: 'business_card', timezone: browserTimezone() }).catch(() => {});
 };
 
 export default function BusinessCard({ business, recommendationCount, onCategoryClick, showOnSale, user, distanceKm, rotatePromo = false }) {
