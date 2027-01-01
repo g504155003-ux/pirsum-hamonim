@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { FOREIGN_COUNTRY } from '../../shared/geoCountry.ts';
 
 // דוח תנועה אמיתית — סופר בנפרד מבקרים אמיתיים ובוטים, לפי יום (שעון ישראל).
 
@@ -13,6 +14,13 @@ function dayKey(value) {
   } catch (_) {
     return String(value || '').slice(0, 10);
   }
+}
+
+// קוד מדינה אחר (US) נרשם עד 1.1.2027 לפי מיקום השרת ולא לפי הגולש, ולכן אינו אמין
+function countryGroup(country) {
+  if (country === 'IL') return 'IL';
+  if (country === FOREIGN_COUNTRY) return 'חו"ל';
+  return 'לא זוהה';
 }
 
 function addToSetMap(map, key, value) {
@@ -77,7 +85,7 @@ export default async function (req) {
           bucket.humanVisitors.add(visitor);
         }
         allHumanVisitors.add(visitor);
-        addToSetMap(countries, item.country || null, visitor);
+        addToSetMap(countries, countryGroup(item.country), visitor);
         addToSetMap(devices, item.device_type || 'unknown', visitor);
       }
 
