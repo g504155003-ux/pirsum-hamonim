@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import HelpRequestDialog from './HelpRequestDialog';
 import { recordOwnerIdentity } from '@/functions/recordOwnerIdentity';
+import { deleteOwnDraft } from '@/functions/deleteOwnDraft';
 
 // שמירת מזהה עסק ב-localStorage לזיהוי בעל עסק בצפיות
 const saveOwnerBusinessToStorage = (businessId) => {
@@ -185,10 +186,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             let savedBusiness;
             
             // businessData מוגדר אם כבר שמרנו קודם (גם בחזרה מבחירת מסלול)
-            const existingBusinessId = businessData?.id || existingDraft?.id;
+            // formDraftBusinessId — הטיוטה שנפתחה בשדה השם: ממשיכים באותה רשומה במקום ליצור עסק נוסף
+            const existingBusinessId = businessData?.id || existingDraft?.id || formDraftBusinessId;
             if (existingBusinessId) {
                 // עדכון עסק קיים — ישיר ב-DB (לא דרך updateOwnBusiness שמגביל שדות)
-                savedBusiness = await base44.entities.Business.update(existingBusinessId, { ...data, is_draft: true });
+                savedBusiness = await base44.entities.Business.update(existingBusinessId, { ...data, owner_email: user.email, is_draft: true });
                 
                 // שליחת התראה למנהל על עדכון טיוטה (רק אם עדיין אין נמענים)
                 if (!savedBusiness.current_month_recipients_count || savedBusiness.current_month_recipients_count === 0) {
@@ -267,20 +269,12 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             setBusinessData(savedBusiness);
             setCurrentCredits(savedBusiness.current_month_recipients_count || 0);
 
-            // מחיקת הטיוטה האוטומטית שנוצרה בשדה השם (אם קיימת ושונה מהעסק שנשמר)
-            try {
-                // מחיקה לפי draftBusinessId שהגיע מ-BusinessForm (מדויק)
-                if (formDraftBusinessId && formDraftBusinessId !== savedBusiness.id) {
-                    await base44.entities.Business.delete(formDraftBusinessId).catch(() => {});
-                }
-                // מחיקה של כל שאר הטיוטות האוטומטיות של המשתמש (גיבוי)
-                const allDrafts = await base44.entities.Business.filter({ is_draft: true, owner_email: user.email });
-                for (const draft of allDrafts) {
-                    if (draft.id !== savedBusiness.id) {
-                        await base44.entities.Business.delete(draft.id).catch(() => {});
-                    }
-                }
-            } catch (_) {}
+            // הפרטים נשמרו בשרת — מנקים את העותק בדפדפן כדי שטופס חדש לא ייפתח עם העסק הקודם
+            localStorage.removeItem('businessFormDraft');
+
+            // ניקוי טיוטות כפולות באותו שם (דרך השרת — מחיקה ישירה מותרת למנהל בלבד)
+            deleteOwnDraft({ keepBusinessId: savedBusiness.id })
+                .catch(err => console.error('Failed to clean duplicate drafts:', err));
 
             // שמירת זהות הבעל (localStorage + IP + fingerprint)
             saveOwnerBusinessToStorage(savedBusiness.id);
