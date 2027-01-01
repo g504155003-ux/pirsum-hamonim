@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -150,7 +150,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
   const [tagsMessage, setTagsMessage] = useState(null);
   const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
   const [privacyConsent, setPrivacyConsent] = useState(false);
-  const [draftBusinessId, setDraftBusinessId] = useState(null);
+  // מזהה הטיוטה שנוצרה בשדה השם. נשמר כ-Promise כדי שהשמירה תמתין ליצירה שעדיין בדרך ולא תיצור רשומה כפולה
+  const draftIdPromiseRef = useRef(null);
   const [lightboxUrl, setLightboxUrl] = useState(null);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
 
@@ -647,7 +648,6 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         const existingBusinesses = await base44.entities.Business.list();
         const duplicate = existingBusinesses.find((b) => {
           if (business && b.id === business.id) return false;
-          if (draftBusinessId && b.id === draftBusinessId) return false;
           if (b.is_draft) return false;
           return b.name.trim().toLowerCase() === formData.name.trim().toLowerCase();
         });
@@ -665,10 +665,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const finalData = buildSavePayload();
 
     try {
+      const draftBusinessId = await draftIdPromiseRef.current;
       if (business) {
         // אם זה אשף יצירת עסק — מחזיר ישירות ל-NewBusinessWizard שמטפל בשמירה
         if (isWizardDraft) {
-          onSave(finalData);
+          onSave(finalData, draftBusinessId);
           return;
         }
         // אם העסק כבר פעיל וזה לא מנהל - השינויים נשמרים בהמתנה לאישור
@@ -726,11 +727,27 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
   const handleNameBlur = async (name) => {
     if (business || isAdmin || draftNotificationSent || !name || name.trim().length < 2) return;
     setDraftNotificationSent(true);
-    try {
-      let userEmail = 'לא ידוע';
+    let userEmail = 'לא ידוע';
+    let createdNew = false;
+    const openDraft = async () => {
       try {const u = await base44.auth.me();userEmail = u?.email || 'לא ידוע';} catch (_) {}
-      const createdDraft = await base44.entities.Business.create({ name: name.trim(), is_active: false, is_draft: true, draft_started_at: new Date().toISOString(), owner_email: userEmail, current_month_recipients_count: 0, total_recipients_sent: 0, recipients_history: [], pending_recipients_to_send: [] }).catch(() => null);
-      if (createdDraft?.id) setDraftBusinessId(createdDraft.id);
+      // אם לבעלים כבר יש עסק או טיוטה באותו שם — לא פותחים טיוטה כפולה
+      const normalizedName = name.trim().toLowerCase();
+      const { data: ownBusinesses } = await base44.functions.invoke('getUserBusinessesLight').catch(() => ({ data: [] }));
+      const sameName = (Array.isArray(ownBusinesses) ? ownBusinesses : []).filter((b) => (b.name || '').trim().toLowerCase() === normalizedName);
+      if (sameName.some((b) => !b.is_draft)) {
+        setDraftNotificationSent(false); // אם השם ישתנה, תיפתח טיוטה לשם החדש
+        return null;
+      }
+      if (sameName.length > 0) return sameName[0].id;
+      const createdDraft = await base44.entities.Business.create({ name: name.trim(), is_active: false, is_draft: true, draft_started_at: new Date().toISOString(), owner_email: userEmail, current_month_recipients_count: 0, total_recipients_sent: 0, recipients_history: [], pending_recipients_to_send: [] });
+      createdNew = true;
+      return createdDraft?.id || null;
+    };
+    try {
+      draftIdPromiseRef.current = openDraft().catch(() => null);
+      await draftIdPromiseRef.current;
+      if (!createdNew) return;
       const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
       const admins = await getAdminNotificationEmails();
       const body = `<div dir="rtl"><h3>🖊️ משתמש פתח טיוטת עסק חדש</h3><p><strong>שם עסק:</strong> ${name.trim()}</p><p><strong>מייל:</strong> ${userEmail}</p><p><strong>זמן:</strong> ${new Date().toLocaleString('he-IL')}</p><hr/><p style="color:#f59e0b;font-weight:bold;">⚠️ הטופס עדיין פתוח — המשתמש טרם לחץ שמור.</p></div>`;
