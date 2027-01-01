@@ -6,9 +6,3 @@ export function addUnsubscribeFooter(html: string, url: string): string {
   const end = html.toLowerCase().lastIndexOf('</body>');
   return end === -1 ? html + footer : html.slice(0, end) + footer + html.slice(end);
 }
-
-// תוכן ה-body בלבד, לשמירה ביומן: כך העיצוב הכללי של המייל לא ישפיע על מסך הניהול
-export function bodyOnly(html: string): string {
-  const match = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
-  return match ? match[1] : html;
-}

@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
-import { addUnsubscribeFooter, bodyOnly } from '../../shared/rawCampaignHtml.ts';
+import { addUnsubscribeFooter } from '../../shared/rawCampaignHtml.ts';
 import { createNotifPrefsToken } from '../../shared/notifPrefsToken.ts';
 
 const STYLES = {
@@ -179,7 +179,7 @@ Deno.serve(async (req) => {
               subject: campaign.subject,
               email_type: 'message',
               resend_email_id: data.id || null,
-              html_body: campaign.is_raw_html ? bodyOnly(html) : html,
+              html_body: html,
               from_name: campaign.from_name || null,
               reply_to: campaign.reply_to || null,
               sent_at: new Date().toISOString(),
