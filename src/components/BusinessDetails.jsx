@@ -31,13 +31,14 @@ import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 import { recordViewCount } from '@/functions/recordViewCount';
 import { trackBusinessEvent } from '@/functions/trackBusinessEvent';
+import { browserTimezone } from '@/lib/browserTimezone';
 import { getActivePromotionPointsCount } from '@/lib/promotionUtils';
 import OpeningHoursDisplay from '@/components/business/OpeningHoursDisplay';
 import BusinessPrevNextNav from '@/components/business/BusinessPrevNextNav';
 import { buildOpeningHoursSchema, hasOpeningHours } from '@/lib/openingHoursUtils';
 
 const trackEvent = (businessId, eventType) => {
-    trackBusinessEvent({ businessId, eventType, source: 'business_page' }).catch(() => {});
+    trackBusinessEvent({ businessId, eventType, source: 'business_page', timezone: browserTimezone() }).catch(() => {});
 };
 
 // --- Sub-components ---
@@ -918,7 +919,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                             <div className="flex-1">
                                                 <div className="text-xs text-slate-500 font-medium">טלפון {phoneNumbers.length > 1 ? i + 1 : ''}</div>
                                                 {revealedPhones[i] ? (
-                                                    <a href={`tel:${phone.number}`} className="text-slate-900 font-bold hover:text-teal-600 dir-ltr text-right block">
+                                                    <a href={`tel:${phone.number}`} onClick={() => trackEvent(business.id, 'phone_call')} className="text-slate-900 font-bold hover:text-teal-600 dir-ltr text-right block">
                                                         {phone.number}
                                                     </a>
                                                 ) : (
