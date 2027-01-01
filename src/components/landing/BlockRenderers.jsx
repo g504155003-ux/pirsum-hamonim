@@ -14,10 +14,11 @@ import CompactOpeningHours from './CompactOpeningHours';
 import { contactOutcomeMessage } from '@/lib/contactOutcome';
 import BlockedSenderNotice from '@/components/BlockedSenderNotice';
 import { trackBusinessEvent } from '@/functions/trackBusinessEvent';
+import { browserTimezone } from '@/lib/browserTimezone';
 
 const trackLandingEvent = (businessId, eventType) => {
   if (!businessId) return;
-  trackBusinessEvent({ businessId, eventType, source: 'landing_page' }).catch(() => {});
+  trackBusinessEvent({ businessId, eventType, source: 'landing_page', timezone: browserTimezone() }).catch(() => {});
 };
 
 const getPresetClasses = (style) => {
