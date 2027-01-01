@@ -198,7 +198,8 @@ export default function Dashboard() {
             return;
         }
         try {
-            await base44.entities.Business.delete(businessId);
+            // דרך השרת — מחיקה ישירה מותרת למנהל בלבד
+            await base44.functions.invoke('deleteOwnDraft', { businessId });
             queryClient.invalidateQueries({ queryKey: ['userBusinesses'] });
         } catch (error) {
             console.error("Failed to delete business:", error);
