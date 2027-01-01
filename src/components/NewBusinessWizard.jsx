@@ -187,7 +187,12 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             
             // businessData מוגדר אם כבר שמרנו קודם (גם בחזרה מבחירת מסלול)
             // formDraftBusinessId — הטיוטה שנפתחה בשדה השם: ממשיכים באותה רשומה במקום ליצור עסק נוסף
-            const existingBusinessId = businessData?.id || existingDraft?.id || formDraftBusinessId;
+            let existingBusinessId = businessData?.id || existingDraft?.id;
+            if (!existingBusinessId && formDraftBusinessId) {
+                // אם הטיוטה נמחקה בינתיים (למשל על ידי מנהל) — תיווצר רשומה חדשה
+                const found = await base44.entities.Business.filter({ id: formDraftBusinessId });
+                existingBusinessId = found?.[0]?.id;
+            }
             if (existingBusinessId) {
                 // עדכון עסק קיים — ישיר ב-DB (לא דרך updateOwnBusiness שמגביל שדות)
                 savedBusiness = await base44.entities.Business.update(existingBusinessId, { ...data, owner_email: user.email, is_draft: true });
