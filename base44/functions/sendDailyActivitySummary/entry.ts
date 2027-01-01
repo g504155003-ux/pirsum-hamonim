@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { isBotUserAgent } from '../../shared/botDetection.ts';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
+import { FOREIGN_COUNTRY } from '../../shared/geoCountry.ts';
 import { fetchIsraelBusinessPageSources, fetchIsraelBusinessPageViews, fetchIsraelTraffic, resolvePropertyId } from '../../shared/googleAnalyticsTraffic.ts';
 
 // דוח פעילות יומי לעסקים — נשלח לכתובות המנהלים הנבחרות (AdminNotificationRecipient)
@@ -301,8 +302,8 @@ export default async function (req: Request): Promise<Response> {
                 excludedBotEvents++;
                 continue;
             }
-            const country = String(event.country || '').toUpperCase();
-            if (country && country !== 'IL') {
+            // רק זיהוי לפי אזור הזמן נחשב; "US" באירועים ישנים הוא מיקום השרת ולא הגולש
+            if (event.country === FOREIGN_COUNTRY) {
                 excludedForeignEvents++;
                 continue;
             }
