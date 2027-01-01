@@ -1,4 +1,5 @@
 import React from 'react';
+import { addUnsubscribeFooter } from '@/lib/campaignHtmlImport';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
@@ -17,8 +18,10 @@ export function buildPreviewHtml(subject, bodyHtml) {
   return `<!DOCTYPE html><html dir="rtl" lang="he"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${subject}</title></head><body style="margin:0;padding:20px;background-color:#f1f5f9;font-family:'Heebo','Assistant',Arial,sans-serif;"><div style="${STYLES.container}"><div style="${STYLES.header}"><div style="${STYLES.logo}">פרסום המונים</div><div style="color:#cbd5e1;font-size:14px;margin-top:8px;letter-spacing:0.5px;">אתר לפרסום עסקים ובעלי מקצוע למגזר החרדי</div></div><div style="${STYLES.body}">${bodyHtml}</div><div style="${STYLES.footer}"><p style="margin:0;">הודעה זו נשלחה ממערכת פרסום המונים</p><p style="margin:10px 0;"><a href="${unsubscribeUrl}" style="${STYLES.unsubscribe}">הסרה מרשימת התפוצה</a></p><p style="margin:5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p></div></div></body></html>`;
 }
 
-export default function CampaignPreview({ open, onClose, subject, bodyHtml }) {
-  const fullHtml = buildPreviewHtml(subject || '', bodyHtml || '');
+export default function CampaignPreview({ open, onClose, subject, bodyHtml, isRawHtml }) {
+  const fullHtml = isRawHtml
+    ? addUnsubscribeFooter(bodyHtml || '', 'preview@example.com')
+    : buildPreviewHtml(subject || '', bodyHtml || '');
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl max-h-[85vh]">
@@ -29,6 +32,7 @@ export default function CampaignPreview({ open, onClose, subject, bodyHtml }) {
         <iframe
           srcDoc={fullHtml}
           title="תצוגה מקדימה"
+          sandbox="allow-popups"
           className="w-full h-[60vh] rounded-lg border border-slate-200"
         />
       </DialogContent>

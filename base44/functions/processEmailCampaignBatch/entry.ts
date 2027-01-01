@@ -1,5 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
+import { addUnsubscribeFooter, bodyOnly } from '../../shared/rawCampaignHtml.ts';
+import { createNotifPrefsToken } from '../../shared/notifPrefsToken.ts';
 
 const STYLES = {
   container: `max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); font-family: 'Heebo', 'Assistant', Arial, sans-serif;`,
@@ -77,6 +79,18 @@ Deno.serve(async (req) => {
 
     const campaigns = await base44.asServiceRole.entities.EmailCampaign.filter({ status: 'active' });
     let totalSent = 0;
+
+    // מי שביקש הסרה: רשימת ההסרה, או בעל עסק שכיבה את כל המיילים. כשל בטעינה עוצר את השליחה.
+    const unsubscribedEmails = new Set();
+    if (campaigns.length > 0) {
+      for (let skip = 0; ; skip += 1000) {
+        const page = await base44.asServiceRole.entities.UnsubscribeList.list('-created_date', 1000, skip);
+        page.forEach(u => unsubscribedEmails.add(String(u.email || '').trim().toLowerCase()));
+        if (page.length < 1000) break;
+      }
+    }
+    const isBlocked = (b) => b.notif_master_enabled === false
+      || unsubscribedEmails.has(String(b.owner_email || '').trim().toLowerCase());
     const results = [];
 
     for (const campaign of campaigns) {
@@ -121,13 +135,19 @@ Deno.serve(async (req) => {
         });
       }
 
+      const blockedCount = matching.filter(isBlocked).length;
+      matching = matching.filter(b => !isBlocked(b));
+
       const toSend = matching.slice(0, campaign.per_day);
       let sentThisBatch = 0;
 
       for (const business of toSend) {
-        const html = replaceFields(campaign.body_html, business);
-        const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(business.owner_email)}`;
-        const styledHtml = generateEmailTemplate(html, unsubscribeUrl, campaign.subject);
+        const notifToken = await createNotifPrefsToken(business.owner_email);
+        const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(business.owner_email)}&t=${encodeURIComponent(notifToken)}`;
+        const html = campaign.is_raw_html
+          ? replaceFields(addUnsubscribeFooter(campaign.body_html, unsubscribeUrl), business)
+          : replaceFields(campaign.body_html, business);
+        const styledHtml = campaign.is_raw_html ? html : generateEmailTemplate(html, unsubscribeUrl, campaign.subject);
         const displayName = campaign.from_name || 'פרסום המונים';
 
         try {
@@ -159,7 +179,7 @@ Deno.serve(async (req) => {
               subject: campaign.subject,
               email_type: 'message',
               resend_email_id: data.id || null,
-              html_body: html,
+              html_body: campaign.is_raw_html ? bodyOnly(html) : html,
               from_name: campaign.from_name || null,
               reply_to: campaign.reply_to || null,
               sent_at: new Date().toISOString(),
@@ -170,7 +190,7 @@ Deno.serve(async (req) => {
         }
       }
 
-      const isComplete = sentIds.length >= campaign.total_recipients && matching.length === 0;
+      const isComplete = sentIds.length + blockedCount >= campaign.total_recipients && matching.length === 0;
       await base44.asServiceRole.entities.EmailCampaign.update(campaign.id, {
         sent_count: sentIds.length,
         sent_business_ids: sentIds,
@@ -178,7 +198,7 @@ Deno.serve(async (req) => {
         completed_at: isComplete ? now.toISOString() : null,
       });
 
-      results.push({ campaign: campaign.campaign_name, sent: sentThisBatch, remaining: matching.length - sentThisBatch });
+      results.push({ campaign: campaign.campaign_name, sent: sentThisBatch, unsubscribed: blockedCount, remaining: matching.length - sentThisBatch });
     }
 
     return Response.json({ success: true, totalSent, results });

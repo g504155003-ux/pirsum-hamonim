@@ -45,8 +45,11 @@ export default function AdminEmailCampaigns() {
       campaign_name: `${campaign.campaign_name} (העתק)`,
       subject: campaign.subject,
       body_html: campaign.body_html,
+      is_raw_html: campaign.is_raw_html || false,
+      target_type: campaign.target_type || 'conditions',
+      manual_business_ids: campaign.manual_business_ids || [],
       conditions: campaign.conditions,
-      status: 'active',
+      status: 'draft',
       total_recipients: campaign.total_recipients || 0,
       sent_count: 0,
       per_day: campaign.per_day || 50,
@@ -55,7 +58,6 @@ export default function AdminEmailCampaigns() {
       sent_business_ids: [],
       from_name: campaign.from_name || 'פרסום המונים',
       reply_to: campaign.reply_to || null,
-      started_at: new Date().toISOString(),
     });
     loadCampaigns();
   };
@@ -107,7 +109,7 @@ export default function AdminEmailCampaigns() {
                     <Button size="sm" variant="ghost" onClick={() => { setEditingCampaign(c); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="h-7 text-xs" title="עריכה">
                       <Edit className="w-3 h-3" />
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => handleDuplicate(c)} className="h-7 text-xs" title="שכפל ושלח שוב">
+                    <Button size="sm" variant="ghost" onClick={() => handleDuplicate(c)} className="h-7 text-xs" title="שכפל כטיוטה">
                       <Copy className="w-3 h-3" />
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => handleDelete(c)} className="h-7 text-xs text-red-500 hover:bg-red-50">

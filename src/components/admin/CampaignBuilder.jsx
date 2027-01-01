@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import CampaignFormatToolbar from './CampaignFormatToolbar';
 import { campaignBodyToHtml, campaignHtmlToText } from '@/lib/campaignBodyHtml';
+import { addUnsubscribeFooter } from '@/lib/campaignHtmlImport';
+import CampaignHtmlUpload from './CampaignHtmlUpload';
 import { Loader2, Sparkles, Eye, Send, Mail, RefreshCw, Users, Plus, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,19 +61,22 @@ function matchCondition(business, cond) {
 
 function countMatching(businesses, conditions) {
   return businesses.filter(b => {
-    if (!b.owner_email) return false;
+    if (!b.owner_email || b.email_blocked) return false;
     return conditions.every(cond => matchCondition(b, cond));
   });
 }
 
 async function loadEnrichedBusinesses() {
-  const [businesses, landingPages] = await Promise.all([
+  const [businesses, landingPages, unsubscribed] = await Promise.all([
     base44.entities.Business.list('-created_date', 1000),
     base44.entities.LandingPage.list('-updated_date', 500).catch(() => []),
+    base44.entities.UnsubscribeList.list('-created_date', 1000).catch(() => []),
   ]);
   const lpBusinessIds = new Set((landingPages || []).map(p => p.business_id).filter(Boolean));
+  const unsubscribedEmails = new Set(unsubscribed.map(u => String(u.email || '').trim().toLowerCase()));
   return businesses.map(b => ({
     ...b,
+    email_blocked: b.notif_master_enabled === false || unsubscribedEmails.has(String(b.owner_email || '').trim().toLowerCase()),
     has_standalone_landing_page: lpBusinessIds.has(b.id) && !b.is_landing_page_active,
   }));
 }
@@ -91,6 +96,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
   const [name, setName] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
+  const [isRawHtml, setIsRawHtml] = useState(false);
   const bodyTextareaRef = useRef(null);
   const [conditions, setConditions] = useState([{ field: 'is_active', operator: 'equals', value: 'true' }]);
   const [targetType, setTargetType] = useState('conditions');
@@ -126,7 +132,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       const all = allBusinesses.length > 0 ? allBusinesses : await loadEnrichedBusinesses();
       setAllBusinesses(all);
       if (targetType === 'manual') {
-        setRecipientCount(all.filter(b => manualBusinessIds.includes(b.id) && b.owner_email).length);
+        setRecipientCount(all.filter(b => manualBusinessIds.includes(b.id) && b.owner_email && !b.email_blocked).length);
       } else {
         setRecipientCount(countMatching(all, conditions).length);
       }
@@ -144,6 +150,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       setName(editCampaign.campaign_name || '');
       setSubject(editCampaign.subject || '');
       setBody(editCampaign.body_html || '');
+      setIsRawHtml(Boolean(editCampaign.is_raw_html));
       try { setConditions(JSON.parse(editCampaign.conditions || '[]')); } catch { setConditions([{ field: 'is_active', operator: 'equals', value: 'true' }]); }
       setTargetType(editCampaign.target_type || 'conditions');
       setManualBusinessIds(editCampaign.manual_business_ids || []);
@@ -166,6 +173,19 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
     finally { setAiLoading(false); }
   };
 
+  const handleHtmlImported = ({ html, title }) => {
+    setBody(html);
+    setIsRawHtml(true);
+    if (!subject.trim() && title) setSubject(title);
+  };
+
+  const handleHtmlRemoved = () => {
+    setBody('');
+    setIsRawHtml(false);
+  };
+
+  const finalBodyHtml = () => (isRawHtml ? body : campaignBodyToHtml(body));
+
   const handleTestEmail = async () => {
     if (!subject.trim() || !body.trim()) return;
     setSendingTest(true);
@@ -178,7 +198,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       } else {
         firstBusiness = all.find(b => b.owner_email && conditions.every(cond => matchCondition(b, cond)));
       }
-      const filledBody = replaceFields(campaignBodyToHtml(body), firstBusiness);
+      const filledBody = isRawHtml ? body : replaceFields(campaignBodyToHtml(body), firstBusiness);
 
       let recipients = [];
       if (testEmailTarget === 'self') {
@@ -191,7 +211,8 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       }
       if (recipients.length === 0) { alert('לא נבחרו נמענים'); return; }
       for (const email of recipients) {
-        await sendEmailViaResend({ to: email, subject, html: filledBody, from_name: fromName });
+        const html = isRawHtml ? replaceFields(addUnsubscribeFooter(filledBody, email), firstBusiness) : filledBody;
+        await sendEmailViaResend({ to: email, subject, html, from_name: fromName, raw_html: isRawHtml });
       }
       alert(`מייל ניסיון נשלח ל-${recipients.length} נמענים${firstBusiness ? ` (עם נתוני: ${firstBusiness.name})` : ''}`);
     } catch (e) { alert('שגיאה: ' + e.message); }
@@ -201,7 +222,8 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
   const buildCampaignData = () => ({
     campaign_name: name,
     subject,
-    body_html: campaignBodyToHtml(body),
+    body_html: finalBodyHtml(),
+    is_raw_html: isRawHtml,
     conditions: JSON.stringify(conditions),
     target_type: targetType,
     manual_business_ids: manualBusinessIds,
@@ -257,7 +279,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
           started_at: new Date().toISOString(),
         });
       }
-      setName(''); setSubject(''); setBody('');
+      setName(''); setSubject(''); setBody(''); setIsRawHtml(false);
       onCreated?.();
     } catch (e) { alert('שגיאה: ' + e.message); }
     finally { setCreating(false); }
@@ -308,7 +330,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
         <div className="flex items-center justify-between mb-1">
           <Label className="text-sm">תוכן המייל</Label>
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" onClick={handleAiRewrite} disabled={aiLoading || !body.trim()} className="text-xs">
+            <Button size="sm" variant="outline" onClick={handleAiRewrite} disabled={aiLoading || isRawHtml || !body.trim()} className="text-xs">
               {aiLoading ? <Loader2 className="w-3 h-3 ml-1 animate-spin" /> : <Sparkles className="w-3 h-3 ml-1" />}
               שיפור AI
             </Button>
@@ -317,6 +339,8 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
             </Button>
           </div>
         </div>
+        <CampaignHtmlUpload key={editCampaign?.id || 'new'} active={isRawHtml} hasText={Boolean(body.trim())} onImported={handleHtmlImported} onRemove={handleHtmlRemoved} />
+        {!isRawHtml && (<>
         <CampaignFormatToolbar textareaRef={bodyTextareaRef} value={body} onChange={setBody} />
         <Textarea ref={bodyTextareaRef} value={body} onChange={(e) => setBody(e.target.value)} rows={8} placeholder="כתוב את תוכן המייל כאן... שורה חדשה = שורה חדשה במייל. ניתן גם להשתמש ב-HTML" className="rounded-t-none" />
         <div className="mt-1 flex flex-wrap gap-1.5">
@@ -327,9 +351,10 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
             </button>
           ))}
         </div>
+        </>)}
       </div>
 
-      <div className="border border-slate-100 rounded-lg p-3 bg-slate-50">
+      {!isRawHtml && <div className="border border-slate-100 rounded-lg p-3 bg-slate-50">
         <Label className="block mb-2 text-sm font-semibold">הוספת קישור לדף באתר או כתובת חיצונית</Label>
         <div className="flex items-center gap-2 flex-wrap">
           <select value={linkPage} onChange={(e) => setLinkPage(e.target.value)} className="border rounded px-2 py-1.5 text-sm bg-white">
@@ -344,7 +369,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
             <Plus className="w-3 h-3 ml-1" /> הוסף קישור
           </Button>
         </div>
-      </div>
+      </div>}
 
       <div>
         <div className="flex gap-2 mb-3">
@@ -450,7 +475,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
         </Button>
       </div>
 
-      <CampaignPreview open={showPreview} onClose={() => setShowPreview(false)} subject={subject} bodyHtml={campaignBodyToHtml(body)} />
+      <CampaignPreview open={showPreview} onClose={() => setShowPreview(false)} subject={subject} bodyHtml={finalBodyHtml()} isRawHtml={isRawHtml} />
     </div>
   );
 }
