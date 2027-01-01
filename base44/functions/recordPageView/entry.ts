@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { isBotUserAgent } from '../../shared/botDetection.ts';
-import { countryFromHeaders } from '../../shared/geoCountry.ts';
+import { countryFromTimezone } from '../../shared/geoCountry.ts';
 
 // רישום צפייה בעמוד בכל מעבר עמוד. בוטים וסורקים נרשמים עם is_bot=true
 // כדי שיוצגו בנפרד ולא ייספרו כמבקרים אמיתיים.
@@ -14,11 +14,6 @@ function deviceType(ua, isBot) {
   if (MOBILE_UA.test(ua)) return 'mobile';
   if (!ua) return 'unknown';
   return 'desktop';
-}
-
-function countryFromTimezone(tz) {
-  if (typeof tz !== 'string') return null;
-  return /^Asia\/(Jerusalem|Tel_Aviv|Hebron|Gaza)$/.test(tz) ? 'IL' : null;
 }
 
 export default async function (req) {
@@ -35,7 +30,7 @@ export default async function (req) {
 
     const ua = req.headers.get('user-agent') || null;
     const isBot = isBotUserAgent(ua);
-    const country = isBot ? null : (countryFromHeaders(req) || countryFromTimezone(timezone));
+    const country = isBot ? null : countryFromTimezone(timezone);
 
     await base44.asServiceRole.entities.SitePageView.create({
       path: path.slice(0, 300),
