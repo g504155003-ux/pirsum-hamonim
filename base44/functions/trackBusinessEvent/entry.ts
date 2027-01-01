@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { isBotUserAgent } from '../../shared/botDetection.ts';
-import { countryCodeForRequest } from '../../shared/geoCountry.ts';
+import { countryFromTimezone } from '../../shared/geoCountry.ts';
 import { trackMarketingEvent } from '../../shared/marketingEvents.ts';
 
 const ALLOWED_EVENTS = new Set(['phone_revealed', 'phone_call', 'whatsapp_click', 'website_click']);
@@ -10,7 +10,7 @@ export default async function (req: Request): Promise<Response> {
     try {
         const base44 = createClientFromRequest(req);
         const body = await req.json().catch(() => ({}));
-        const { businessId, eventType, source } = body || {};
+        const { businessId, eventType, source, timezone } = body || {};
 
         if (!businessId || typeof businessId !== 'string' || !ALLOWED_EVENTS.has(eventType)) {
             return Response.json({ error: 'Invalid event' }, { status: 400 });
@@ -29,7 +29,7 @@ export default async function (req: Request): Promise<Response> {
             // לא מחובר — ממשיכים כרגיל
         }
 
-        const country = await countryCodeForRequest(req);
+        const country = countryFromTimezone(timezone);
 
         await base44.asServiceRole.entities.BusinessAnalyticsEvent.create({
             business_id: businessId,
