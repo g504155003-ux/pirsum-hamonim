@@ -17,6 +17,22 @@ function headerCountry(req: Request): string | null {
     return null;
 }
 
+/** קוד לגולש שאזור הזמן שלו מחוץ לישראל */
+export const FOREIGN_COUNTRY = 'ZZ';
+
+/**
+ * ישראל / חו"ל לפי אזור הזמן של הדפדפן. כותרות ה-CDN וה-IP בפונקציות משקפות את
+ * השרת של Base44 (תמיד US) ולא את הגולש, ולכן אין להסתמך עליהן.
+ * אזור חסר או UTC — null (לא ידוע).
+ */
+export function countryFromTimezone(timezone: unknown): string | null {
+    if (typeof timezone !== 'string') return null;
+    if (/^(Asia\/(Jerusalem|Tel_Aviv|Hebron|Gaza)|Israel)$/.test(timezone)) return 'IL';
+    return /^(Africa|America|Antarctica|Arctic|Asia|Atlantic|Australia|Europe|Indian|Pacific)\/[\w+\-/]{1,50}$/.test(timezone)
+        ? FOREIGN_COUNTRY
+        : null;
+}
+
 /** מדינה מכותרות ה-CDN בלבד — ללא קריאת רשת, לשימוש בזרימות תדירות. */
 export function countryFromHeaders(req: Request): string | null {
     return headerCountry(req);
