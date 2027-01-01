@@ -100,6 +100,10 @@ export default function AiBusinessWizard({ onComplete, onCancel }) {
                 current_month_start_date: null // Pending state
             });
 
+            // ניקוי טיוטות שנפתחו באותו שם בטופס הרגיל
+            base44.functions.invoke('deleteOwnDraft', { keepBusinessId: createdBusiness.id })
+                .catch(err => console.error('Failed to clean duplicate drafts:', err));
+
             // 📧 שליחת הודעה למנהל על עסק חדש שממתין לאישור
             try {
                 const currentUser = await base44.auth.me().catch(() => null);
